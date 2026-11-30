@@ -5,19 +5,21 @@ from threading import Event, Thread
 
 from madplanner.api.router import api_router
 from madplanner.core.config import get_settings
-from madplanner.services.push import configured, run_dispatcher
+from madplanner.services.push import configured, run_dispatcher, run_recipe_timer_dispatcher
 
 
 @asynccontextmanager
 async def lifespan(app):
     stop = Event()
-    thread = None
+    threads = []
     if configured(get_settings()):
-        thread = Thread(target=run_dispatcher, args=(stop, get_settings()), daemon=True)
-        thread.start()
+        for dispatcher in (run_dispatcher, run_recipe_timer_dispatcher):
+            thread = Thread(target=dispatcher, args=(stop, get_settings()), daemon=True)
+            thread.start()
+            threads.append(thread)
     yield
     stop.set()
-    if thread:
+    for thread in threads:
         # Do not block shutdown on a slow network request. The daemon exits with API.
         thread.join(timeout=1)
 

@@ -27,6 +27,11 @@ const en = {
   recipePhotoRateLimit: 'OpenAI is limiting image requests. Wait a moment before trying again.',
   recipePhotoTimeout: 'OpenAI took too long to generate the variants. Try again or keep the original.',
   recipePhotoSaveFailed: 'The photo could not be saved. Please try again.',
+  cookingTimers: 'Cooking timers', cookingTimerStep: 'Step', startCookingTimer: 'Start timer', cancelCookingTimer: 'Cancel timer',
+  cookingTimerFinished: 'Time’s up', dismissCookingTimer: 'Dismiss timer',
+  timerMelody: 'Cooking timer melody', previewTimerMelody: 'Play preview', timerMelodyDevice: 'Saved on this device.',
+  timerBackgroundAlert: 'When the app is minimized, timer alerts use your phone’s notification sound. Enable Phone and browser notifications on this device.',
+  timerMelodyNordic: 'Nordic Morning Chime', timerMelodyWoodland: 'Sunlit Woodland Timer', timerMelodySeedShaker: 'Seed Shaker Motif',
   recipeTypesAllShortcut: 'All',
   recipeCollections: 'Recipe collections',
   hideOwnRecipes: 'Hide my family’s recipes', publicRecipeSearchPlaceholder: 'Name, type, cuisine, tag, or family',
@@ -260,6 +265,18 @@ Object.assign(nl, {
   recipePhotoRateLimit: 'OpenAI beperkt het aantal afbeeldingsverzoeken. Wacht even en probeer het opnieuw.',
   recipePhotoTimeout: 'OpenAI deed te lang over de varianten. Probeer het opnieuw of behoud het origineel.',
   recipePhotoSaveFailed: 'De foto kon niet worden opgeslagen. Probeer het opnieuw.',
+})
+Object.assign(da, {
+  cookingTimers: 'Køkkentimere', cookingTimerStep: 'Trin', startCookingTimer: 'Start timer', cancelCookingTimer: 'Annuller timer',
+  cookingTimerFinished: 'Tiden er gået', dismissCookingTimer: 'Luk timer',
+  timerMelody: 'Melodi til køkkentimer', previewTimerMelody: 'Lyt til melodien', timerMelodyDevice: 'Gemmes på denne enhed.',
+  timerBackgroundAlert: 'Når appen er minimeret, bruger køkkentimeren telefonens notifikationslyd. Slå telefon- og browsernotifikationer til på denne enhed.',
+})
+Object.assign(nl, {
+  cookingTimers: 'Kooktimers', cookingTimerStep: 'Stap', startCookingTimer: 'Start timer', cancelCookingTimer: 'Annuleer timer',
+  cookingTimerFinished: 'De tijd is om', dismissCookingTimer: 'Sluit timer',
+  timerMelody: 'Melodie voor kooktimers', previewTimerMelody: 'Luistervoorbeeld', timerMelodyDevice: 'Op dit apparaat opgeslagen.',
+  timerBackgroundAlert: 'Wanneer de app geminimaliseerd is, gebruikt de kooktimer het meldingsgeluid van je telefoon. Schakel telefoon- en browsermeldingen in op dit apparaat.',
 })
 export const translator = (locale: Account['locale'] | undefined) => (key: MessageKey): string => messages[locale || 'en'][key]
 export const localeTag = (locale: Account['locale'] | undefined): string => ({ en: 'en-GB', da: 'da-DK', nl: 'nl-NL' })[locale || 'en']

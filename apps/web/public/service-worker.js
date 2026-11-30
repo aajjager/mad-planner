@@ -19,7 +19,8 @@ self.addEventListener('fetch', (event) => {
 function notificationTarget(value) {
   try {
     const url = new URL(value || '/family', self.location.origin)
-    return url.origin === self.location.origin && ['/family', '/planner', '/updates'].includes(url.pathname) ? url.href : self.location.origin + '/family'
+    const allowed = ['/family', '/planner', '/updates'].includes(url.pathname) || /^\/recipes\/[1-9]\d*$/.test(url.pathname)
+    return url.origin === self.location.origin && allowed ? url.href : self.location.origin + '/family'
   } catch { return self.location.origin + '/family' }
 }
 
@@ -29,6 +30,7 @@ self.addEventListener('push', (event) => {
   event.waitUntil(self.registration.showNotification(typeof payload.title === 'string' ? payload.title : 'Mad Planner', {
     body: typeof payload.body === 'string' ? payload.body : '', icon: '/icon-v2-192.png', badge: '/icon-v2-192.png',
     tag: typeof payload.tag === 'string' ? payload.tag : 'madplanner-update',
+    ...(payload.sound === true ? { silent: false } : {}),
     data: { url: notificationTarget(payload.url) },
   }))
 })

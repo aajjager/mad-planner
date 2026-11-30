@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { backgroundSubscribed, disableBackgroundPush, enableBackgroundPush } from './push'
+import { backgroundSubscribed, cancelRecipeTimerAlert, disableBackgroundPush, enableBackgroundPush, scheduleRecipeTimerAlert } from './push'
 
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals() })
 
@@ -52,5 +52,20 @@ describe('Background push registration', () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}', { status: 500 }))
     await expect(disableBackgroundPush()).rejects.toThrow()
     expect(subscription.unsubscribe).not.toHaveBeenCalled()
+  })
+  it('schedules a timer only for a subscribed device and cancels it with the same ID', async () => {
+    const { subscription, manager } = browser()
+    vi.stubGlobal('Notification', { permission: 'granted' })
+    const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(null, { status: 204 }))
+    expect(await scheduleRecipeTimerAlert(10, 5, 2)).toBeNull()
+    expect(fetch).not.toHaveBeenCalled()
+    manager.getSubscription.mockResolvedValue(subscription)
+    const id = await scheduleRecipeTimerAlert(10, 5, 2)
+    expect(id).toMatch(/^[0-9a-f-]{36}$/)
+    expect(fetch).toHaveBeenLastCalledWith('/api/v1/push/recipe-timers/' + id, expect.objectContaining({
+      method: 'PUT', keepalive: true, body: JSON.stringify({ seconds: 10, recipe_id: 5, step: 2, endpoint: subscription.endpoint }),
+    }))
+    await cancelRecipeTimerAlert(id!)
+    expect(fetch).toHaveBeenLastCalledWith('/api/v1/push/recipe-timers/' + id, { method: 'DELETE', keepalive: true })
   })
 })

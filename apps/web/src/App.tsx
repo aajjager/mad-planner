@@ -28,6 +28,7 @@ import { BrandMark } from './components/BrandMark'
 import { FeedbackCompletionNotifier } from './components/FeedbackCompletionNotifier'
 import { RecipeBrowseMemory } from './components/RecipeBrowseMemory'
 import { MobileNavigationViewport } from './components/MobileNavigationViewport'
+import { RecipeTimerProvider } from './components/RecipeTimer'
 import { WelcomeGuide } from './components/WelcomeGuide'
 import { familyGuidePath, type WelcomeGuideStart } from './components/welcomeGuideContent'
 
@@ -102,7 +103,11 @@ function AuthenticatedRoutes() {
   const { account, loading } = useAuth()
   if (loading) return <div className="account-shell"><div className="notice">{translator(rememberedLocale())('openingApp')}</div></div>
   if (!account) return <AccountAccessPage />
-  return <RecipeBrowseMemory key={`${account.family_id}:${account.id}`}><ApplicationShell /></RecipeBrowseMemory>
+  return (
+    <RecipeBrowseMemory key={`${account.family_id}:${account.id}`}>
+      <RecipeTimerProvider><ApplicationShell /></RecipeTimerProvider>
+    </RecipeBrowseMemory>
+  )
 }
 
 function App() {
