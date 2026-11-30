@@ -1,4 +1,8 @@
 {
+  "Fixed the mobile navigation bar jumping away from the bottom of the screen while scrolling or when browser controls resize.": {
+    "da": "Rettede, at navigationslinjen på mobilen kunne hoppe væk fra bunden af skærmen ved rulning, eller når browserens værktøjslinje ændrede størrelse.",
+    "nl": "Verholpen dat de mobiele navigatiebalk van de onderkant van het scherm versprong tijdens het scrollen of wanneer de browserbalk van grootte veranderde."
+  },
   "A camera button at the top of the recipe editor opens the photo picker for adding or replacing a photo.": {
     "da": "En kameraknap øverst i opskriftseditoren åbner billedvælgeren, så du kan tilføje eller udskifte et foto.",
     "nl": "Een cameraknop bovenaan de recepteditor opent de fotokiezer om een foto toe te voegen of te vervangen."

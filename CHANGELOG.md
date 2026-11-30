@@ -6,6 +6,8 @@ All notable user-visible changes are recorded here. Versions use year since 2026
 
 ### Bug fixes
 
+- Fixed the mobile navigation bar jumping away from the bottom of the screen while scrolling or when browser controls resize.
+
 - Recipe photo variants use a supported OpenAI image model and show clearer messages when access, billing, or request limits prevent generation.
 
 - Recipe photos now fill their thumbnails with a centered crop and keep their original proportions.
