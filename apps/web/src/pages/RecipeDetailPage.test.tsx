@@ -17,6 +17,7 @@ function openRecipe({ own = true, failSaving = false, cooking = false, privateRe
   if (nextInstruction) recipe.instructions.push({ id: 3, position: 2, text: nextInstruction })
   const requests = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
     const url = String(input)
+    if (url.startsWith('/timer-sounds/')) return new Response(url)
     if (url.endsWith('/recipes/1/visibility') && init?.method === 'PUT') {
       if (failSaving) return Response.json({ detail: 'Could not save' }, { status: 422 })
       recipe.is_public = JSON.parse(String(init.body)).is_public
@@ -37,87 +38,107 @@ function openRecipe({ own = true, failSaving = false, cooking = false, privateRe
 }
 
 function mockTimerAudio() {
-  const noteStarted = vi.fn<(pitch: number) => void>()
-  const disconnected = vi.fn()
+  const started = vi.fn<(url: string) => void>()
+  const stopped = vi.fn()
+  let current: { onended: (() => void) | null } | undefined
   const resume = vi.fn(async () => { audioState = 'running' })
   let audioState = 'suspended'
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => new Response(String(input)))
   vi.stubGlobal('AudioContext', class {
     get state() { return audioState }
     currentTime = 0
     resume = resume
     close = vi.fn(async () => {})
-    createOscillator() {
-      const frequency = { value: 0 }
-      return { frequency, connect: vi.fn(), disconnect: vi.fn(), start: () => noteStarted(Math.round(frequency.value)), stop: vi.fn() }
-    }
-    createGain() {
-      return { gain: { setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() }, connect: vi.fn(), disconnect: disconnected }
+    async decodeAudioData(bytes: ArrayBuffer) { return new TextDecoder().decode(bytes) }
+    createBufferSource() {
+      const source = {
+        buffer: '',
+        onended: null as (() => void) | null,
+        connect: vi.fn(),
+        disconnect: vi.fn(),
+        start: () => { current = source; started(source.buffer) },
+        stop: stopped,
+      }
+      return source
     }
   })
 
-  return { noteStarted, resume, disconnected }
+  return { started, stopped, resume, endPlayback: () => current?.onended?.() }
 }
 
-it('keeps two step timers independent and repeats one alarm until all finished timers are dismissed', async () => {
-  const { noteStarted, resume, disconnected } = mockTimerAudio()
-  openRecipe({ cooking: true, instruction: 'Simmer for 10 seconds.', nextInstruction: 'Rest for 20 seconds.' })
+it('keeps step timers independent and waits 10 seconds after the MP3 ends before replaying', async () => {
+  const { started, resume, endPlayback } = mockTimerAudio()
+  openRecipe({ cooking: true, instruction: 'Simmer for 10 seconds.', nextInstruction: 'Rest for 60 seconds.' })
   const time = await screen.findByRole('button', { name: /10 seconds.*start timer/i })
   expect(time.parentElement).toHaveTextContent('Simmer for 10 seconds.')
   expect(screen.queryByRole('timer')).not.toBeInTheDocument()
   vi.useFakeTimers()
   fireEvent.click(time)
-  fireEvent.click(screen.getByRole('button', { name: /20 seconds.*start timer/i }))
+  fireEvent.click(screen.getByRole('button', { name: /60 seconds.*start timer/i }))
   expect(resume).toHaveBeenCalledOnce()
   const firstTimer = screen.getByRole('timer', { name: 'Step 1 · Lemon cordial' })
   const secondTimer = screen.getByRole('timer', { name: 'Step 2 · Lemon cordial' })
   expect(firstTimer).toHaveTextContent('0:10')
-  expect(secondTimer).toHaveTextContent('0:20')
+  expect(secondTimer).toHaveTextContent('1:00')
   fireEvent.click(screen.getByRole('button', { name: 'Start cooking' }))
   expect(screen.getByRole('button', { name: /10 seconds.*start timer/i })).toBeVisible()
-  act(() => vi.advanceTimersByTime(2000))
+  await act(() => vi.advanceTimersByTimeAsync(2000))
   expect(firstTimer).toHaveTextContent('0:08')
-  expect(secondTimer).toHaveTextContent('0:18')
+  expect(secondTimer).toHaveTextContent('0:58')
 
-  act(() => {
+  await act(async () => {
     vi.setSystemTime(Date.now() + 12000)
     document.dispatchEvent(new Event('visibilitychange'))
   })
   expect(firstTimer).toHaveTextContent('Time’s up')
-  expect(secondTimer).toHaveTextContent('0:06')
+  expect(secondTimer).toHaveTextContent('0:46')
   expect(screen.getByRole('status')).toHaveTextContent('Time’s up · Step 1 · Lemon cordial')
-  expect(noteStarted).toHaveBeenCalledTimes(7)
-  act(() => vi.advanceTimersByTime(5000))
-  expect(noteStarted).toHaveBeenCalledTimes(14)
-  expect(secondTimer).toHaveTextContent('0:01')
-  act(() => vi.advanceTimersByTime(1000))
+  expect(started).toHaveBeenCalledExactlyOnceWith('/timer-sounds/nordic-morning-chime.mp3')
+  await act(() => vi.advanceTimersByTimeAsync(11000))
+  expect(started).toHaveBeenCalledTimes(1)
+  endPlayback()
+  await act(() => vi.advanceTimersByTimeAsync(9999))
+  expect(started).toHaveBeenCalledTimes(1)
+  await act(() => vi.advanceTimersByTimeAsync(1))
+  expect(started).toHaveBeenCalledTimes(2)
+
+  await act(async () => {
+    vi.setSystemTime(Date.now() + 60000)
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
   expect(secondTimer).toHaveTextContent('Time’s up')
   fireEvent.click(screen.getByRole('button', { name: /Dismiss timer · Step 1/ }))
   expect(firstTimer).not.toBeInTheDocument()
-  act(() => vi.advanceTimersByTime(4000))
-  expect(noteStarted).toHaveBeenCalledTimes(21)
+  endPlayback()
+  await act(() => vi.advanceTimersByTimeAsync(10000))
+  expect(started).toHaveBeenCalledTimes(3)
+  endPlayback()
   fireEvent.click(screen.getByRole('button', { name: /Dismiss timer · Step 2/ }))
-  expect(disconnected).toHaveBeenCalledTimes(3)
   expect(screen.queryByRole('timer')).not.toBeInTheDocument()
-  act(() => vi.advanceTimersByTime(10000))
-  expect(noteStarted).toHaveBeenCalledTimes(21)
+  await act(() => vi.advanceTimersByTimeAsync(11000))
+  expect(started).toHaveBeenCalledTimes(3)
 })
 
-it('previews and remembers the selected melody on this device and uses it for alarms', async () => {
-  const { noteStarted } = mockTimerAudio()
+it('previews and remembers the selected MP3 and stops it on dismissal', async () => {
+  const { started, stopped } = mockTimerAudio()
   const { unmount } = render(<RecipeTimerProvider><RecipeTimerMelodySetting /></RecipeTimerProvider>)
   const choice = screen.getByRole('combobox', { name: 'Cooking timer melody' })
   expect(choice).toHaveValue('morning')
   fireEvent.change(choice, { target: { value: 'bells' } })
   fireEvent.click(screen.getByRole('button', { name: 'Play preview' }))
-  await waitFor(() => expect(noteStarted.mock.calls.flat()).toEqual([784, 659, 880, 698, 659, 523]))
+  await waitFor(() => expect(started).toHaveBeenCalledExactlyOnceWith('/timer-sounds/sunlit-woodland-timer.mp3'))
   unmount()
+  stopped.mockClear()
 
   openRecipe({ instruction: 'Simmer for 2 seconds.' })
   const time = await screen.findByRole('button', { name: /2 seconds.*start timer/i })
   vi.useFakeTimers()
   fireEvent.click(time)
-  act(() => vi.advanceTimersByTime(2200))
-  expect(noteStarted.mock.calls.flat().slice(6)).toEqual([784, 659, 880, 698, 659, 523])
+  await act(() => vi.advanceTimersByTimeAsync(2200))
+  expect(started).toHaveBeenCalledTimes(2)
+  expect(started).toHaveBeenLastCalledWith('/timer-sounds/sunlit-woodland-timer.mp3')
+  fireEvent.click(screen.getByRole('button', { name: /Dismiss timer · Step 1/ }))
+  expect(stopped).toHaveBeenCalledOnce()
 })
 
 it('starts in Cooking mode without audio and lets the cook cancel the countdown', async () => {

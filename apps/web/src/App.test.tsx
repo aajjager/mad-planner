@@ -231,7 +231,9 @@ describe('App', () => {
     render(<App />)
     const melody = await screen.findByRole('combobox', { name: 'Cooking timer melody' })
     expect(melody.closest('#personal-settings')).not.toBeNull()
-    expect(within(melody).getAllByRole('option').map((option) => option.textContent)).toEqual(['Morning', 'Kitchen bells', 'Bright steps'])
+    expect(within(melody).getAllByRole('option').map((option) => option.textContent)).toEqual([
+      'Nordic Morning Chime', 'Sunlit Woodland Timer', 'Seed Shaker Motif',
+    ])
     expect(screen.getByRole('button', { name: 'Play preview' })).toBeVisible()
   })
 

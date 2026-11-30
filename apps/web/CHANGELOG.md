@@ -12,7 +12,7 @@ All notable user-visible changes are recorded here. Versions use year since 2026
 
 - Tap times in recipe instructions or Cooking mode to run multiple countdowns, each labeled with its recipe and step.
 
-- Cooking timers repeat their melody until dismissed, and Personal settings lets you choose and preview a melody on this device.
+- Cooking timer alarms pause for 10 seconds after each play and repeat until dismissed. Choose and preview Nordic Morning Chime, Sunlit Woodland Timer, or Seed Shaker Motif in Personal settings on this device.
 
 - Recipe pages now let owners, editors, and planners add one ingredient or a selection to a chosen week’s shopping list. Quantities, units, and recipe references are preserved as manual shopping items, without changing the recipe or meal plan.
 

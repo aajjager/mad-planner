@@ -13,6 +13,7 @@ const TimerSoundSettings = createContext<{
   melody: TimerMelody
   setMelody: (melody: TimerMelody) => void
   previewMelody: () => Promise<void>
+  canPreview: boolean
 } | null>(null)
 
 export function RecipeTimerProvider({ children }: { children: ReactNode }) {
@@ -33,15 +34,16 @@ export function RecipeTimerProvider({ children }: { children: ReactNode }) {
   const nextTimerId = useRef(0)
   const finishedTimers = timers.filter(({ endsAt }) => endsAt <= now)
   const hasCountdown = timers.length > finishedTimers.length
-  const { unlockAudio, previewMelody } = useRecipeTimerAudio(melody, finishedTimers.length > 0)
+  const ringing = finishedTimers.length > 0
+  const { prepareAlarm, previewMelody } = useRecipeTimerAudio(melody, ringing)
 
   const startTimer = useCallback((seconds: number, step: Step) => {
-    void unlockAudio()
+    void prepareAlarm()
     const startedAt = Date.now()
     const next = { ...step, id: ++nextTimerId.current, endsAt: startedAt + seconds * 1000 }
     setNow(startedAt)
     setTimers((current) => [...current, next])
-  }, [unlockAudio])
+  }, [prepareAlarm])
 
   const setMelody = useCallback((choice: TimerMelody) => {
     setSelectedMelody(choice)
@@ -51,7 +53,7 @@ export function RecipeTimerProvider({ children }: { children: ReactNode }) {
       // The current session can still use the chosen melody.
     }
   }, [key])
-  const soundSettings = useMemo(() => ({ melody, setMelody, previewMelody }), [melody, setMelody, previewMelody])
+  const soundSettings = useMemo(() => ({ melody, setMelody, previewMelody, canPreview: !ringing }), [melody, setMelody, previewMelody, ringing])
 
   useEffect(() => {
     if (!hasCountdown) return
@@ -127,7 +129,7 @@ export function RecipeTimerMelodySetting() {
           {Object.entries(timerMelodies).map(([id, { label }]) => <option key={id} value={id}>{t(label)}</option>)}
         </select>
       </label>
-      <button className="button" type="button" onClick={() => void sound.previewMelody()}>{t('previewTimerMelody')}</button>
+      <button className="button" type="button" disabled={!sound.canPreview} onClick={() => void sound.previewMelody()}>{t('previewTimerMelody')}</button>
       <small id={helpId}>{t('timerMelodyDevice')}</small>
     </div>
   )

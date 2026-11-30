@@ -1,62 +1,34 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useEffectEvent, useRef } from 'react'
 
-// Pitches are MIDI note numbers. Each beat lasts 0.23 seconds.
+// Keep the saved choice IDs so existing device preferences still work.
 export const timerMelodies = {
-  morning: { label: 'timerMelodyMorning', wave: 'sine', notes: [[72, 1], [76, 1], [79, 1], [81, 1], [79, 1], [76, 1], [84, 2]] },
-  bells: { label: 'timerMelodyBells', wave: 'sine', notes: [[79, 2], [76, 1], [81, 2], [77, 1], [76, 1], [72, 2]] },
-  bright: { label: 'timerMelodyBright', wave: 'triangle', notes: [[72, 1], [74, 1], [76, 2], [79, 1], [81, 1], [83, 1], [84, 2]] },
+  morning: { label: 'timerMelodyNordic', url: '/timer-sounds/nordic-morning-chime.mp3' },
+  bells: { label: 'timerMelodyWoodland', url: '/timer-sounds/sunlit-woodland-timer.mp3' },
+  bright: { label: 'timerMelodySeedShaker', url: '/timer-sounds/seed-shaker-motif.mp3' },
 } as const
 
 export type TimerMelody = keyof typeof timerMelodies
 export const defaultTimerMelody: TimerMelody = 'morning'
-export const alarmRepeatMs = 5000
+const alarmPauseMs = 10000
 
 export function isTimerMelody(value: string | null): value is TimerMelody {
   return value !== null && Object.hasOwn(timerMelodies, value)
 }
 
-function playMelody(audio: AudioContext, choice: TimerMelody) {
-  const { wave, notes } = timerMelodies[choice]
-  const phrase = audio.createGain()
-  const beatLength = 0.23
-  let onset = audio.currentTime + 0.025
-  let playing = true
-  const stop = () => {
-    if (!playing) return
-    playing = false
-    phrase.disconnect()
-  }
-  phrase.connect(audio.destination)
-  for (const [index, [pitch, beats]] of notes.entries()) {
-    const end = onset + beats * beatLength
-    const note = audio.createOscillator()
-    const volume = audio.createGain()
-    note.type = wave
-    note.frequency.value = 440 * 2 ** ((pitch - 69) / 12)
-    volume.gain.setValueAtTime(0, onset)
-    volume.gain.linearRampToValueAtTime(0.22, onset + 0.018)
-    volume.gain.exponentialRampToValueAtTime(0.001, end)
-    note.connect(volume)
-    volume.connect(phrase)
-    note.onended = () => {
-      note.disconnect()
-      volume.disconnect()
-      if (index === notes.length - 1) stop()
-    }
-    note.start(onset)
-    note.stop(end)
-    onset = end
-  }
-  return stop
-}
-
 export function useRecipeTimerAudio(melody: TimerMelody, ringing: boolean) {
   const audio = useRef<AudioContext | null>(null)
-  const stopPhrase = useRef<(() => void) | null>(null)
+  const buffers = useRef(new Map<TimerMelody, Promise<AudioBuffer>>())
+  const playing = useRef<AudioBufferSourceNode | null>(null)
+  const previewRequest = useRef(0)
+  const alarmChoice = useEffectEvent(() => melody)
 
   const silence = useCallback(() => {
-    stopPhrase.current?.()
-    stopPhrase.current = null
+    const source = playing.current
+    if (!source) return
+    playing.current = null
+    source.onended = null
+    source.stop()
+    source.disconnect()
   }, [])
 
   const unlockAudio = useCallback(async () => {
@@ -70,47 +42,98 @@ export function useRecipeTimerAudio(melody: TimerMelody, ringing: boolean) {
     }
   }, [])
 
-  const play = useCallback((context: AudioContext, choice: TimerMelody) => {
+  const loadTrack = useCallback((context: AudioContext, choice: TimerMelody) => {
+    const cache = buffers.current
+    const cached = cache.get(choice)
+    if (cached) return cached
+    const pending = fetch(timerMelodies[choice].url).then(async (response) => {
+      if (!response.ok) throw new Error('Cooking timer track could not be loaded')
+      return context.decodeAudioData(await response.arrayBuffer())
+    }).catch((error) => {
+      if (cache.get(choice) === pending) cache.delete(choice)
+      throw error
+    })
+    cache.set(choice, pending)
+    return pending
+  }, [])
+
+  const play = useCallback((context: AudioContext, buffer: AudioBuffer, onEnded?: () => void) => {
     silence()
-    stopPhrase.current = playMelody(context, choice)
+    const source = context.createBufferSource()
+    source.buffer = buffer
+    source.connect(context.destination)
+    source.onended = () => {
+      playing.current = null
+      source.disconnect()
+      onEnded?.()
+    }
+    try {
+      source.start()
+      playing.current = source
+    } catch (error) {
+      source.onended = null
+      source.disconnect()
+      throw error
+    }
   }, [silence])
 
-  const previewMelody = useCallback(async () => {
+  const prepareAlarm = useCallback(async () => {
     const context = await unlockAudio()
-    if (context?.state === 'running') play(context, melody)
-  }, [melody, play, unlockAudio])
+    if (context && audio.current === context) await loadTrack(context, melody).catch(() => {})
+  }, [loadTrack, melody, unlockAudio])
 
-  useEffect(() => () => {
-    silence()
-    if (audio.current) void audio.current.close().catch(() => {})
-    audio.current = null
+  const previewMelody = useCallback(async () => {
+    if (ringing) return
+    const request = ++previewRequest.current
+    const context = await unlockAudio()
+    if (!context) return
+    try {
+      const buffer = await loadTrack(context, melody)
+      if (request === previewRequest.current && audio.current === context) play(context, buffer)
+    } catch {
+      // The timer still works visually if a sound is unavailable.
+    }
+  }, [loadTrack, melody, play, ringing, unlockAudio])
+
+  useEffect(() => {
+    const cache = buffers.current
+    return () => {
+      silence()
+      if (audio.current) void audio.current.close().catch(() => {})
+      audio.current = null
+      cache.clear()
+    }
   }, [silence])
 
   useEffect(() => {
     if (!ringing) return
+    previewRequest.current++
+    silence()
     let active = true
-    let waiting = false
-    function repeat() {
-      const context = audio.current
-      if (!context) return
-      if (context.state === 'running') {
-        play(context, melody)
-      } else if (!waiting) {
-        waiting = true
-        void unlockAudio().then((ready) => {
-          waiting = false
-          if (active && ready) play(ready, melody)
-        })
+    let pause: number | undefined
+
+    function scheduleReplay() {
+      if (active) pause = window.setTimeout(() => void ring(), alarmPauseMs)
+    }
+
+    async function ring() {
+      const context = await unlockAudio()
+      if (!active || !context) return
+      try {
+        const buffer = await loadTrack(context, alarmChoice())
+        if (active) play(context, buffer, scheduleReplay)
+      } catch {
+        scheduleReplay()
       }
     }
-    repeat()
-    const interval = window.setInterval(repeat, alarmRepeatMs)
+
+    void ring()
     return () => {
       active = false
-      window.clearInterval(interval)
+      window.clearTimeout(pause)
       silence()
     }
-  }, [melody, play, ringing, silence, unlockAudio])
+  }, [loadTrack, play, ringing, silence, unlockAudio])
 
-  return { unlockAudio, previewMelody }
+  return { prepareAlarm, previewMelody }
 }
