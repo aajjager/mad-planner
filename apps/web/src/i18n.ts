@@ -1,8 +1,10 @@
 import type { Account } from './api/auth'
 
 const en = {
-  cookingTimer: 'Cooking timer', startCookingTimer: 'Start timer', cancelCookingTimer: 'Cancel timer',
+  cookingTimers: 'Cooking timers', cookingTimerStep: 'Step', startCookingTimer: 'Start timer', cancelCookingTimer: 'Cancel timer',
   cookingTimerFinished: 'Time’s up', dismissCookingTimer: 'Dismiss timer',
+  timerMelody: 'Cooking timer melody', previewTimerMelody: 'Play preview', timerMelodyDevice: 'Saved on this device.',
+  timerMelodyMorning: 'Morning', timerMelodyBells: 'Kitchen bells', timerMelodyBright: 'Bright steps',
   recipeTypesAllShortcut: 'All',
   recipeCollections: 'Recipe collections',
   hideOwnRecipes: 'Hide my family’s recipes', publicRecipeSearchPlaceholder: 'Name, type, cuisine, tag, or family',
@@ -174,12 +176,16 @@ Object.assign(da, { updates: 'Opdateringer', whatsNew: 'Nyheder', updatesIntro: 
 Object.assign(nl, { updates: 'Updates', whatsNew: 'Wat is er nieuw', updatesIntro: 'Bekijk de versie die op deze server is geïnstalleerd en de verbeteringen die erbij horen.', currentVersion: 'Huidige versie', installed: 'Geïnstalleerd', releaseSummary: 'Deze ontwikkelversie bevat de nieuwste voltooide verbeteringen voor Mad Planner.' })
 const messages = { en, da, nl }
 Object.assign(da, {
-  cookingTimer: 'Køkkentimer', startCookingTimer: 'Start timer', cancelCookingTimer: 'Annuller timer',
+  cookingTimers: 'Køkkentimere', cookingTimerStep: 'Trin', startCookingTimer: 'Start timer', cancelCookingTimer: 'Annuller timer',
   cookingTimerFinished: 'Tiden er gået', dismissCookingTimer: 'Luk timer',
+  timerMelody: 'Melodi til køkkentimer', previewTimerMelody: 'Lyt til melodien', timerMelodyDevice: 'Gemmes på denne enhed.',
+  timerMelodyMorning: 'Morgen', timerMelodyBells: 'Køkkenklokker', timerMelodyBright: 'Lyse trin',
 })
 Object.assign(nl, {
-  cookingTimer: 'Kooktimer', startCookingTimer: 'Start timer', cancelCookingTimer: 'Annuleer timer',
+  cookingTimers: 'Kooktimers', cookingTimerStep: 'Stap', startCookingTimer: 'Start timer', cancelCookingTimer: 'Annuleer timer',
   cookingTimerFinished: 'De tijd is om', dismissCookingTimer: 'Sluit timer',
+  timerMelody: 'Melodie voor kooktimers', previewTimerMelody: 'Luistervoorbeeld', timerMelodyDevice: 'Op dit apparaat opgeslagen.',
+  timerMelodyMorning: 'Ochtend', timerMelodyBells: 'Keukenbelletjes', timerMelodyBright: 'Vrolijke noten',
 })
 export const translator = (locale: Account['locale'] | undefined) => (key: MessageKey): string => messages[locale || 'en'][key]
 export const localeTag = (locale: Account['locale'] | undefined): string => ({ en: 'en-GB', da: 'da-DK', nl: 'nl-NL' })[locale || 'en']

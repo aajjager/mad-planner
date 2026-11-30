@@ -1,7 +1,11 @@
 {
-  "Tap a time in a recipe’s instructions or Cooking mode to start a countdown that plays a short melody when it finishes.": {
-    "da": "Tryk på en tid i opskriftens fremgangsmåde eller i madlavningstilstand for at starte en timer, der spiller en kort melodi, når tiden er gået.",
-    "nl": "Tik op een tijd in de bereidingswijze of kookmodus om een timer te starten die een korte melodie speelt wanneer de tijd om is."
+  "Tap times in recipe instructions or Cooking mode to run multiple countdowns, each labeled with its recipe and step.": {
+    "da": "Tryk på tider i fremgangsmåden eller i madlavningstilstand for at starte flere timere, der hver viser opskrift og trin.",
+    "nl": "Tik op tijden in de bereidingswijze of kookmodus om meerdere timers te starten, elk met het recept en de stap."
+  },
+  "Cooking timers repeat their melody until dismissed, and Personal settings lets you choose and preview a melody on this device.": {
+    "da": "Køkkentimere gentager deres melodi, indtil du lukker dem. Vælg og lyt til en melodi til denne enhed under Personlige indstillinger.",
+    "nl": "Kooktimers herhalen hun melodie totdat je ze sluit. Kies en beluister een melodie voor dit apparaat bij Persoonlijke instellingen."
   },
   "Public recipes now has the same recipe type shortcuts, filters, and rating, calorie, and card-size sliders as Your recipes. Hide your family’s recipes with a filter, and return from a recipe to the same collection, filters, and scroll position.": {
     "da": "Offentlige opskrifter har nu de samme genveje til opskriftstyper, filtre og skydere til bedømmelse, kalorier og kortstørrelse som Dine opskrifter. Skjul din families opskrifter med et filter, og vend tilbage til samme samling, filtre og rulleposition, når du har åbnet en opskrift.",

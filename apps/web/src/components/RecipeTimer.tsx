@@ -1,120 +1,139 @@
-import { createContext, Fragment, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, Fragment, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { translator } from '../i18n'
 import { findRecipeDurations, formatRecipeCountdown } from '../utils/recipeDurations'
 import { AppIcon } from './AppIcon'
+import { defaultTimerMelody, isTimerMelody, timerMelodies, useRecipeTimerAudio, type TimerMelody } from './recipeTimerAudio'
 import './RecipeTimer.css'
 
-const StartRecipeTimer = createContext<((seconds: number) => void) | null>(null)
-const chimeNotes = [523.25, 659.25, 783.99, 1046.5]
-type Countdown = { endsAt: number }
-
-function playTimerChime(audio: AudioContext) {
-  const start = audio.currentTime + 0.03
-  chimeNotes.forEach((frequency, index) => {
-    const onset = start + index * 0.19
-    const note = audio.createOscillator()
-    const volume = audio.createGain()
-    note.type = 'sine'
-    note.frequency.value = frequency
-    volume.gain.setValueAtTime(0, onset)
-    volume.gain.linearRampToValueAtTime(0.22, onset + 0.025)
-    volume.gain.exponentialRampToValueAtTime(0.001, onset + 0.38)
-    note.connect(volume)
-    volume.connect(audio.destination)
-    note.start(onset)
-    note.stop(onset + 0.4)
-    note.onended = () => {
-      note.disconnect()
-      volume.disconnect()
-    }
-  })
-}
+type Step = { recipe: string; step: number }
+type Countdown = Step & { id: number; endsAt: number }
+const StartRecipeTimer = createContext<((seconds: number, step: Step) => void) | null>(null)
+const TimerSoundSettings = createContext<{
+  melody: TimerMelody
+  setMelody: (melody: TimerMelody) => void
+  previewMelody: () => Promise<void>
+} | null>(null)
 
 export function RecipeTimerProvider({ children }: { children: ReactNode }) {
   const { account } = useAuth()
   const t = translator(account?.locale)
-  const audio = useRef<AudioContext | null>(null)
-  const active = useRef<Countdown | null>(null)
-  const [timer, setTimer] = useState<Countdown | null>(null)
-  const [remaining, setRemaining] = useState(0)
-
-  const startTimer = useCallback((seconds: number) => {
+  const key = `madplanner:timer-melody:${account?.family_id}:${account?.id}`
+  const [melody, setSelectedMelody] = useState(() => {
     try {
-      if (typeof AudioContext === 'function') {
-        const context = audio.current ??= new AudioContext()
-        if (context.state !== 'running') void context.resume().catch(() => {})
-      }
+      const saved = localStorage.getItem(key)
+      if (isTimerMelody(saved)) return saved
     } catch {
-      // The visible timer also works when audio is unavailable.
+      // The default melody is available even when browser storage is disabled.
     }
-    const next = { endsAt: Date.now() + seconds * 1000 }
-    active.current = next
-    setRemaining(seconds)
-    setTimer(next)
-  }, [])
+    return defaultTimerMelody
+  })
+  const [timers, setTimers] = useState<Countdown[]>([])
+  const [now, setNow] = useState(Date.now)
+  const nextTimerId = useRef(0)
+  const finishedTimers = timers.filter(({ endsAt }) => endsAt <= now)
+  const hasCountdown = timers.length > finishedTimers.length
+  const { unlockAudio, previewMelody } = useRecipeTimerAudio(melody, finishedTimers.length > 0)
 
-  useEffect(() => () => {
-    if (audio.current) void audio.current.close().catch(() => {})
-  }, [])
+  const startTimer = useCallback((seconds: number, step: Step) => {
+    void unlockAudio()
+    const startedAt = Date.now()
+    const next = { ...step, id: ++nextTimerId.current, endsAt: startedAt + seconds * 1000 }
+    setNow(startedAt)
+    setTimers((current) => [...current, next])
+  }, [unlockAudio])
+
+  const setMelody = useCallback((choice: TimerMelody) => {
+    setSelectedMelody(choice)
+    try {
+      localStorage.setItem(key, choice)
+    } catch {
+      // The current session can still use the chosen melody.
+    }
+  }, [key])
+  const soundSettings = useMemo(() => ({ melody, setMelody, previewMelody }), [melody, setMelody, previewMelody])
 
   useEffect(() => {
-    if (!timer) return
-
-    const tick = () => {
-      if (active.current !== timer) return
-      const seconds = Math.max(0, Math.ceil((timer.endsAt - Date.now()) / 1000))
-      setRemaining(seconds)
-      if (seconds > 0) return
-
-      stop()
-      const context = audio.current
-      if (context?.state === 'running') playTimerChime(context)
-      else if (context) {
-        void context.resume().then(() => {
-          if (active.current === timer && context.state === 'running') playTimerChime(context)
-        }).catch(() => {})
-      }
-    }
-
+    if (!hasCountdown) return
+    const tick = () => setNow(Date.now())
     const interval = window.setInterval(tick, 200)
     document.addEventListener('visibilitychange', tick)
     window.addEventListener('pageshow', tick)
-    function stop() {
+    return () => {
       window.clearInterval(interval)
       document.removeEventListener('visibilitychange', tick)
       window.removeEventListener('pageshow', tick)
     }
-    return stop
-  }, [timer])
+  }, [hasCountdown])
 
-  const finished = timer !== null && remaining === 0
+  const stepLabel = (timer: Step) => `${t('cookingTimerStep')} ${timer.step}`
+  const timerLabel = (timer: Step) => `${stepLabel(timer)} · ${timer.recipe}`
+
   return (
     <StartRecipeTimer.Provider value={startTimer}>
-      {children}
-      <span className="recipe-timer-status" role="status">{finished ? t('cookingTimerFinished') : ''}</span>
-      {timer && (
-        <aside className="recipe-timer" data-finished={finished} aria-label={t('cookingTimer')}>
-          <AppIcon name="timer" />
-          <div className="recipe-timer__readout">
-            <span className="recipe-timer__label">{finished ? t('cookingTimerFinished') : t('cookingTimer')}</span>
-            <span className="recipe-timer__digits" role="timer">{formatRecipeCountdown(remaining)}</span>
-          </div>
-          <button
-            className="recipe-timer__close"
-            type="button"
-            aria-label={finished ? t('dismissCookingTimer') : t('cancelCookingTimer')}
-            onClick={() => { active.current = null; setTimer(null) }}
-          >
-            <AppIcon name="close" />
-          </button>
+      <TimerSoundSettings.Provider value={soundSettings}>
+        {children}
+      </TimerSoundSettings.Provider>
+      <span className="recipe-timer-status" role="status">
+        {finishedTimers.length > 0 && `${t('cookingTimerFinished')} · ${finishedTimers.map(timerLabel).join(', ')}`}
+      </span>
+      {timers.length > 0 && (
+        <aside className="recipe-timer" aria-label={t('cookingTimers')}>
+          <ul className="recipe-timer__list">
+            {timers.map((timer) => {
+              const seconds = Math.max(0, Math.ceil((timer.endsAt - now) / 1000))
+              const finished = seconds === 0
+              return (
+                <li key={timer.id} className="recipe-timer__row" data-finished={finished}>
+                  <AppIcon name="timer" />
+                  <div className="recipe-timer__readout">
+                    <span className="recipe-timer__label" title={timerLabel(timer)}>{timerLabel(timer)}</span>
+                    <span className="recipe-timer__digits" role="timer" aria-label={timerLabel(timer)}>
+                      {finished ? t('cookingTimerFinished') : formatRecipeCountdown(seconds)}
+                    </span>
+                  </div>
+                  <button
+                    className="recipe-timer__close"
+                    type="button"
+                    aria-label={`${t(finished ? 'dismissCookingTimer' : 'cancelCookingTimer')} · ${timerLabel(timer)}`}
+                    onClick={() => setTimers((current) => current.filter(({ id }) => id !== timer.id))}
+                  >
+                    <AppIcon name="close" />
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
         </aside>
       )}
     </StartRecipeTimer.Provider>
   )
 }
 
-export function RecipeInstructionText({ text }: { text: string }) {
+export function RecipeTimerMelodySetting() {
+  const sound = useContext(TimerSoundSettings)
+  const { account } = useAuth()
+  const t = translator(account?.locale)
+  const helpId = useId()
+  if (!sound) return null
+
+  return (
+    <div className="recipe-timer-setting">
+      <label className="field">
+        <span>{t('timerMelody')}</span>
+        <select value={sound.melody} aria-describedby={helpId} onChange={(event) => {
+          if (isTimerMelody(event.target.value)) sound.setMelody(event.target.value)
+        }}>
+          {Object.entries(timerMelodies).map(([id, { label }]) => <option key={id} value={id}>{t(label)}</option>)}
+        </select>
+      </label>
+      <button className="button" type="button" onClick={() => void sound.previewMelody()}>{t('previewTimerMelody')}</button>
+      <small id={helpId}>{t('timerMelodyDevice')}</small>
+    </div>
+  )
+}
+
+export function RecipeInstructionText({ text, recipe, step }: Step & { text: string }) {
   const startTimer = useContext(StartRecipeTimer)
   const { account } = useAuth()
   const t = translator(account?.locale)
@@ -135,7 +154,7 @@ export function RecipeInstructionText({ text }: { text: string }) {
           className="instruction-duration"
           type="button"
           aria-label={label}
-          onClick={() => startTimer(duration.seconds)}
+          onClick={() => startTimer(duration.seconds, { recipe, step })}
         >
           {duration.text}
         </button>

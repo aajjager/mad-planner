@@ -10,7 +10,9 @@ All notable user-visible changes are recorded here. Versions use year since 2026
 
 ### Features
 
-- Tap a time in a recipe’s instructions or Cooking mode to start a countdown that plays a short melody when it finishes.
+- Tap times in recipe instructions or Cooking mode to run multiple countdowns, each labeled with its recipe and step.
+
+- Cooking timers repeat their melody until dismissed, and Personal settings lets you choose and preview a melody on this device.
 
 - Recipe pages now let owners, editors, and planners add one ingredient or a selection to a chosen week’s shopping list. Quantities, units, and recipe references are preserved as manual shopping items, without changing the recipe or meal plan.
 

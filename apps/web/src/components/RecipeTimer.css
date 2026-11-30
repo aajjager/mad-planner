@@ -23,10 +23,10 @@
   z-index: 24;
   inset-block-start: max(12px, calc(env(safe-area-inset-top) + 8px));
   inset-inline-end: max(12px, calc(env(safe-area-inset-right) + 8px));
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 4px 4px 12px;
+  width: min(208px, calc(100vw - 32px));
+  max-height: min(40vh, 240px);
+  overflow: auto;
+  overscroll-behavior: contain;
   border: 1px solid var(--border);
   border-radius: 16px;
   background: var(--surface);
@@ -34,11 +34,29 @@
   box-shadow: 0 3px 12px rgb(0 0 0 / 10%);
 }
 
-.recipe-timer[data-finished="true"] {
-  border-color: var(--green);
+.recipe-timer__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.recipe-timer > .app-icon {
+.recipe-timer__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px 4px 12px;
+}
+
+.recipe-timer__row + .recipe-timer__row {
+  border-top: 1px solid var(--border);
+}
+
+.recipe-timer__row[data-finished="true"] {
+  background: color-mix(in srgb, var(--green) 16%, var(--surface));
+}
+
+.recipe-timer__row > .app-icon {
+  flex: none;
   width: 20px;
   height: 20px;
   color: var(--green);
@@ -46,11 +64,16 @@
 
 .recipe-timer__readout {
   display: grid;
+  flex: 1;
+  min-width: 0;
   gap: 1px;
   line-height: 1.15;
 }
 
 .recipe-timer__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: .7rem;
   color: var(--muted);
 }
@@ -63,6 +86,7 @@
 
 .recipe-timer__close {
   display: grid;
+  flex: none;
   place-items: center;
   width: 44px;
   height: 44px;
@@ -90,4 +114,20 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+.recipe-timer-setting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 6px 8px;
+}
+
+.recipe-timer-setting .button {
+  min-height: 44px;
+}
+
+.recipe-timer-setting small {
+  grid-column: 1 / -1;
+  color: var(--muted);
 }
