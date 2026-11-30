@@ -11,6 +11,10 @@ The project is being built incrementally as a modular monolith:
 
 For recipe photographs, see [Book scanning](docs/book-scanning.md). OCR runs locally with bundled English, Danish, and Dutch models.
 
+For optional recipe photo variants, sign in as a system administrator and save an API key in **Admin → OpenAI integration**. The key is encrypted in this instance’s database using the existing `MFA_ENCRYPTION_KEY` and is never returned to the browser. Keep that encryption key when restoring a backup. A saved key takes precedence over an existing `OPENAI_API_KEY` server environment setting. Removing the saved key restores that environment fallback if it is set.
+
+Use an OpenAI project key with access to the ChatGPT image model. Camera capture and file uploads work without a key. An editor must choose **Generate four variants** before Mad Planner sends a photo to OpenAI. Generated previews are temporary and only the chosen photo is saved.
+
 ## Run the complete application
 
 For opt-in notifications while the app is closed, see [Background Web Push](docs/background-push.md). Administrator signing-key setup and HTTPS are required.

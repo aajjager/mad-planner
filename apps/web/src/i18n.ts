@@ -1,6 +1,32 @@
 import type { Account } from './api/auth'
 
 const en = {
+  openSavedPublicRecipe: 'Open your copy',
+  privatePublicRecipeCopy: 'Private copy from Public recipes. Your edits are saved to this copy.',
+  openaiSettingsTitle: 'OpenAI integration', openaiSettingsHelp: 'Manage the OpenAI API key for this Mad Planner instance.',
+  openaiKeyInput: 'OpenAI API key', openaiKeySave: 'Save key', openaiKeyRemove: 'Remove saved key',
+  openaiKeyMissing: 'No key configured.', openaiKeyStored: 'Key saved for this instance.',
+  openaiKeyFromEnvironment: 'Using the key from the server environment.',
+  openaiKeyUnreadable: 'The saved key cannot be read. Save a replacement or restore the server’s encryption key.',
+  openaiKeyEncryptionMissing: 'A valid server encryption key is required to save an API key.',
+  openaiKeyLoading: 'Checking key status…', openaiKeyLoadFailed: 'Could not load OpenAI settings.',
+  openaiKeySaveFailed: 'Could not update the OpenAI key. Try again.',
+  openaiKeySaved: 'OpenAI key saved.', openaiKeyRemoved: 'Saved OpenAI key removed.',
+  openaiKeyRemoveConfirm: 'Remove the OpenAI key saved for this instance?',
+  takeRecipePhoto: 'Take photo', uploadRecipePhoto: 'Upload photo', recipePhotoPreparing: 'Preparing photo…',
+  recipePhotoAiConsent: 'Generate four variants with ChatGPT? Your photo is sent to OpenAI only if you choose Generate.',
+  recipePhotoAiUnavailable: 'ChatGPT photo variants are unavailable on this server.',
+  recipePhotoGenerate: 'Generate four variants', recipePhotoGenerating: 'ChatGPT is generating four variants. This can take a few minutes.',
+  recipePhotoChoose: 'Choose a recipe photo', recipePhotoOriginal: 'Original', recipePhotoVariant: 'Variant',
+  recipePhotoUseOriginal: 'Use original', recipePhotoUseSelected: 'Use photo',
+  recipePhotoInvalid: 'This photo could not be opened. Choose a readable JPEG, PNG or WebP.',
+  recipePhotoGenerationFailed: 'ChatGPT could not generate the four variants. Try again or use the original photo.',
+  recipePhotoInvalidKey: 'OpenAI rejected the API key. A system administrator can replace it in Admin.',
+  recipePhotoModelAccess: 'OpenAI denied access to the image model. Check the project’s Images permission and organization verification.',
+  recipePhotoBillingLimit: 'OpenAI reports a billing or spending limit. Check the project’s credits and limits.',
+  recipePhotoRateLimit: 'OpenAI is limiting image requests. Wait a moment before trying again.',
+  recipePhotoTimeout: 'OpenAI took too long to generate the variants. Try again or keep the original.',
+  recipePhotoSaveFailed: 'The photo could not be saved. Please try again.',
   recipeTypesAllShortcut: 'All',
   recipeCollections: 'Recipe collections',
   hideOwnRecipes: 'Hide my family’s recipes', publicRecipeSearchPlaceholder: 'Name, type, cuisine, tag, or family',
@@ -53,7 +79,7 @@ implementationTitle: "Implementation workspace", implementationHelp: "Implement 
   inviteNewFamily: 'Invite a new family', inviteNewFamilyHelp: 'Create a separate family space and send its future owner a private setup link.', newFamilyName: 'New family name', ownerEmail: 'Future owner email', createFamilyInvitation: 'Create family invitation', newFamilyInvitationReady: 'The new family invitation is ready',
   manageFamilies: 'Manage families', manageFamiliesHelp: 'Create independent family spaces and review or remove families from this Mad Planner installation.', members: 'members', currentFamily: 'Current family', typeDeleteToConfirm: 'Type delete to confirm permanent deletion.', deletingFamily: 'Deleting family…', deleteFamily: 'Delete family', deleteFamilyConfirm: 'Delete the family', deleteFamilyWarning: 'Its recipes, plans, grocery history, memberships, and shared access will be permanently removed.', feedbackTitle: 'Feedback and suggestions', feedbackHelp: 'Share an idea, improvement, or issue with the Mad Planner administrator.', feedbackLabel: 'Your message', feedbackPlaceholder: 'Describe what should change, what happened, or what would make Mad Planner better…', sendFeedback: 'Send to administrator', sending: 'Sending…', feedbackSent: 'Thank you. Your message was sent for review.', feedbackInbox: 'Feedback and improvement backlog', feedbackInboxHelp: 'Approve useful requests to add them to the implementation backlog, or reject requests that should not be pursued.', noFeedback: 'No feedback has been submitted yet.', pending: 'Pending', approved: 'Approved', rejected: 'Rejected', approve: 'Approve', reject: 'Reject', markDone: 'Mark as done', copyForCodex: 'Copy for Codex', copiedForCodex: 'Copied for Codex', copyFailed: 'The text could not be copied. Please use HTTPS or copy it manually.', feedbackCompleted: 'Your requested improvement has been completed.', dismiss: 'Dismiss', yourFeedbackHistory: 'Your request history', openRequests: 'Open requests', closedRequests: 'Closed requests', noOpenRequests: 'You have no open requests.', noClosedRequests: 'You have no closed requests.',
   active: 'Active', archived: 'Archived', noActiveFeedback: 'There are no active requests.', noArchivedFeedback: 'There are no archived requests.', deleteFeedbackConfirm: 'Permanently delete this archived request? This cannot be undone.', ratingRange: 'Family rating range', includeUnrated: 'Include unrated', calorieRange: 'Calories per serving', includeUnknownCalories: 'Include recipes without calories', importCookBook: 'Import CookBook', cookBookImportHelp: 'Upload a CookBook Manager YAML ZIP, review every recipe, skip duplicates, and choose what to import.', cookBookZip: 'CookBook YAML ZIP', previewArchive: 'Preview archive', recipesFound: 'recipes found', duplicatesSkipped: 'existing recipes skipped', noDuplicates: 'No duplicate names found.', fallbackRecipeType: 'Type for unclassified recipes', fallbackRecipeTypeHelp: 'Applied only when CookBook data does not identify a recipe type.', alreadyExists: 'Already exists in this family', selectedForImport: 'selected for import', importing: 'Importing', importSelected: 'Import selected recipes',
-  communityLibrary: 'Family recipe exchange', publicRecipes: 'Public recipes', publicRecipesHelp: 'Find recipes shared by families in Mad Planner. Import a copy to add a recipe to your family’s collection.', publicRecipeImported: 'Recipe imported into your family.', importToFamily: 'Import to my family', noPublicRecipes: 'No public recipes yet', smartRecipeScan: 'Suggest tags and meal settings', suggestionsFailed: 'Recipe suggestions could not be created.', optionalAttachment: 'Optional picture or file', attachment: 'Attachment', attachments: 'Feedback attachments', select: 'Select',
+  communityLibrary: 'Family recipe exchange', publicRecipes: 'Public recipes', publicRecipesHelp: 'Find recipes shared by families in Mad Planner. Import a private copy to save it in Your recipes.', publicRecipeImported: 'Recipe imported into your family.', importToFamily: 'Import to my family', noPublicRecipes: 'No public recipes yet', smartRecipeScan: 'Suggest tags and meal settings', suggestionsFailed: 'Recipe suggestions could not be created.', optionalAttachment: 'Optional picture or file', attachment: 'Attachment', attachments: 'Feedback attachments', select: 'Select',
   question: 'Question', markQuestion: 'Mark as question', adminAnswer: 'Administrator answer', sendAnswer: 'Send answer', answerReceived: 'Your question has been answered', markAnswerRead: 'Mark as read', unreadAnswers: 'Unread answers', feedbackCategory: 'Request type', improvement: 'Improvement', bug: 'Bug', featureRequest: 'Feature request', bugFixed: 'Your reported bug has been fixed', featureAdded: 'Your requested feature has been added', improvementCompleted: 'Your requested improvement has been completed', copyApprovedBatches: 'Approved Codex batches', copyApprovedBatchesHelp: 'Copy all approved requests of one type into a single implementation prompt, then mark the entire implemented group as done.', copyGroupForCodex: 'Copy group for Codex', markApprovedGroupDone: 'Mark entire group as done', markApprovedGroupDoneConfirm: 'Mark all {count} approved requests in this group as done? Each requester will be notified.', pasteScreenshotHelp: 'You can paste a screenshot directly into this field.', attached: 'Attached', pastedScreenshot: 'Pasted screenshot',
   minimumLabel: "minimum",
   maximumLabel: "maximum",
@@ -128,8 +154,8 @@ Object.assign(nl, { accountSecurity: 'Accountbeveiliging', mfaProtected: 'Authen
 Object.assign(da, { createResetLink: 'Opret nulstillingslink', resetLinkReady: 'Link til nulstilling af adgangskode er klar', resetLinkHelp: 'Send dette private link til kontoens ejer. Det udløber efter 30 minutter.', resetPassword: 'Nulstil adgangskode', chooseNewPassword: 'Vælg en ny adgangskode.', newPassword: 'Ny adgangskode', passwordResetComplete: 'Adgangskoden er ændret. Du kan nu logge ind.', returnToSignIn: 'Tilbage til login', openingReset: 'Åbner nulstilling af adgangskode…', resetMfaNotice: 'Dette deaktiverer også MFA og logger kontoen ud overalt.' })
 Object.assign(nl, { createResetLink: 'Resetlink maken', resetLinkReady: 'Link voor wachtwoordherstel is klaar', resetLinkHelp: 'Stuur deze privélink naar de accounteigenaar. De link verloopt na 30 minuten.', resetPassword: 'Wachtwoord herstellen', chooseNewPassword: 'Kies een nieuw wachtwoord.', newPassword: 'Nieuw wachtwoord', passwordResetComplete: 'Het wachtwoord is gewijzigd. Je kunt nu inloggen.', returnToSignIn: 'Terug naar inloggen', openingReset: 'Wachtwoordherstel openen…', resetMfaNotice: 'Dit schakelt ook MFA uit en logt het account overal uit.' })
 
-Object.assign(da, { communityLibrary: 'Familiernes opskriftsudveksling', publicRecipes: 'Offentlige opskrifter', publicRecipesHelp: 'Find opskrifter, som familier deler i Mad Planner. Importér en kopi for at føje opskriften til din families samling.', publicRecipeImported: 'Opskriften er importeret til din familie.', importToFamily: 'Importér til min familie', noPublicRecipes: 'Der er ingen offentlige opskrifter endnu', smartRecipeScan: 'Foreslå tags og måltidsindstillinger', suggestionsFailed: 'Der kunne ikke oprettes forslag til opskriften.', optionalAttachment: 'Valgfrit billede eller fil', attachment: 'Vedhæftet fil' })
-Object.assign(nl, { communityLibrary: 'Receptenuitwisseling', publicRecipes: 'Openbare recepten', publicRecipesHelp: 'Vind recepten die gezinnen delen in Mad Planner. Importeer een kopie om het recept aan de verzameling van je gezin toe te voegen.', publicRecipeImported: 'Recept is in je gezin geïmporteerd.', importToFamily: 'Importeren in mijn gezin', noPublicRecipes: 'Nog geen openbare recepten', smartRecipeScan: 'Tags en maaltijdinstellingen voorstellen', suggestionsFailed: 'Er konden geen receptsuggesties worden gemaakt.', optionalAttachment: 'Optionele afbeelding of bestand', attachment: 'Bijlage' })
+Object.assign(da, { communityLibrary: 'Familiernes opskriftsudveksling', publicRecipes: 'Offentlige opskrifter', publicRecipesHelp: 'Find opskrifter, som familier deler i Mad Planner. Importér en privat kopi for at gemme den under Dine opskrifter.', publicRecipeImported: 'Opskriften er importeret til din familie.', importToFamily: 'Importér til min familie', noPublicRecipes: 'Der er ingen offentlige opskrifter endnu', smartRecipeScan: 'Foreslå tags og måltidsindstillinger', suggestionsFailed: 'Der kunne ikke oprettes forslag til opskriften.', optionalAttachment: 'Valgfrit billede eller fil', attachment: 'Vedhæftet fil' })
+Object.assign(nl, { communityLibrary: 'Receptenuitwisseling', publicRecipes: 'Openbare recepten', publicRecipesHelp: 'Vind recepten die gezinnen delen in Mad Planner. Importeer een privékopie om die op te slaan bij Je recepten.', publicRecipeImported: 'Recept is in je gezin geïmporteerd.', importToFamily: 'Importeren in mijn gezin', noPublicRecipes: 'Nog geen openbare recepten', smartRecipeScan: 'Tags en maaltijdinstellingen voorstellen', suggestionsFailed: 'Er konden geen receptsuggesties worden gemaakt.', optionalAttachment: 'Optionele afbeelding of bestand', attachment: 'Bijlage' })
 Object.assign(da, { attachments: 'Vedhæftede feedbackfiler' })
 Object.assign(nl, { attachments: 'Feedbackbijlagen' })
 Object.assign(da, { select: 'Vælg' })
@@ -171,6 +197,70 @@ Object.assign(nl, { importCookBook: 'CookBook importeren', cookBookImportHelp: '
 Object.assign(da, { updates: 'Opdateringer', whatsNew: 'Nyheder', updatesIntro: 'Se den version, der er installeret på denne server, og hvilke forbedringer den indeholder.', currentVersion: 'Nuværende version', installed: 'Installeret', releaseSummary: 'Denne udviklingsversion indeholder de seneste færdige forbedringer til Mad Planner.' })
 Object.assign(nl, { updates: 'Updates', whatsNew: 'Wat is er nieuw', updatesIntro: 'Bekijk de versie die op deze server is geïnstalleerd en de verbeteringen die erbij horen.', currentVersion: 'Huidige versie', installed: 'Geïnstalleerd', releaseSummary: 'Deze ontwikkelversie bevat de nieuwste voltooide verbeteringen voor Mad Planner.' })
 const messages = { en, da, nl }
+Object.assign(da, {
+  openSavedPublicRecipe: 'Åbn din kopi',
+  privatePublicRecipeCopy: 'Privat kopi fra Offentlige opskrifter. Dine ændringer gemmes i denne kopi.',
+})
+Object.assign(nl, {
+  openSavedPublicRecipe: 'Open je kopie',
+  privatePublicRecipeCopy: 'Privékopie uit Openbare recepten. Je wijzigingen worden in deze kopie opgeslagen.',
+})
+Object.assign(da, {
+  openaiSettingsTitle: 'OpenAI-integration', openaiSettingsHelp: 'Administrer OpenAI API-nøglen for denne Mad Planner-installation.',
+  openaiKeyInput: 'OpenAI API-nøgle', openaiKeySave: 'Gem nøgle', openaiKeyRemove: 'Fjern gemt nøgle',
+  openaiKeyMissing: 'Ingen nøgle konfigureret.', openaiKeyStored: 'Nøglen er gemt for denne installation.',
+  openaiKeyFromEnvironment: 'Bruger nøglen fra serverens miljø.',
+  openaiKeyUnreadable: 'Den gemte nøgle kan ikke læses. Gem en ny nøgle, eller gendan serverens krypteringsnøgle.',
+  openaiKeyEncryptionMissing: 'En gyldig krypteringsnøgle på serveren er nødvendig for at gemme en API-nøgle.',
+  openaiKeyLoading: 'Kontrollerer nøglestatus…', openaiKeyLoadFailed: 'OpenAI-indstillingerne kunne ikke indlæses.',
+  openaiKeySaveFailed: 'OpenAI-nøglen kunne ikke opdateres. Prøv igen.',
+  openaiKeySaved: 'OpenAI-nøglen er gemt.', openaiKeyRemoved: 'Den gemte OpenAI-nøgle er fjernet.',
+  openaiKeyRemoveConfirm: 'Fjern den gemte OpenAI-nøgle for denne installation?',
+})
+Object.assign(nl, {
+  openaiSettingsTitle: 'OpenAI-integratie', openaiSettingsHelp: 'Beheer de OpenAI-API-sleutel voor deze Mad Planner-installatie.',
+  openaiKeyInput: 'OpenAI-API-sleutel', openaiKeySave: 'Sleutel opslaan', openaiKeyRemove: 'Opgeslagen sleutel verwijderen',
+  openaiKeyMissing: 'Geen sleutel ingesteld.', openaiKeyStored: 'Sleutel opgeslagen voor deze installatie.',
+  openaiKeyFromEnvironment: 'De sleutel uit de serveromgeving wordt gebruikt.',
+  openaiKeyUnreadable: 'De opgeslagen sleutel kan niet worden gelezen. Sla een nieuwe sleutel op of herstel de versleutelingssleutel van de server.',
+  openaiKeyEncryptionMissing: 'Een geldige serverversleutelingssleutel is nodig om een API-sleutel op te slaan.',
+  openaiKeyLoading: 'Sleutelstatus controleren…', openaiKeyLoadFailed: 'OpenAI-instellingen konden niet worden geladen.',
+  openaiKeySaveFailed: 'De OpenAI-sleutel kon niet worden aangepast. Probeer het opnieuw.',
+  openaiKeySaved: 'OpenAI-sleutel opgeslagen.', openaiKeyRemoved: 'Opgeslagen OpenAI-sleutel verwijderd.',
+  openaiKeyRemoveConfirm: 'De opgeslagen OpenAI-sleutel voor deze installatie verwijderen?',
+})
+Object.assign(da, {
+  takeRecipePhoto: 'Tag foto', uploadRecipePhoto: 'Upload foto', recipePhotoPreparing: 'Forbereder foto…',
+  recipePhotoAiConsent: 'Vil du have fire varianter fra ChatGPT? Dit foto sendes kun til OpenAI, hvis du vælger Generér.',
+  recipePhotoAiUnavailable: 'Fotovarianter fra ChatGPT er ikke tilgængelige på denne server.',
+  recipePhotoGenerate: 'Generér fire varianter', recipePhotoGenerating: 'ChatGPT genererer fire varianter. Det kan tage et par minutter.',
+  recipePhotoChoose: 'Vælg et opskriftsfoto', recipePhotoOriginal: 'Original', recipePhotoVariant: 'Variant',
+  recipePhotoUseOriginal: 'Brug originalen', recipePhotoUseSelected: 'Brug foto',
+  recipePhotoInvalid: 'Fotoet kunne ikke åbnes. Vælg en læsbar JPEG-, PNG- eller WebP-fil.',
+  recipePhotoGenerationFailed: 'ChatGPT kunne ikke generere de fire varianter. Prøv igen, eller brug det oprindelige foto.',
+  recipePhotoInvalidKey: 'OpenAI afviste API-nøglen. En systemadministrator kan erstatte den under Admin.',
+  recipePhotoModelAccess: 'OpenAI afviste adgangen til billedmodellen. Kontrollér projektets billedtilladelse og organisationens verificering.',
+  recipePhotoBillingLimit: 'OpenAI melder om en fakturerings- eller forbrugsgrænse. Kontrollér projektets kreditter og grænser.',
+  recipePhotoRateLimit: 'OpenAI begrænser billedanmodninger. Vent et øjeblik, før du prøver igen.',
+  recipePhotoTimeout: 'OpenAI brugte for lang tid på at generere varianterne. Prøv igen, eller behold originalen.',
+  recipePhotoSaveFailed: 'Fotoet kunne ikke gemmes. Prøv igen.',
+})
+Object.assign(nl, {
+  takeRecipePhoto: 'Maak een foto', uploadRecipePhoto: 'Upload een foto', recipePhotoPreparing: 'Foto voorbereiden…',
+  recipePhotoAiConsent: 'Vier varianten maken met ChatGPT? Je foto gaat alleen naar OpenAI als je Genereren kiest.',
+  recipePhotoAiUnavailable: 'Fotovarianten van ChatGPT zijn niet beschikbaar op deze server.',
+  recipePhotoGenerate: 'Genereer vier varianten', recipePhotoGenerating: 'ChatGPT maakt vier varianten. Dit kan enkele minuten duren.',
+  recipePhotoChoose: 'Kies een receptfoto', recipePhotoOriginal: 'Origineel', recipePhotoVariant: 'Variant',
+  recipePhotoUseOriginal: 'Gebruik origineel', recipePhotoUseSelected: 'Gebruik foto',
+  recipePhotoInvalid: 'Deze foto kon niet worden geopend. Kies een leesbaar JPEG-, PNG- of WebP-bestand.',
+  recipePhotoGenerationFailed: 'ChatGPT kon de vier varianten niet maken. Probeer het opnieuw of gebruik de originele foto.',
+  recipePhotoInvalidKey: 'OpenAI heeft de API-sleutel geweigerd. Een systeembeheerder kan deze vervangen in Admin.',
+  recipePhotoModelAccess: 'OpenAI heeft toegang tot het beeldmodel geweigerd. Controleer de afbeeldingsrechten van het project en de organisatieverificatie.',
+  recipePhotoBillingLimit: 'OpenAI meldt een facturerings- of bestedingslimiet. Controleer de tegoeden en limieten van het project.',
+  recipePhotoRateLimit: 'OpenAI beperkt het aantal afbeeldingsverzoeken. Wacht even en probeer het opnieuw.',
+  recipePhotoTimeout: 'OpenAI deed te lang over de varianten. Probeer het opnieuw of behoud het origineel.',
+  recipePhotoSaveFailed: 'De foto kon niet worden opgeslagen. Probeer het opnieuw.',
+})
 export const translator = (locale: Account['locale'] | undefined) => (key: MessageKey): string => messages[locale || 'en'][key]
 export const localeTag = (locale: Account['locale'] | undefined): string => ({ en: 'en-GB', da: 'da-DK', nl: 'nl-NL' })[locale || 'en']
 export const rememberedLocale = (): Account['locale'] => { const saved = window.localStorage.getItem('madplanner-locale'); if (saved === 'da' || saved === 'nl') return saved; return navigator.language.toLowerCase().startsWith('da') ? 'da' : navigator.language.toLowerCase().startsWith('nl') ? 'nl' : 'en' }

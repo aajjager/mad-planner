@@ -6,6 +6,7 @@ import { localeTag, translator } from '../i18n'
 import { Navigate } from 'react-router-dom'
 import './AccountPages.css'
 import { BackupPanel } from '../components/BackupPanel'
+import { OpenAISettingsPanel } from '../components/OpenAISettingsPanel'
 import { DeleteFamilyDialog } from '../components/DeleteFamilyDialog'
 import { FeedbackAnswerEditor } from '../components/FeedbackAnswerEditor'
 import { copyText } from '../utils/clipboard'
@@ -166,6 +167,7 @@ export function AdminPage() {
     <div className="page-heading"><div><p className="eyebrow">{t('ownerControls')}</p><h1>{t('manageAccess')}</h1><p>{t('manageAccessHelp')} {account.family_name}</p></div></div>
     {error && <div className="notice notice--error" role="alert">{error}</div>}
     <div className="admin-stack">
+      {account.is_system_admin && <OpenAISettingsPanel />}
       {account.is_system_admin && <BackupPanel reportError={setError} />}
       {account.is_system_admin && <ImplementationPanel feedback={feedback} />}
       {account.is_system_admin && <section className="family-panel"><h2>{t('copyApprovedBatches')}</h2><p>{t('copyApprovedBatchesHelp')}</p><div className="feedback-review-list">{(['improvement', 'bug', 'feature'] as FeedbackCategory[]).map((category) => { const count = feedback.filter((item) => item.status === 'approved' && !item.is_question && item.category === category).length; return <article key={category}><header><strong>{t(category === 'feature' ? 'featureRequest' : category)}</strong><span className="feedback-status feedback-status--approved">{count} {t('approved')}</span></header><footer><button className="button" disabled={count === 0 || Boolean(busy)} onClick={() => void copyApprovedGroup(category)}>{copiedGroup === category ? t('copiedForCodex') : t('copyGroupForCodex')}</button><button className="button button--primary" disabled={count === 0 || Boolean(busy)} onClick={() => void completeApprovedGroup(category)}>{t('markApprovedGroupDone')}</button></footer></article> })}</div></section>}

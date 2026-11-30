@@ -11,6 +11,7 @@ import { AppIcon } from '../components/AppIcon'
 import { RecipeDescription } from '../components/RecipeDescription'
 import { RecipeIngredientShopping } from '../components/RecipeIngredientShopping'
 import { RecipeTypeOptions } from '../components/RecipeTypeOptions'
+import { RecipePhotoPicker } from '../components/RecipePhotoPicker'
 import { FamilyShareIcon } from '../components/FamilyShareIcon'
 
 export function RecipeDetailPage() {
@@ -19,7 +20,6 @@ export function RecipeDetailPage() {
   const { recipeId } = useParams(); const navigate = useNavigate()
   const fromPublicRecipes = useLocation().state?.fromPublicRecipes === true
   const [recipe, setRecipe] = useState<Recipe | null>(null); const [error, setError] = useState(false)
-  const [photoBusy, setPhotoBusy] = useState(false); const [photoError, setPhotoError] = useState('')
   const [tagInput, setTagInput] = useState(''); const [tagBusy, setTagBusy] = useState(false); const [tagError, setTagError] = useState('')
   const [visibilityBusy, setVisibilityBusy] = useState(false)
   const [visibilityError, setVisibilityError] = useState(false)
@@ -29,7 +29,9 @@ export function RecipeDetailPage() {
   useEffect(() => { getRecipe(Number(recipeId)).then(setRecipe).catch(() => setError(true)); getFamilySettings().then((settings) => setCookingEnabled(settings.cooking_mode_enabled)).catch(() => undefined) }, [recipeId])
   async function handleDelete() { if (recipe && window.confirm(`Delete “${recipe.name}”?`)) { await deleteRecipe(recipe.id); navigate('/recipes') } }
   async function toggleMealType(mealType: RecipeMealType) { if (!recipe) return; const current = recipe.meal_types || []; const next = current.includes(mealType) ? current.filter((item) => item !== mealType) : [...current, mealType]; setRecipe(await updateRecipeMealTypes(recipe.id, next)) }
-  async function changePhoto(file: File | undefined) { if (!recipe || !file) return; setPhotoBusy(true); setPhotoError(''); try { setRecipe(await uploadRecipeImage(recipe.id, file)) } catch (reason) { setPhotoError(reason instanceof Error ? reason.message : t('photoUploadFailed')) } finally { setPhotoBusy(false) } }
+  async function changePhoto(file: File) {
+    if (recipe) setRecipe(await uploadRecipeImage(recipe.id, file))
+  }
   async function changeVisibility(id: number, isPublic: boolean) {
     setVisibilityBusy(true)
     setVisibilityError(false)
@@ -52,6 +54,7 @@ export function RecipeDetailPage() {
   return <article className="page recipe-detail">
     <Link className="back-link" to={fromPublicRecipes ? '/recipes/public' : '/recipes'}>← {t(fromPublicRecipes ? 'publicRecipes' : 'allRecipes')}</Link>
     {recipe.owned_by_current_family === false && <div className="shared-recipe-notice"><span><FamilyShareIcon /></span><div><strong>{t('publicRecipes')}</strong><small>{t('sharedBy')} {recipe.owner_family_name}</small></div></div>}
+    {recipe.imported_from_public && <p className="muted">{t('privatePublicRecipeCopy')}</p>}
     {recipe.image_url && <div className="detail-image"><img src={recipe.image_url} alt={recipe.name} /></div>}
     <div className="detail-heading"><div><p className="eyebrow">{recipe.category || t('recipe')}</p><h1>{recipe.name}</h1>{recipe.description && <RecipeDescription key={recipe.id} text={recipe.description} />}</div><div className="heading-actions">{cookingEnabled && recipe.instructions.length > 0 && <button className="button button--primary" onClick={() => { setCompletedSteps([]); setCookingMode(true) }}>{t('startCooking')}</button>}{canEdit && <Link className="button" to={`/recipes/${recipe.id}/edit`}>{t('editRecipe')}</Link>}</div></div>
     {account?.show_nutrition !== false && <NutritionSummary recipe={recipe} labels={{ title: t('nutrition'), available: t('nutritionAvailable'), estimated: t('nutritionEstimated'), estimatedBatch: t('nutritionEstimatedBatch'), estimatedWhole: t('nutritionEstimatedWhole'), coverage: t('nutritionCoverage'), calories: t('calories'), fat: t('fat'), carbohydrates: t('carbohydrates'), protein: t('protein') }} />}
@@ -62,7 +65,7 @@ export function RecipeDetailPage() {
     {canEdit && optionsOpened && <RecipeTypeOptions key={recipe.id} recipeId={recipe.id} selected={recipe.recipe_types ?? []} t={t}
       onSaved={(types) => setRecipe((current) => current?.id === recipe.id ? { ...current, recipe_types: types } : current)} />}
     <section className="recipe-rating"><div><h2>{t('familyRating')}</h2><p>{t('familyRatingHelp')}</p></div><RatingStars value={recipe.my_rating} average={recipe.family_rating} count={recipe.rating_count} label={t('yourRating')} onChange={async (rating) => setRecipe(await updateRecipeRating(recipe.id, rating))} /></section>
-    {canEdit && <section className="recipe-sharing">
+    {canEdit && !recipe.imported_from_public && <section className="recipe-sharing">
       <label className="setting-toggle">
         <input type="checkbox" checked={recipe.is_public === false} disabled={visibilityBusy} onChange={(event) => void changeVisibility(recipe.id, !event.target.checked)} />
         <span><strong>{t('keepRecipePrivate')}</strong><small>{t('keepRecipePrivateHelp')}</small></span>
@@ -72,7 +75,7 @@ export function RecipeDetailPage() {
     {canEdit && <button type="button" className="button" disabled={suggestBusy} onClick={() => void applySmartSuggestions()}>{suggestBusy ? t('working') : t('smartRecipeScan')}</button>}
     <section className="recipe-tags"><div><h2>{t('recipeTags')}</h2><p>{t('recipeTagsHelp')}</p></div>{recipe.tags.length > 0 && <div className="tag-list" aria-label={t('recipeTags')}>{recipe.tags.map((tag) => canEdit ? <button type="button" className="tag tag--removable" disabled={tagBusy} onClick={() => saveTags(recipe.tags.filter((item) => item !== tag))} aria-label={`${t('remove')} ${tag}`} key={tag}>{tag}<span aria-hidden="true">×</span></button> : <span className="tag" key={tag}>{tag}</span>)}</div>}{canEdit && <div className="tag-entry"><input value={tagInput} maxLength={200} placeholder={t('recipeTagPlaceholder')} disabled={tagBusy || recipe.tags.length >= 20} onChange={(event) => setTagInput(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); void addTags() } }} /><button type="button" className="button" disabled={tagBusy || !tagInput.trim()} onClick={() => void addTags()}>{tagBusy ? t('saving') : t('addTag')}</button></div>}{tagError && <p className="notice notice--error">{tagError}</p>}</section>
     <section className="meal-classification"><div><h2>{t('suitableFor')}</h2><p>{canEdit ? t('chooseMeals') : t('mealClassifications')}</p></div><div className="choice-chips">{(['breakfast', 'lunch', 'dinner'] as RecipeMealType[]).map((mealType) => <button type="button" disabled={!canEdit} className={`choice-chip${(recipe.meal_types || []).includes(mealType) ? ' choice-chip--selected' : ''}`} aria-pressed={(recipe.meal_types || []).includes(mealType)} onClick={() => toggleMealType(mealType)} key={mealType}>{mealType}</button>)}</div></section>
-    {canEdit && <div className="photo-actions"><label className="button"><input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" disabled={photoBusy} onChange={(event) => changePhoto(event.target.files?.[0])} />{photoBusy ? t('uploading') : recipe.image_url ? t('replacePhoto') : t('addPhoto')}</label>{photoError && <span className="notice notice--error">{photoError}</span>}</div>}
+    {canEdit && <div className="recipe-photo-detail"><strong>{recipe.image_url ? t('replacePhoto') : t('addPhoto')}</strong><RecipePhotoPicker key={recipe.id} onChoose={changePhoto} /></div>}
     {canEdit && <button className="button button--danger" onClick={handleDelete}>{t('delete')}</button>}
     </details>
     {recipe.source_url && <a className="source-link" href={recipe.source_url} target="_blank" rel="noreferrer">{t('viewOriginal')} ↗</a>}

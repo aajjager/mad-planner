@@ -27,6 +27,7 @@ import { FeedbackAnswerBadge } from './components/FeedbackAnswerBadge'
 import { BrandMark } from './components/BrandMark'
 import { FeedbackCompletionNotifier } from './components/FeedbackCompletionNotifier'
 import { RecipeBrowseMemory } from './components/RecipeBrowseMemory'
+import { MobileNavigationViewport } from './components/MobileNavigationViewport'
 import { WelcomeGuide } from './components/WelcomeGuide'
 import { familyGuidePath, type WelcomeGuideStart } from './components/welcomeGuideContent'
 
@@ -79,18 +80,20 @@ function ApplicationShell() {
             <Route path="*" element={<Navigate to="/recipes" replace />} />
           </Routes>
         </main>
-        <nav className="mobile-navigation" aria-label={t('mobileNavigation')}>
-          <NavLink to="/planner"><AppIcon name="planner" />{t('planner')}</NavLink>
-          <NavLink to="/grocery-list"><AppIcon name="groceries" />{t('groceries')}</NavLink>
-          <NavLink className="mobile-navigation__recipes" to="/recipes"><AppIcon name="recipes" />{t('recipes')}</NavLink>
-          {account?.role === 'owner' ? <>
-            <NavLink to="/family"><AppIcon name="family" />{t('familyNav')}<FeedbackAnswerBadge /></NavLink>
-            <NavLink to="/admin"><AppIcon name="settings" />{t('admin')}</NavLink>
-          </> : <>
-            <NavLink to="/updates"><AppIcon name="updates" />{t('updates')}</NavLink>
-            <NavLink to="/family"><AppIcon name="family" />{t('familyNav')}<FeedbackAnswerBadge /></NavLink>
-          </>}
-        </nav>
+        <MobileNavigationViewport>
+          <nav className="mobile-navigation" aria-label={t('mobileNavigation')}>
+            <NavLink to="/planner"><AppIcon name="planner" />{t('planner')}</NavLink>
+            <NavLink to="/grocery-list"><AppIcon name="groceries" />{t('groceries')}</NavLink>
+            <NavLink className="mobile-navigation__recipes" to="/recipes"><AppIcon name="recipes" />{t('recipes')}</NavLink>
+            {account?.role === 'owner' ? <>
+              <NavLink to="/family"><AppIcon name="family" />{t('familyNav')}<FeedbackAnswerBadge /></NavLink>
+              <NavLink to="/admin"><AppIcon name="settings" />{t('admin')}</NavLink>
+            </> : <>
+              <NavLink to="/updates"><AppIcon name="updates" />{t('updates')}</NavLink>
+              <NavLink to="/family"><AppIcon name="family" />{t('familyNav')}<FeedbackAnswerBadge /></NavLink>
+            </>}
+          </nav>
+        </MobileNavigationViewport>
       </div>
   )
 }

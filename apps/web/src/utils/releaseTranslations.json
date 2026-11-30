@@ -1,4 +1,36 @@
 {
+  "Importing from Public recipes now saves one private, editable copy per family and links back to that copy on repeat visits.": {
+    "da": "Import fra Offentlige opskrifter gemmer nu én privat kopi pr. familie, som kan redigeres og åbnes ved senere besøg.",
+    "nl": "Importeren uit Openbare recepten slaat nu één bewerkbare privékopie per gezin op en linkt er bij latere bezoeken naar terug."
+  },
+  "Public recipes groups exact matches from older imports into one listing and keeps the saved recipes in each family’s collection.": {
+    "da": "Offentlige opskrifter samler nøjagtige dubletter fra ældre importer i én visning og beholder de gemte opskrifter i hver families samling.",
+    "nl": "Openbare recepten bundelt exacte dubbele exemplaren van eerdere imports in één vermelding en behoudt de opgeslagen recepten in de verzameling van elk gezin."
+  },
+  "Fixed the mobile navigation bar jumping away from the bottom of the screen while scrolling or when browser controls resize.": {
+    "da": "Rettede, at navigationslinjen på mobilen kunne hoppe væk fra bunden af skærmen ved rulning, eller når browserens værktøjslinje ændrede størrelse.",
+    "nl": "Verholpen dat de mobiele navigatiebalk van de onderkant van het scherm versprong tijdens het scrollen of wanneer de browserbalk van grootte veranderde."
+  },
+  "A camera button at the top of the recipe editor opens the photo picker for adding or replacing a photo.": {
+    "da": "En kameraknap øverst i opskriftseditoren åbner billedvælgeren, så du kan tilføje eller udskifte et foto.",
+    "nl": "Een cameraknop bovenaan de recepteditor opent de fotokiezer om een foto toe te voegen of te vervangen."
+  },
+  "Recipe photo variants use a supported OpenAI image model and show clearer messages when access, billing, or request limits prevent generation.": {
+    "da": "Opskriftsfotovarianter bruger en understøttet OpenAI-billedmodel og viser tydeligere beskeder, når adgang, fakturering eller anmodningsgrænser forhindrer generering.",
+    "nl": "Receptfotovarianten gebruiken een ondersteund OpenAI-beeldmodel en geven duidelijkere meldingen als toegang, facturering of verzoeklimieten het genereren blokkeren."
+  },
+  "System administrators can save, replace, or remove an encrypted OpenAI API key for each Mad Planner instance in Admin.": {
+    "da": "Systemadministratorer kan gemme, erstatte eller fjerne en krypteret OpenAI API-nøgle for hver Mad Planner-installation under Admin.",
+    "nl": "Systeembeheerders kunnen in Admin een versleutelde OpenAI-API-sleutel per Mad Planner-installatie opslaan, vervangen of verwijderen."
+  },
+  "Take a recipe photo with the camera or upload one from your device when adding or changing a recipe photo.": {
+    "da": "Tag et opskriftsfoto med kameraet, eller upload et fra din enhed, når du tilføjer eller skifter et opskriftsfoto.",
+    "nl": "Maak een receptfoto met de camera of upload er een vanaf je apparaat wanneer je een receptfoto toevoegt of vervangt."
+  },
+  "After taking a recipe photo, choose whether ChatGPT should create four variants, then save your favourite or keep the original.": {
+    "da": "Når du har taget et opskriftsfoto, kan du bede ChatGPT om fire varianter og gemme din favorit eller beholde originalen.",
+    "nl": "Kies na het maken van een receptfoto of ChatGPT vier varianten mag maken en sla je favoriet of het origineel op."
+  },
   "Public recipes now has the same recipe type shortcuts, filters, and rating, calorie, and card-size sliders as Your recipes. Hide your family’s recipes with a filter, and return from a recipe to the same collection, filters, and scroll position.": {
     "da": "Offentlige opskrifter har nu de samme genveje til opskriftstyper, filtre og skydere til bedømmelse, kalorier og kortstørrelse som Dine opskrifter. Skjul din families opskrifter med et filter, og vend tilbage til samme samling, filtre og rulleposition, når du har åbnet en opskrift.",
     "nl": "Openbare recepten heeft nu dezelfde snelkoppelingen naar recepttypen, filters en schuifregelaars voor beoordeling, calorieën en kaartgrootte als Je recepten. Verberg de recepten van je eigen gezin met een filter en keer vanuit een recept terug naar dezelfde verzameling, filters en scrolpositie."

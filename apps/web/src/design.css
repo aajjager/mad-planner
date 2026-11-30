@@ -33,7 +33,7 @@ button,a,input,select,textarea,summary { -webkit-tap-highlight-color: transparen
 .account-menu { gap: 16px; }
 .account-link { max-width: 160px; font-weight: 500; overflow-wrap: anywhere; }
 .account-menu .text-button { font-weight: 500; }
-.header-add-recipe {
+.header-add-recipe,.recipe-editor-camera {
   display: grid;
   place-items: center;
   flex: none;
@@ -45,14 +45,28 @@ button,a,input,select,textarea,summary { -webkit-tap-highlight-color: transparen
   color: var(--green);
   background: var(--surface);
 }
-.header-add-recipe:hover { border-color: var(--green); }
-.header-add-recipe .app-icon { width: 20px; height: 20px; }
+.header-add-recipe:hover,.recipe-editor-camera:hover { border-color: var(--green); }
+.header-add-recipe .app-icon,.recipe-editor-camera .app-icon { width: 20px; height: 20px; }
+.recipe-editor-camera { padding: 0; cursor: pointer; }
+.recipe-editor-camera[aria-expanded="true"] { background: color-mix(in srgb, var(--green) 12%, var(--surface)); }
+.recipe-editor-camera:disabled { cursor: default; }
 .page { padding: 48px 0 64px; }
 h1,.account-card h1 { font-family: inherit; font-size: clamp(1.75rem, 4vw, 2.5rem); font-weight: 650; line-height: 1.15; letter-spacing: -.04em; }
 h2,.form-page legend,.grocery-group h2 { font-family: inherit; font-size: 1.25rem; font-weight: 600; letter-spacing: -.025em; }
 .eyebrow { margin-bottom: 8px; color: var(--muted); font-weight: 600; font-size: .6875rem; letter-spacing: .1em; }
 .page-heading,.detail-heading { gap: 24px; margin-bottom: 32px; }
 .page-heading p:last-child,.detail-heading p:last-child { margin-bottom: 0; line-height: 1.6; }
+.page-heading.recipe-editor-heading { flex-direction: row; align-items: flex-start; }
+.recipe-editor-heading:has(.recipe-editor-camera[aria-expanded="true"]) { margin-bottom: 16px; }
+.recipe-editor-photo {
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.recipe-editor-photo:not([hidden]) + .recipe-stepper { margin-top: 0; }
+.recipe-editor-heading ~ .recipe-stepper .recipe-step { min-width: 0; overflow-wrap: anywhere; }
 .heading-actions,.form-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .recipe-library-header { display: grid; gap: 12px; margin-bottom: 20px; }
 .recipe-library-header h1 { margin: 0; }
@@ -232,7 +246,20 @@ h2,.form-page legend,.grocery-group h2 { font-family: inherit; font-size: 1.25re
   .page-heading > div,.detail-heading > div { max-width: 100%; }
   .heading-actions { width: 100%; }
   .recipe-library { padding-top: 24px; }
-  .mobile-navigation { position: fixed; inset: auto 0 0; display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 0; padding: 8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left)); border: 0; border-top: 1px solid var(--border); border-radius: 0; background: var(--surface); box-shadow: none; backdrop-filter: none; }
+  .mobile-navigation-viewport {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    height: var(--mobile-navigation-bottom, 100vh);
+    pointer-events: none;
+  }
+  @supports (height: 100dvh) {
+    .mobile-navigation-viewport { height: var(--mobile-navigation-bottom, 100dvh); }
+  }
+  .mobile-navigation { pointer-events: auto; display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 0; padding: 8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left)); border: 0; border-top: 1px solid var(--border); border-radius: 0; background: var(--surface); box-shadow: none; backdrop-filter: none; }
   .mobile-navigation a,.mobile-navigation .mobile-navigation__recipes { min-height: 48px; gap: 4px; padding: 4px 0; color: var(--muted); background: transparent; border-radius: 0; font-size: .625rem; font-weight: 500; line-height: 1.25; }
   .mobile-navigation a.active,.mobile-navigation .mobile-navigation__recipes.active { color: var(--green); background: transparent; font-weight: 650; }
   .mobile-navigation .app-icon { width: 24px; height: 24px; }
