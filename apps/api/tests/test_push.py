@@ -1,5 +1,6 @@
 import base64
 from datetime import UTC, datetime, timedelta
+from uuid import uuid4
 
 import pytest
 from cryptography.hazmat.primitives import serialization
@@ -15,8 +16,8 @@ from madplanner.db.base import Base
 from madplanner.db.session import get_session
 from madplanner.main import app
 from madplanner.models import FeedbackSubmission, User, UserSession
-from madplanner.models.push import PushSubscription
-from madplanner.services.push import dispatch, send_push, validate_endpoint
+from madplanner.models.push import PushSubscription, RecipeTimerAlert
+from madplanner.services.push import dispatch, dispatch_recipe_timers, send_push, validate_endpoint
 
 
 def subscription():
@@ -84,6 +85,64 @@ def test_subscription_ownership_and_logout(env):
     with Session(engine) as db:
         dispatch(db, settings, sender=lambda *_: pytest.fail('Logged-out device received a push'))
         assert not db.scalars(select(PushSubscription)).all()
+
+
+def test_recipe_timer_alert_is_device_scoped_cancellable_and_delivered_once(env):
+    client, engine, settings = env
+    endpoint = subscription()
+    with Session(engine) as db:
+        user = db.get(User, 1)
+        user.browser_notifications_enabled = True
+        user.locale = 'da'
+        db.commit()
+    client.post('/api/v1/push/subscriptions', json=endpoint)
+    other = TestClient(app)
+    other.post('/api/v1/auth/login', json={'email': 'owner@example.com', 'password': 'long-password-123'})
+    data = {'endpoint': endpoint['endpoint'], 'seconds': 10, 'recipe_id': 23, 'step': 2}
+    cancelled, pending = (f'/api/v1/push/recipe-timers/{uuid4()}' for _ in range(2))
+    assert other.put(pending, json=data).status_code == 404
+    assert client.put(pending, json={**data, 'seconds': 0}).status_code == 422
+    assert client.put(pending, json=data).status_code == 204
+    assert client.put(pending, json=data).status_code == 204
+    assert other.delete(pending).status_code == 204
+    assert client.put(cancelled, json=data).status_code == 204
+    assert client.delete(cancelled).status_code == 204
+
+    delivered = []
+    def send(device, payload, _):
+        assert device.endpoint == endpoint['endpoint']
+        delivered.append(payload)
+        return 'sent'
+
+    with Session(engine) as db:
+        alert = db.scalars(select(RecipeTimerAlert)).one()
+        due = alert.due_at.replace(tzinfo=UTC)
+        assert dispatch_recipe_timers(db, settings, now=due - timedelta(seconds=1), sender=send) == 0
+        assert dispatch_recipe_timers(db, settings, now=due, sender=send) == 1
+        assert dispatch_recipe_timers(db, settings, now=due, sender=send) == 0
+        assert delivered == [{'title': 'Køkkentimeren er færdig', 'body': 'Tiden er gået for trin 2.',
+                              'url': '/recipes/23', 'tag': f'madplanner-timer-{pending.split("/")[-1]}', 'sound': True}]
+
+
+def test_recipe_timer_does_not_deliver_if_notifications_are_disabled(env):
+    client, engine, settings = env
+    endpoint = subscription()
+    client.post('/api/v1/push/subscriptions', json=endpoint)
+    data = {'endpoint': endpoint['endpoint'], 'seconds': 1, 'recipe_id': 23, 'step': 1}
+    url = f'/api/v1/push/recipe-timers/{uuid4()}'
+    assert client.put(url, json=data).status_code == 409
+    with Session(engine) as db:
+        user = db.get(User, 1)
+        user.browser_notifications_enabled = True
+        db.commit()
+    assert client.put(url, json=data).status_code == 204
+    with Session(engine) as db:
+        user = db.get(User, 1)
+        user.browser_notifications_enabled = False
+        db.commit()
+        now = datetime.now(UTC) + timedelta(seconds=10)
+        assert dispatch_recipe_timers(db, settings, now=now, sender=lambda *_: pytest.fail('Opted-out device received a push')) == 0
+        assert db.scalars(select(RecipeTimerAlert)).first() is None
 
 
 def test_dispatch_deduplicates_translates_scopes_and_respects_preferences(env):

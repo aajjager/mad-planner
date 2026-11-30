@@ -18,6 +18,12 @@ All notable user-visible changes are recorded here. Versions use year since 2026
 
 ### Features
 
+- Tap times in recipe instructions or Cooking mode to run multiple countdowns, each labeled with its recipe and step.
+
+- Cooking timer alarms pause for 10 seconds after each play and repeat until dismissed. Choose and preview Nordic Morning Chime, Sunlit Woodland Timer, or Seed Shaker Motif in Personal settings on this device.
+
+- Cooking timers can send a background alert with the device’s notification sound when the app is minimized and phone notifications are enabled.
+
 - Recipe pages now let owners, editors, and planners add one ingredient or a selection to a chosen week’s shopping list. Quantities, units, and recipe references are preserved as manual shopping items, without changing the recipe or meal plan.
 
 - Added Beverages as a selectable recipe type when importing, scanning, creating, or editing recipes. Existing families receive the option without overwriting custom types, and beverage recipes are not automatically assigned to a planner meal.

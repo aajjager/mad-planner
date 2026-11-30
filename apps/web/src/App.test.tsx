@@ -239,6 +239,20 @@ describe('App', () => {
 
   })
 
+  it('offers a personal cooking timer melody to family members', async () => {
+    window.history.pushState({}, '', '/family')
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input) => Promise.resolve(
+      String(input).endsWith('/auth/me') ? jsonResponse({ ...account, role: 'viewer' }) : authResponse(input) ?? jsonResponse([]),
+    ))
+    render(<App />)
+    const melody = await screen.findByRole('combobox', { name: 'Cooking timer melody' })
+    expect(melody.closest('#personal-settings')).not.toBeNull()
+    expect(within(melody).getAllByRole('option').map((option) => option.textContent)).toEqual([
+      'Nordic Morning Chime', 'Sunlit Woodland Timer', 'Seed Shaker Motif',
+    ])
+    expect(screen.getByRole('button', { name: 'Play preview' })).toBeVisible()
+  })
+
   it.each(['lavender', 'terracotta', 'teal'])('saves and applies the %s personal palette in Family', async (theme) => {
     window.history.pushState({}, '', '/family')
     const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {

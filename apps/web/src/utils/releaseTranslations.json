@@ -1,4 +1,16 @@
 {
+  "Cooking timers can send a background alert with the device’s notification sound when the app is minimized and phone notifications are enabled.": {
+    "da": "Køkkentimere kan sende en baggrundsbesked med enhedens notifikationslyd, når appen er minimeret, og telefonnotifikationer er slået til.",
+    "nl": "Kooktimers kunnen op de achtergrond een melding met het meldingsgeluid van het apparaat sturen als de app geminimaliseerd is en telefoonmeldingen aanstaan."
+  },
+  "Tap times in recipe instructions or Cooking mode to run multiple countdowns, each labeled with its recipe and step.": {
+    "da": "Tryk på tider i fremgangsmåden eller i madlavningstilstand for at starte flere timere, der hver viser opskrift og trin.",
+    "nl": "Tik op tijden in de bereidingswijze of kookmodus om meerdere timers te starten, elk met het recept en de stap."
+  },
+  "Cooking timer alarms pause for 10 seconds after each play and repeat until dismissed. Choose and preview Nordic Morning Chime, Sunlit Woodland Timer, or Seed Shaker Motif in Personal settings on this device.": {
+    "da": "Køkkentimerens alarm holder 10 sekunders pause efter hver afspilning og gentages, indtil du lukker den. Vælg og lyt til Nordic Morning Chime, Sunlit Woodland Timer eller Seed Shaker Motif under Personlige indstillinger på denne enhed.",
+    "nl": "Het alarm van de kooktimer pauzeert na elke afspeelbeurt 10 seconden en wordt herhaald totdat je het sluit. Kies en beluister Nordic Morning Chime, Sunlit Woodland Timer of Seed Shaker Motif bij Persoonlijke instellingen op dit apparaat."
+  },
   "Importing from Public recipes now saves one private, editable copy per family and links back to that copy on repeat visits.": {
     "da": "Import fra Offentlige opskrifter gemmer nu én privat kopi pr. familie, som kan redigeres og åbnes ved senere besøg.",
     "nl": "Importeren uit Openbare recepten slaat nu één bewerkbare privékopie per gezin op en linkt er bij latere bezoeken naar terug."
