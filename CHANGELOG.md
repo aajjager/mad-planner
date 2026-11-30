@@ -16,6 +16,10 @@ All notable user-visible changes are recorded here. Versions use year since 2026
 
 ### Improvements
 
+- Take a recipe photo with the camera or upload one from your device when adding or changing a recipe photo.
+
+- After taking a recipe photo, choose whether ChatGPT should create four variants, then save your favourite or keep the original.
+
 - Public recipes now has the same recipe type shortcuts, filters, and rating, calorie, and card-size sliders as Your recipes. Hide your family’s recipes with a filter, and return from a recipe to the same collection, filters, and scroll position.
 
 - Add recipe is now an outlined plus in the top bar that follows your theme’s accent color. Editors can open Updates from the mobile navigation.

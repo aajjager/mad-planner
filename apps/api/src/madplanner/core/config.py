@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     push_vapid_private_key: SecretStr | None = None
     push_vapid_public_key: str | None = None
     push_vapid_subject: str | None = None
+    openai_api_key: SecretStr | None = None
 
     model_config = SettingsConfigDict(
         env_file=".env",

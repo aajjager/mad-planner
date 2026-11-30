@@ -39,6 +39,7 @@ services:
       PUSH_VAPID_PRIVATE_KEY: ${PUSH_VAPID_PRIVATE_KEY:-}
       PUSH_VAPID_PUBLIC_KEY: ${PUSH_VAPID_PUBLIC_KEY:-}
       PUSH_VAPID_SUBJECT: ${PUSH_VAPID_SUBJECT:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
     volumes:
       - recipe_media:/data/media
     depends_on:

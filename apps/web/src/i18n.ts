@@ -1,6 +1,15 @@
 import type { Account } from './api/auth'
 
 const en = {
+  takeRecipePhoto: 'Take photo', uploadRecipePhoto: 'Upload photo', recipePhotoPreparing: 'Preparing photo…',
+  recipePhotoAiConsent: 'Generate four variants with ChatGPT? Your photo is sent to OpenAI only if you choose Generate.',
+  recipePhotoAiUnavailable: 'ChatGPT photo variants are unavailable on this server.',
+  recipePhotoGenerate: 'Generate four variants', recipePhotoGenerating: 'ChatGPT is generating four variants. This can take a few minutes.',
+  recipePhotoChoose: 'Choose a recipe photo', recipePhotoOriginal: 'Original', recipePhotoVariant: 'Variant',
+  recipePhotoUseOriginal: 'Use original', recipePhotoUseSelected: 'Use photo',
+  recipePhotoInvalid: 'This photo could not be opened. Choose a readable JPEG, PNG or WebP.',
+  recipePhotoGenerationFailed: 'ChatGPT could not generate the four variants. Try again or use the original photo.',
+  recipePhotoSaveFailed: 'The photo could not be saved. Please try again.',
   recipeTypesAllShortcut: 'All',
   recipeCollections: 'Recipe collections',
   hideOwnRecipes: 'Hide my family’s recipes', publicRecipeSearchPlaceholder: 'Name, type, cuisine, tag, or family',
@@ -171,6 +180,28 @@ Object.assign(nl, { importCookBook: 'CookBook importeren', cookBookImportHelp: '
 Object.assign(da, { updates: 'Opdateringer', whatsNew: 'Nyheder', updatesIntro: 'Se den version, der er installeret på denne server, og hvilke forbedringer den indeholder.', currentVersion: 'Nuværende version', installed: 'Installeret', releaseSummary: 'Denne udviklingsversion indeholder de seneste færdige forbedringer til Mad Planner.' })
 Object.assign(nl, { updates: 'Updates', whatsNew: 'Wat is er nieuw', updatesIntro: 'Bekijk de versie die op deze server is geïnstalleerd en de verbeteringen die erbij horen.', currentVersion: 'Huidige versie', installed: 'Geïnstalleerd', releaseSummary: 'Deze ontwikkelversie bevat de nieuwste voltooide verbeteringen voor Mad Planner.' })
 const messages = { en, da, nl }
+Object.assign(da, {
+  takeRecipePhoto: 'Tag foto', uploadRecipePhoto: 'Upload foto', recipePhotoPreparing: 'Forbereder foto…',
+  recipePhotoAiConsent: 'Vil du have fire varianter fra ChatGPT? Dit foto sendes kun til OpenAI, hvis du vælger Generér.',
+  recipePhotoAiUnavailable: 'Fotovarianter fra ChatGPT er ikke tilgængelige på denne server.',
+  recipePhotoGenerate: 'Generér fire varianter', recipePhotoGenerating: 'ChatGPT genererer fire varianter. Det kan tage et par minutter.',
+  recipePhotoChoose: 'Vælg et opskriftsfoto', recipePhotoOriginal: 'Original', recipePhotoVariant: 'Variant',
+  recipePhotoUseOriginal: 'Brug originalen', recipePhotoUseSelected: 'Brug foto',
+  recipePhotoInvalid: 'Fotoet kunne ikke åbnes. Vælg en læsbar JPEG-, PNG- eller WebP-fil.',
+  recipePhotoGenerationFailed: 'ChatGPT kunne ikke generere de fire varianter. Prøv igen, eller brug det oprindelige foto.',
+  recipePhotoSaveFailed: 'Fotoet kunne ikke gemmes. Prøv igen.',
+})
+Object.assign(nl, {
+  takeRecipePhoto: 'Maak een foto', uploadRecipePhoto: 'Upload een foto', recipePhotoPreparing: 'Foto voorbereiden…',
+  recipePhotoAiConsent: 'Vier varianten maken met ChatGPT? Je foto gaat alleen naar OpenAI als je Genereren kiest.',
+  recipePhotoAiUnavailable: 'Fotovarianten van ChatGPT zijn niet beschikbaar op deze server.',
+  recipePhotoGenerate: 'Genereer vier varianten', recipePhotoGenerating: 'ChatGPT maakt vier varianten. Dit kan enkele minuten duren.',
+  recipePhotoChoose: 'Kies een receptfoto', recipePhotoOriginal: 'Origineel', recipePhotoVariant: 'Variant',
+  recipePhotoUseOriginal: 'Gebruik origineel', recipePhotoUseSelected: 'Gebruik foto',
+  recipePhotoInvalid: 'Deze foto kon niet worden geopend. Kies een leesbaar JPEG-, PNG- of WebP-bestand.',
+  recipePhotoGenerationFailed: 'ChatGPT kon de vier varianten niet maken. Probeer het opnieuw of gebruik de originele foto.',
+  recipePhotoSaveFailed: 'De foto kon niet worden opgeslagen. Probeer het opnieuw.',
+})
 export const translator = (locale: Account['locale'] | undefined) => (key: MessageKey): string => messages[locale || 'en'][key]
 export const localeTag = (locale: Account['locale'] | undefined): string => ({ en: 'en-GB', da: 'da-DK', nl: 'nl-NL' })[locale || 'en']
 export const rememberedLocale = (): Account['locale'] => { const saved = window.localStorage.getItem('madplanner-locale'); if (saved === 'da' || saved === 'nl') return saved; return navigator.language.toLowerCase().startsWith('da') ? 'da' : navigator.language.toLowerCase().startsWith('nl') ? 'nl' : 'en' }

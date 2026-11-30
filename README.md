@@ -11,6 +11,8 @@ The project is being built incrementally as a modular monolith:
 
 For recipe photographs, see [Book scanning](docs/book-scanning.md). OCR runs locally with bundled English, Danish, and Dutch models.
 
+For optional recipe photo variants, provide an OpenAI API key as `OPENAI_API_KEY` in the API service environment. Local Compose reads it from `.env`. For a TrueNAS YAML installation, add it under `services.api.environment`. Use a server-side key with access to the ChatGPT image model. Camera capture and file uploads work without a key. An editor must choose **Generate four variants** before Mad Planner sends a photo to OpenAI. Generated previews are temporary and only the chosen photo is saved.
+
 ## Run the complete application
 
 For opt-in notifications while the app is closed, see [Background Web Push](docs/background-push.md). Administrator signing-key setup and HTTPS are required.

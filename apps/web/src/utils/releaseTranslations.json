@@ -1,4 +1,12 @@
 {
+  "Take a recipe photo with the camera or upload one from your device when adding or changing a recipe photo.": {
+    "da": "Tag et opskriftsfoto med kameraet, eller upload et fra din enhed, når du tilføjer eller skifter et opskriftsfoto.",
+    "nl": "Maak een receptfoto met de camera of upload er een vanaf je apparaat wanneer je een receptfoto toevoegt of vervangt."
+  },
+  "After taking a recipe photo, choose whether ChatGPT should create four variants, then save your favourite or keep the original.": {
+    "da": "Når du har taget et opskriftsfoto, kan du bede ChatGPT om fire varianter og gemme din favorit eller beholde originalen.",
+    "nl": "Kies na het maken van een receptfoto of ChatGPT vier varianten mag maken en sla je favoriet of het origineel op."
+  },
   "Public recipes now has the same recipe type shortcuts, filters, and rating, calorie, and card-size sliders as Your recipes. Hide your family’s recipes with a filter, and return from a recipe to the same collection, filters, and scroll position.": {
     "da": "Offentlige opskrifter har nu de samme genveje til opskriftstyper, filtre og skydere til bedømmelse, kalorier og kortstørrelse som Dine opskrifter. Skjul din families opskrifter med et filter, og vend tilbage til samme samling, filtre og rulleposition, når du har åbnet en opskrift.",
     "nl": "Openbare recepten heeft nu dezelfde snelkoppelingen naar recepttypen, filters en schuifregelaars voor beoordeling, calorieën en kaartgrootte als Je recepten. Verberg de recepten van je eigen gezin met een filter en keer vanuit een recept terug naar dezelfde verzameling, filters en scrolpositie."

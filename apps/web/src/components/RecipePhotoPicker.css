@@ -1,0 +1,117 @@
+.recipe-photo-picker {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+
+.recipe-photo-picker__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.recipe-photo-picker__actions .button,
+.recipe-photo-picker__actions .text-button {
+  min-height: 44px;
+}
+
+.recipe-photo-picker__input {
+  position: relative;
+}
+
+.recipe-photo-picker__input:focus-within {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+.recipe-photo-picker__input:has(input:disabled) {
+  opacity: .6;
+  cursor: default;
+}
+
+.recipe-photo-picker .recipe-photo-picker__input input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.recipe-photo-picker__review {
+  display: grid;
+  gap: 12px;
+}
+
+.recipe-photo-picker p {
+  margin: 0;
+}
+
+.recipe-photo-picker__preview {
+  width: min(100%, 208px);
+}
+
+.recipe-photo-picker__preview img,
+.recipe-photo-picker__option img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 8px;
+}
+
+.recipe-photo-picker fieldset.recipe-photo-picker__choices {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.recipe-photo-picker .recipe-photo-picker__choices legend {
+  padding: 0 0 8px;
+  font-size: 1rem;
+}
+
+.recipe-photo-picker__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr));
+  gap: 8px;
+}
+
+.recipe-photo-picker__option {
+  display: grid;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.recipe-photo-picker__option:has(:checked) {
+  border-color: var(--green);
+  background: color-mix(in srgb, var(--green) 14%, var(--surface));
+}
+
+.recipe-photo-picker__option span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding-inline: 4px;
+}
+
+.recipe-photo-picker__option input[type="radio"] {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--green);
+}
+
+.recipe-photo-detail {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
