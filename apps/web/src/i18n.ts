@@ -1,6 +1,16 @@
 import type { Account } from './api/auth'
 
 const en = {
+  openaiSettingsTitle: 'OpenAI integration', openaiSettingsHelp: 'Manage the OpenAI API key for this Mad Planner instance.',
+  openaiKeyInput: 'OpenAI API key', openaiKeySave: 'Save key', openaiKeyRemove: 'Remove saved key',
+  openaiKeyMissing: 'No key configured.', openaiKeyStored: 'Key saved for this instance.',
+  openaiKeyFromEnvironment: 'Using the key from the server environment.',
+  openaiKeyUnreadable: 'The saved key cannot be read. Save a replacement or restore the server’s encryption key.',
+  openaiKeyEncryptionMissing: 'A valid server encryption key is required to save an API key.',
+  openaiKeyLoading: 'Checking key status…', openaiKeyLoadFailed: 'Could not load OpenAI settings.',
+  openaiKeySaveFailed: 'Could not update the OpenAI key. Try again.',
+  openaiKeySaved: 'OpenAI key saved.', openaiKeyRemoved: 'Saved OpenAI key removed.',
+  openaiKeyRemoveConfirm: 'Remove the OpenAI key saved for this instance?',
   takeRecipePhoto: 'Take photo', uploadRecipePhoto: 'Upload photo', recipePhotoPreparing: 'Preparing photo…',
   recipePhotoAiConsent: 'Generate four variants with ChatGPT? Your photo is sent to OpenAI only if you choose Generate.',
   recipePhotoAiUnavailable: 'ChatGPT photo variants are unavailable on this server.',
@@ -9,6 +19,11 @@ const en = {
   recipePhotoUseOriginal: 'Use original', recipePhotoUseSelected: 'Use photo',
   recipePhotoInvalid: 'This photo could not be opened. Choose a readable JPEG, PNG or WebP.',
   recipePhotoGenerationFailed: 'ChatGPT could not generate the four variants. Try again or use the original photo.',
+  recipePhotoInvalidKey: 'OpenAI rejected the API key. A system administrator can replace it in Admin.',
+  recipePhotoModelAccess: 'OpenAI denied access to the image model. Check the project’s Images permission and organization verification.',
+  recipePhotoBillingLimit: 'OpenAI reports a billing or spending limit. Check the project’s credits and limits.',
+  recipePhotoRateLimit: 'OpenAI is limiting image requests. Wait a moment before trying again.',
+  recipePhotoTimeout: 'OpenAI took too long to generate the variants. Try again or keep the original.',
   recipePhotoSaveFailed: 'The photo could not be saved. Please try again.',
   recipeTypesAllShortcut: 'All',
   recipeCollections: 'Recipe collections',
@@ -181,6 +196,30 @@ Object.assign(da, { updates: 'Opdateringer', whatsNew: 'Nyheder', updatesIntro: 
 Object.assign(nl, { updates: 'Updates', whatsNew: 'Wat is er nieuw', updatesIntro: 'Bekijk de versie die op deze server is geïnstalleerd en de verbeteringen die erbij horen.', currentVersion: 'Huidige versie', installed: 'Geïnstalleerd', releaseSummary: 'Deze ontwikkelversie bevat de nieuwste voltooide verbeteringen voor Mad Planner.' })
 const messages = { en, da, nl }
 Object.assign(da, {
+  openaiSettingsTitle: 'OpenAI-integration', openaiSettingsHelp: 'Administrer OpenAI API-nøglen for denne Mad Planner-installation.',
+  openaiKeyInput: 'OpenAI API-nøgle', openaiKeySave: 'Gem nøgle', openaiKeyRemove: 'Fjern gemt nøgle',
+  openaiKeyMissing: 'Ingen nøgle konfigureret.', openaiKeyStored: 'Nøglen er gemt for denne installation.',
+  openaiKeyFromEnvironment: 'Bruger nøglen fra serverens miljø.',
+  openaiKeyUnreadable: 'Den gemte nøgle kan ikke læses. Gem en ny nøgle, eller gendan serverens krypteringsnøgle.',
+  openaiKeyEncryptionMissing: 'En gyldig krypteringsnøgle på serveren er nødvendig for at gemme en API-nøgle.',
+  openaiKeyLoading: 'Kontrollerer nøglestatus…', openaiKeyLoadFailed: 'OpenAI-indstillingerne kunne ikke indlæses.',
+  openaiKeySaveFailed: 'OpenAI-nøglen kunne ikke opdateres. Prøv igen.',
+  openaiKeySaved: 'OpenAI-nøglen er gemt.', openaiKeyRemoved: 'Den gemte OpenAI-nøgle er fjernet.',
+  openaiKeyRemoveConfirm: 'Fjern den gemte OpenAI-nøgle for denne installation?',
+})
+Object.assign(nl, {
+  openaiSettingsTitle: 'OpenAI-integratie', openaiSettingsHelp: 'Beheer de OpenAI-API-sleutel voor deze Mad Planner-installatie.',
+  openaiKeyInput: 'OpenAI-API-sleutel', openaiKeySave: 'Sleutel opslaan', openaiKeyRemove: 'Opgeslagen sleutel verwijderen',
+  openaiKeyMissing: 'Geen sleutel ingesteld.', openaiKeyStored: 'Sleutel opgeslagen voor deze installatie.',
+  openaiKeyFromEnvironment: 'De sleutel uit de serveromgeving wordt gebruikt.',
+  openaiKeyUnreadable: 'De opgeslagen sleutel kan niet worden gelezen. Sla een nieuwe sleutel op of herstel de versleutelingssleutel van de server.',
+  openaiKeyEncryptionMissing: 'Een geldige serverversleutelingssleutel is nodig om een API-sleutel op te slaan.',
+  openaiKeyLoading: 'Sleutelstatus controleren…', openaiKeyLoadFailed: 'OpenAI-instellingen konden niet worden geladen.',
+  openaiKeySaveFailed: 'De OpenAI-sleutel kon niet worden aangepast. Probeer het opnieuw.',
+  openaiKeySaved: 'OpenAI-sleutel opgeslagen.', openaiKeyRemoved: 'Opgeslagen OpenAI-sleutel verwijderd.',
+  openaiKeyRemoveConfirm: 'De opgeslagen OpenAI-sleutel voor deze installatie verwijderen?',
+})
+Object.assign(da, {
   takeRecipePhoto: 'Tag foto', uploadRecipePhoto: 'Upload foto', recipePhotoPreparing: 'Forbereder foto…',
   recipePhotoAiConsent: 'Vil du have fire varianter fra ChatGPT? Dit foto sendes kun til OpenAI, hvis du vælger Generér.',
   recipePhotoAiUnavailable: 'Fotovarianter fra ChatGPT er ikke tilgængelige på denne server.',
@@ -189,6 +228,11 @@ Object.assign(da, {
   recipePhotoUseOriginal: 'Brug originalen', recipePhotoUseSelected: 'Brug foto',
   recipePhotoInvalid: 'Fotoet kunne ikke åbnes. Vælg en læsbar JPEG-, PNG- eller WebP-fil.',
   recipePhotoGenerationFailed: 'ChatGPT kunne ikke generere de fire varianter. Prøv igen, eller brug det oprindelige foto.',
+  recipePhotoInvalidKey: 'OpenAI afviste API-nøglen. En systemadministrator kan erstatte den under Admin.',
+  recipePhotoModelAccess: 'OpenAI afviste adgangen til billedmodellen. Kontrollér projektets billedtilladelse og organisationens verificering.',
+  recipePhotoBillingLimit: 'OpenAI melder om en fakturerings- eller forbrugsgrænse. Kontrollér projektets kreditter og grænser.',
+  recipePhotoRateLimit: 'OpenAI begrænser billedanmodninger. Vent et øjeblik, før du prøver igen.',
+  recipePhotoTimeout: 'OpenAI brugte for lang tid på at generere varianterne. Prøv igen, eller behold originalen.',
   recipePhotoSaveFailed: 'Fotoet kunne ikke gemmes. Prøv igen.',
 })
 Object.assign(nl, {
@@ -200,6 +244,11 @@ Object.assign(nl, {
   recipePhotoUseOriginal: 'Gebruik origineel', recipePhotoUseSelected: 'Gebruik foto',
   recipePhotoInvalid: 'Deze foto kon niet worden geopend. Kies een leesbaar JPEG-, PNG- of WebP-bestand.',
   recipePhotoGenerationFailed: 'ChatGPT kon de vier varianten niet maken. Probeer het opnieuw of gebruik de originele foto.',
+  recipePhotoInvalidKey: 'OpenAI heeft de API-sleutel geweigerd. Een systeembeheerder kan deze vervangen in Admin.',
+  recipePhotoModelAccess: 'OpenAI heeft toegang tot het beeldmodel geweigerd. Controleer de afbeeldingsrechten van het project en de organisatieverificatie.',
+  recipePhotoBillingLimit: 'OpenAI meldt een facturerings- of bestedingslimiet. Controleer de tegoeden en limieten van het project.',
+  recipePhotoRateLimit: 'OpenAI beperkt het aantal afbeeldingsverzoeken. Wacht even en probeer het opnieuw.',
+  recipePhotoTimeout: 'OpenAI deed te lang over de varianten. Probeer het opnieuw of behoud het origineel.',
   recipePhotoSaveFailed: 'De foto kon niet worden opgeslagen. Probeer het opnieuw.',
 })
 export const translator = (locale: Account['locale'] | undefined) => (key: MessageKey): string => messages[locale || 'en'][key]

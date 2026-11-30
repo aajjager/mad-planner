@@ -11,6 +11,7 @@ from madplanner.models.account import (
     UserSession,
 )
 from madplanner.models.ingredient import Ingredient, IngredientAlias, Unit
+from madplanner.models.instance import InstanceSecret
 from madplanner.models.implementation import ImplementationJob
 from madplanner.models.push import PushSubscription
 from madplanner.models.grocery import GroceryListEntry
@@ -24,6 +25,7 @@ __all__ = [
     "FamilyRole",
     "FeedbackSubmission",
     "Ingredient",
+    "InstanceSecret",
     "ImplementationJob",
     "IngredientAlias",
     "GroceryListEntry",

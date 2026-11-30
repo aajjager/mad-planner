@@ -12,21 +12,24 @@ from madplanner.api.routes.auth import require_recipe_editor
 from madplanner.core.config import get_settings
 from madplanner.db.session import get_session
 from madplanner.services.auth import AuthContext
-from madplanner.services.recipe_photos import MAX_UPLOAD_BYTES, SUPPORTED_IMAGES, generate_recipe_photo_variants, prepare_recipe_photo
+from madplanner.services.instance_secrets import openai_key
+from madplanner.services.recipe_photos import (
+    MAX_UPLOAD_BYTES,
+    SUPPORTED_IMAGES,
+    RecipePhotoGenerationError,
+    generate_recipe_photo_variants,
+    prepare_recipe_photo,
+)
 
 router = APIRouter(prefix="/recipe-photos", tags=["recipes"])
 RecipeEditor = Annotated[AuthContext, Depends(require_recipe_editor)]
 _running_editors: set[int] = set()
 
 
-def _image_key() -> str:
-    setting = get_settings().openai_api_key
-    return setting.get_secret_value().strip() if setting else ""
-
-
 @router.get("/options")
-def photo_options(_: RecipeEditor):
-    return {"ai_available": bool(_image_key())}
+def photo_options(_: RecipeEditor, db: Annotated[Session, Depends(get_session)]):
+    key, _ = openai_key(db, get_settings())
+    return {"ai_available": bool(key)}
 
 
 async def _stream_variants(api_key: str, photo: bytes, editor_id: int) -> AsyncIterator[bytes]:
@@ -42,6 +45,8 @@ async def _stream_variants(api_key: str, photo: bytes, editor_id: int) -> AsyncI
             yield b" " * 1024 + b"\n"
             await asyncio.wait({request}, timeout=10)
         yield json.dumps({"variants": request.result()}).encode()
+    except RecipePhotoGenerationError as error:
+        yield json.dumps({"error": error.code}).encode()
     except RuntimeError:
         yield b'{"error":"generation_failed"}'
     finally:
@@ -53,7 +58,7 @@ async def _stream_variants(api_key: str, photo: bytes, editor_id: int) -> AsyncI
 
 @router.post("/variants")
 async def photo_variants(request: Request, editor: RecipeEditor, db: Annotated[Session, Depends(get_session)]):
-    key = _image_key()
+    key, _ = openai_key(db, get_settings())
     if not key:
         raise HTTPException(503, "ChatGPT photo variants are not configured")
     if request.headers.get("content-type", "").split(";", 1)[0].lower() not in SUPPORTED_IMAGES:

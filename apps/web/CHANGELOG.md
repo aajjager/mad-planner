@@ -6,6 +6,8 @@ All notable user-visible changes are recorded here. Versions use year since 2026
 
 ### Bug fixes
 
+- Recipe photo variants use a supported OpenAI image model and show clearer messages when access, billing, or request limits prevent generation.
+
 - Recipe photos now fill their thumbnails with a centered crop and keep their original proportions.
 
 ### Features
@@ -15,6 +17,8 @@ All notable user-visible changes are recorded here. Versions use year since 2026
 - Added Beverages as a selectable recipe type when importing, scanning, creating, or editing recipes. Existing families receive the option without overwriting custom types, and beverage recipes are not automatically assigned to a planner meal.
 
 ### Improvements
+
+- System administrators can save, replace, or remove an encrypted OpenAI API key for each Mad Planner instance in Admin.
 
 - Take a recipe photo with the camera or upload one from your device when adding or changing a recipe photo.
 

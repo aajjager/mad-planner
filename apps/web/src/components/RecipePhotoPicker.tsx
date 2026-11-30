@@ -1,9 +1,17 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react'
-import { generateRecipePhotoVariants, recipePhotoOptions } from '../api/recipePhotos'
+import { generateRecipePhotoVariants, recipePhotoOptions, RecipePhotoGenerationError } from '../api/recipePhotos'
 import { useAuth } from '../auth/AuthContext'
 import { translator } from '../i18n'
 import { prepareRecipePhoto } from '../utils/prepareRecipePhoto'
 import './RecipePhotoPicker.css'
+
+const generationMessages = new Map<string, Parameters<ReturnType<typeof translator>>[0]>([
+  ['invalid_key', 'recipePhotoInvalidKey'],
+  ['model_access', 'recipePhotoModelAccess'],
+  ['billing_limit', 'recipePhotoBillingLimit'],
+  ['rate_limit', 'recipePhotoRateLimit'],
+  ['generation_timeout', 'recipePhotoTimeout'],
+] as const)
 
 function PhotoPreview({ file }: { file: File }) {
   const image = useRef<HTMLImageElement>(null)
@@ -78,8 +86,9 @@ export function RecipePhotoPicker({ onChoose, onPendingChange, chosenPhoto }: Ph
       if (request.signal.aborted) return
       setVariants(photos)
       setSelection(0)
-    } catch {
-      if (!request.signal.aborted) setError(t('recipePhotoGenerationFailed'))
+    } catch (reason) {
+      const message = reason instanceof RecipePhotoGenerationError ? generationMessages.get(reason.reason) : undefined
+      if (!request.signal.aborted) setError(t(message ?? 'recipePhotoGenerationFailed'))
     } finally {
       if (!request.signal.aborted) setPhase('idle')
     }

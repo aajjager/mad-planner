@@ -11,6 +11,7 @@ const recipeTypes = [{ id: 1, name: 'Breakfast', meal_type: 'breakfast' }, { id:
 const authResponse = (input: RequestInfo | URL) => {
   const url = String(input)
   if (url.includes('/auth/status')) return jsonResponse({ setup_required: false })
+  if (url.endsWith('/admin/openai')) return jsonResponse({ source: 'none', can_save: true })
   if (url.includes('/auth/me')) return jsonResponse(account)
   if (url.includes('/family/settings')) return jsonResponse(familySettings)
   if (url.includes('/family/recipe-types')) return jsonResponse(recipeTypes)
@@ -19,6 +20,21 @@ const authResponse = (input: RequestInfo | URL) => {
 }
 
 describe('App', () => {
+  it.each([true, false])('shows instance settings only to system administrators (%s)', async (systemAdmin) => {
+    window.history.pushState({}, '', '/admin')
+    const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation((input) => Promise.resolve(
+      String(input).endsWith('/auth/me') ? jsonResponse({ ...account, is_system_admin: systemAdmin }) : authResponse(input) ?? jsonResponse([]),
+    ))
+    render(<App />)
+    await screen.findByRole('heading', { name: 'Manage access.' })
+    if (systemAdmin) {
+      expect(await screen.findByLabelText('OpenAI API key')).toHaveAttribute('type', 'password')
+    } else {
+      expect(screen.queryByRole('heading', { name: 'OpenAI integration' })).not.toBeInTheDocument()
+      expect(fetch.mock.calls.some(([url]) => String(url).endsWith('/admin/openai'))).toBe(false)
+    }
+  })
+
   it.each(['owner', 'editor', 'planner', 'viewer'])('opens Recipes at the site root and centres it in the %s mobile navigation', async (role) => {
     window.history.pushState({}, '', '/')
     vi.spyOn(globalThis, 'fetch').mockImplementation((input) => Promise.resolve(String(input).includes('/auth/me') ? jsonResponse({ ...account, role }) : authResponse(input) ?? jsonResponse([])))
