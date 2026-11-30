@@ -1,7 +1,7 @@
 export const pushSupported = () => window.isSecureContext && 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window
 
-async function api(path: string, body?: unknown, method = 'POST') {
-  const response = await fetch(`/api/v1/push/${path}`, body === undefined ? undefined : { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+async function api(path: string, body?: unknown, method = 'POST', keepalive = false) {
+  const response = await fetch(`/api/v1/push/${path}`, body === undefined ? undefined : { method, keepalive, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
   if (!response.ok) throw new Error('Background notification settings could not be saved.')
   return response.status === 204 ? null : response.json()
 }
@@ -37,4 +37,18 @@ export async function disableBackgroundPush(): Promise<void> {
   // Delete server registration first; a failed request must not report success.
   await api('subscriptions', { endpoint: subscription.endpoint }, 'DELETE')
   await subscription.unsubscribe()
+}
+
+export async function scheduleRecipeTimerAlert(seconds: number, recipeId: number, step: number): Promise<string | null> {
+  if (!pushSupported() || Notification.permission !== 'granted') return null
+  const registration = await navigator.serviceWorker.ready
+  const subscription = await registration.pushManager.getSubscription()
+  if (!subscription) return null
+  const id = crypto.randomUUID()
+  await api(`recipe-timers/${id}`, { seconds, recipe_id: recipeId, step, endpoint: subscription.endpoint }, 'PUT', true)
+  return id
+}
+
+export async function cancelRecipeTimerAlert(id: string): Promise<void> {
+  await fetch(`/api/v1/push/recipe-timers/${id}`, { method: 'DELETE', keepalive: true })
 }

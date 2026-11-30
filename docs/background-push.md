@@ -1,8 +1,9 @@
 # Background Web Push
 
-Mad Planner can deliver incomplete-plan reminders and feedback-completed notices
+Mad Planner can deliver incomplete-plan reminders, weekly release notes, and cooking timer alerts
 while no app tab is open. It uses standard encrypted Web Push with VAPID, not the
-Linux implementation worker. The API checks for notifications every minute.
+Linux implementation worker. The API checks for cooking timer alerts every two seconds
+and for reminders and release notes every minute.
 
 ## Server setup
 
@@ -65,6 +66,11 @@ release week after 09:00 Copenhagen time, only if the installed release matches
 the current calendar release week and contains changes. Additional changes in
 the same release week do not send another notice. Empty or outdated releases
 stay quiet. The normal in-app completion notices remain available.
+
+Cooking timers started on a subscribed device can send an alert to that device.
+If the app is open when the timer finishes, it acknowledges the alert and plays
+the chosen melody. While the app is minimized or the phone is locked, the push
+alert uses the phone's notification sound. Tapping the alert opens the recipe.
 
 Payloads use the user's current English, Danish or Dutch locale and generic text;
 they do not include recipe names, feedback contents, credentials or family names.

@@ -4,6 +4,7 @@ const en = {
   cookingTimers: 'Cooking timers', cookingTimerStep: 'Step', startCookingTimer: 'Start timer', cancelCookingTimer: 'Cancel timer',
   cookingTimerFinished: 'Time’s up', dismissCookingTimer: 'Dismiss timer',
   timerMelody: 'Cooking timer melody', previewTimerMelody: 'Play preview', timerMelodyDevice: 'Saved on this device.',
+  timerBackgroundAlert: 'When the app is minimized, timer alerts use your phone’s notification sound. Enable Phone and browser notifications on this device.',
   timerMelodyNordic: 'Nordic Morning Chime', timerMelodyWoodland: 'Sunlit Woodland Timer', timerMelodySeedShaker: 'Seed Shaker Motif',
   recipeTypesAllShortcut: 'All',
   recipeCollections: 'Recipe collections',
@@ -179,11 +180,13 @@ Object.assign(da, {
   cookingTimers: 'Køkkentimere', cookingTimerStep: 'Trin', startCookingTimer: 'Start timer', cancelCookingTimer: 'Annuller timer',
   cookingTimerFinished: 'Tiden er gået', dismissCookingTimer: 'Luk timer',
   timerMelody: 'Melodi til køkkentimer', previewTimerMelody: 'Lyt til melodien', timerMelodyDevice: 'Gemmes på denne enhed.',
+  timerBackgroundAlert: 'Når appen er minimeret, bruger køkkentimeren telefonens notifikationslyd. Slå telefon- og browsernotifikationer til på denne enhed.',
 })
 Object.assign(nl, {
   cookingTimers: 'Kooktimers', cookingTimerStep: 'Stap', startCookingTimer: 'Start timer', cancelCookingTimer: 'Annuleer timer',
   cookingTimerFinished: 'De tijd is om', dismissCookingTimer: 'Sluit timer',
   timerMelody: 'Melodie voor kooktimers', previewTimerMelody: 'Luistervoorbeeld', timerMelodyDevice: 'Op dit apparaat opgeslagen.',
+  timerBackgroundAlert: 'Wanneer de app geminimaliseerd is, gebruikt de kooktimer het meldingsgeluid van je telefoon. Schakel telefoon- en browsermeldingen in op dit apparaat.',
 })
 export const translator = (locale: Account['locale'] | undefined) => (key: MessageKey): string => messages[locale || 'en'][key]
 export const localeTag = (locale: Account['locale'] | undefined): string => ({ en: 'en-GB', da: 'da-DK', nl: 'nl-NL' })[locale || 'en']

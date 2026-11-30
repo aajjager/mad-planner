@@ -4,11 +4,12 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { guideCopy } from '../components/welcomeGuideContent'
 import { RecipeTimerMelodySetting, RecipeTimerProvider } from '../components/RecipeTimer'
 import { RecipeDetailPage } from './RecipeDetailPage'
+import * as push from '../push'
 
-const auth = vi.hoisted(() => ({ role: 'owner' }))
-vi.mock('../auth/AuthContext', () => ({ useAuth: () => ({ account: { id: 1, family_id: 2, role: auth.role, locale: 'en', show_nutrition: false } }) }))
+const auth = vi.hoisted(() => ({ role: 'owner', notifications: false }))
+vi.mock('../auth/AuthContext', () => ({ useAuth: () => ({ account: { id: 1, family_id: 2, role: auth.role, locale: 'en', show_nutrition: false, browser_notifications_enabled: auth.notifications } }) }))
 
-afterEach(() => { cleanup(); localStorage.clear(); vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); auth.role = 'owner' })
+afterEach(() => { cleanup(); localStorage.clear(); vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); auth.role = 'owner'; auth.notifications = false })
 
 function openRecipe({ own = true, failSaving = false, cooking = false, privateRecipe = false, instruction = 'Simmer until tender.', nextInstruction = '' } = {}) {
   const recipe = { id: 1, name: 'Lemon cordial', owned_by_current_family: own, tags: ['Lemon'], meal_types: ['lunch'],
@@ -149,6 +150,24 @@ it('starts in Cooking mode without audio and lets the cook cancel the countdown'
   expect(screen.getByRole('timer')).toHaveTextContent('10:00')
   fireEvent.click(screen.getByRole('button', { name: /Cancel timer · Step 1/ }))
   expect(screen.queryByRole('timer')).not.toBeInTheDocument()
+})
+
+it.each([false, true])('keeps the server alert pending only for a hidden app (hidden: %s)', async (hidden) => {
+  auth.notifications = true
+  vi.stubGlobal('AudioContext', undefined)
+  vi.spyOn(document, 'hidden', 'get').mockReturnValue(hidden)
+  const schedule = vi.spyOn(push, 'scheduleRecipeTimerAlert').mockResolvedValue('scheduled-alert')
+  const cancel = vi.spyOn(push, 'cancelRecipeTimerAlert').mockResolvedValue(undefined)
+  openRecipe({ instruction: 'Simmer for 2 seconds.' })
+  const time = await screen.findByRole('button', { name: /2 seconds.*start timer/i })
+  vi.useFakeTimers()
+  fireEvent.click(time)
+  expect(schedule).toHaveBeenCalledWith(2, 1, 1)
+  await act(() => vi.advanceTimersByTimeAsync(2200))
+  expect(screen.getByRole('timer')).toHaveTextContent('Time’s up')
+  expect(cancel).toHaveBeenCalledTimes(hidden ? 0 : 1)
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: /Dismiss timer · Step 1/ })))
+  expect(cancel).toHaveBeenCalledExactlyOnceWith('scheduled-alert')
 })
 
 it('puts cooking content first and reveals management options on demand', async () => {

@@ -8,14 +8,15 @@ from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 from cryptography.hazmat.primitives.asymmetric import ec
-from sqlalchemy import select, text
+from sqlalchemy import delete, select, text
 
 from madplanner.models import FamilyMembership, UserSession
-from madplanner.models.push import PushSubscription
+from madplanner.models.push import PushSubscription, RecipeTimerAlert
 from madplanner.repositories.planner import MealPlanRepository
 from madplanner.services.planner import MealPlanService
 
 log = logging.getLogger(__name__)
+RECIPE_ALERT_MAX_AGE = timedelta(minutes=2)
 
 
 def configured(settings):
@@ -61,7 +62,9 @@ def send_push(subscription, payload, settings):
             response = webpush(
                 subscription_info={"endpoint": subscription.endpoint, "keys": {"p256dh": subscription.p256dh, "auth": subscription.auth}},
                 data=json.dumps(payload), vapid_private_key=settings.push_vapid_private_key.get_secret_value(),
-                vapid_claims={"sub": settings.push_vapid_subject}, ttl=3600, timeout=10, requests_session=transport)
+                vapid_claims={"sub": settings.push_vapid_subject},
+                ttl=120 if payload.get('tag', '').startswith('madplanner-timer-') else 3600,
+                timeout=10, requests_session=transport)
         return 'sent' if 200 <= response.status_code < 300 else 'retry'
     except WebPushException as error:
         return 'expired' if error.response is not None and error.response.status_code in (404, 410) else 'retry'
@@ -145,3 +148,70 @@ def run_dispatcher(stop, settings):
                 dispatch(db, settings)
         except Exception:
             log.warning('Background push scheduler failed; will retry')
+
+
+TIMER_MESSAGES = {
+    'en': ('Cooking timer finished', 'Time is up for step {step}.'),
+    'da': ('Køkkentimeren er færdig', 'Tiden er gået for trin {step}.'),
+    'nl': ('Kooktimer afgelopen', 'De tijd voor stap {step} is om.'),
+}
+
+
+def dispatch_recipe_timers(db, settings, now=None, sender=send_push):
+    if not configured(settings):
+        return 0
+    if db.bind.dialect.name == 'postgresql' and not db.scalar(text('SELECT pg_try_advisory_xact_lock(724113083)')):
+        return 0
+    now = now or datetime.now(UTC)
+    db.execute(delete(RecipeTimerAlert).where(RecipeTimerAlert.due_at <= now - RECIPE_ALERT_MAX_AGE)
+               .execution_options(synchronize_session='fetch'))
+    due = db.scalars(select(RecipeTimerAlert).where(RecipeTimerAlert.due_at <= now)
+                     .order_by(RecipeTimerAlert.due_at).limit(20)).all()
+    sent = 0
+    expired = set()
+    for alert in due:
+        if alert.subscription_id in expired:
+            continue
+        subscription = db.get(PushSubscription, alert.subscription_id)
+        session = db.get(UserSession, alert.session_id)
+        if (not subscription or subscription.session_id != alert.session_id or not session
+                or aware(session.expires_at) <= now or session.active_family_id != alert.family_id
+                or not session.user.browser_notifications_enabled):
+            db.delete(alert)
+            continue
+        membership = db.scalar(select(FamilyMembership.id).where(
+            FamilyMembership.user_id == session.user_id, FamilyMembership.family_id == alert.family_id,
+        ))
+        if not membership:
+            db.delete(alert)
+            continue
+        title, body = TIMER_MESSAGES.get(session.user.locale, TIMER_MESSAGES['en'])
+        payload = {
+            'title': title, 'body': body.format(step=alert.step), 'url': f'/recipes/{alert.recipe_id}',
+            'tag': f'madplanner-timer-{alert.id}', 'sound': True,
+        }
+        try:
+            outcome = sender(subscription, payload, settings)
+        except Exception:
+            log.warning('Recipe timer alert delivery failed; will retry')
+            continue
+        if outcome == 'sent':
+            db.delete(alert)
+            sent += 1
+        elif outcome == 'expired':
+            expired.add(alert.subscription_id)
+            db.delete(alert)
+            db.delete(subscription)
+            db.flush()
+    db.commit()
+    return sent
+
+
+def run_recipe_timer_dispatcher(stop, settings):
+    from madplanner.db.session import SessionLocal
+    while not stop.wait(2):
+        try:
+            with SessionLocal() as db:
+                dispatch_recipe_timers(db, settings)
+        except Exception:
+            log.warning('Recipe timer alert scheduler failed; will retry')

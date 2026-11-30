@@ -1,4 +1,8 @@
 {
+  "Cooking timers can send a background alert with the device’s notification sound when the app is minimized and phone notifications are enabled.": {
+    "da": "Køkkentimere kan sende en baggrundsbesked med enhedens notifikationslyd, når appen er minimeret, og telefonnotifikationer er slået til.",
+    "nl": "Kooktimers kunnen op de achtergrond een melding met het meldingsgeluid van het apparaat sturen als de app geminimaliseerd is en telefoonmeldingen aanstaan."
+  },
   "Tap times in recipe instructions or Cooking mode to run multiple countdowns, each labeled with its recipe and step.": {
     "da": "Tryk på tider i fremgangsmåden eller i madlavningstilstand for at starte flere timere, der hver viser opskrift og trin.",
     "nl": "Tik op tijden in de bereidingswijze of kookmodus om meerdere timers te starten, elk met het recept en de stap."

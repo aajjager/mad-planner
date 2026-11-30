@@ -1,12 +1,13 @@
-import { createContext, Fragment, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createContext, Fragment, useCallback, useContext, useEffect, useEffectEvent, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { translator } from '../i18n'
+import { cancelRecipeTimerAlert, scheduleRecipeTimerAlert } from '../push'
 import { findRecipeDurations, formatRecipeCountdown } from '../utils/recipeDurations'
 import { AppIcon } from './AppIcon'
 import { defaultTimerMelody, isTimerMelody, timerMelodies, useRecipeTimerAudio, type TimerMelody } from './recipeTimerAudio'
 import './RecipeTimer.css'
 
-type Step = { recipe: string; step: number }
+type Step = { recipe: string; step: number; recipeId?: number }
 type Countdown = Step & { id: number; endsAt: number }
 const StartRecipeTimer = createContext<((seconds: number, step: Step) => void) | null>(null)
 const TimerSoundSettings = createContext<{
@@ -32,6 +33,7 @@ export function RecipeTimerProvider({ children }: { children: ReactNode }) {
   const [timers, setTimers] = useState<Countdown[]>([])
   const [now, setNow] = useState(Date.now)
   const nextTimerId = useRef(0)
+  const pendingAlerts = useRef(new Map<number, Promise<string | null>>())
   const finishedTimers = timers.filter(({ endsAt }) => endsAt <= now)
   const hasCountdown = timers.length > finishedTimers.length
   const ringing = finishedTimers.length > 0
@@ -43,7 +45,32 @@ export function RecipeTimerProvider({ children }: { children: ReactNode }) {
     const next = { ...step, id: ++nextTimerId.current, endsAt: startedAt + seconds * 1000 }
     setNow(startedAt)
     setTimers((current) => [...current, next])
-  }, [prepareAlarm])
+    if (step.recipeId && account?.browser_notifications_enabled) {
+      pendingAlerts.current.set(next.id, scheduleRecipeTimerAlert(seconds, step.recipeId, step.step).catch(() => null))
+    }
+  }, [account?.browser_notifications_enabled, prepareAlarm])
+
+  const cancelBackgroundAlert = useCallback((timerId: number) => {
+    const scheduled = pendingAlerts.current.get(timerId)
+    if (!scheduled) return
+    pendingAlerts.current.delete(timerId)
+    void scheduled.then((id) => id ? cancelRecipeTimerAlert(id) : undefined).catch(() => {})
+  }, [])
+
+  const acknowledgeFinishedTimers = useEffectEvent(() => {
+    if (document.hidden) return
+    for (const timer of finishedTimers) cancelBackgroundAlert(timer.id)
+  })
+
+  useEffect(() => {
+    acknowledgeFinishedTimers()
+  }, [finishedTimers.length])
+
+  useEffect(() => {
+    const handleVisibility = () => acknowledgeFinishedTimers()
+    document.addEventListener('visibilitychange', handleVisibility)
+    return () => document.removeEventListener('visibilitychange', handleVisibility)
+  }, [])
 
   const setMelody = useCallback((choice: TimerMelody) => {
     setSelectedMelody(choice)
@@ -98,7 +125,10 @@ export function RecipeTimerProvider({ children }: { children: ReactNode }) {
                     className="recipe-timer__close"
                     type="button"
                     aria-label={`${t(finished ? 'dismissCookingTimer' : 'cancelCookingTimer')} · ${timerLabel(timer)}`}
-                    onClick={() => setTimers((current) => current.filter(({ id }) => id !== timer.id))}
+                    onClick={() => {
+                      cancelBackgroundAlert(timer.id)
+                      setTimers((current) => current.filter(({ id }) => id !== timer.id))
+                    }}
                   >
                     <AppIcon name="close" />
                   </button>
@@ -131,11 +161,12 @@ export function RecipeTimerMelodySetting() {
       </label>
       <button className="button" type="button" disabled={!sound.canPreview} onClick={() => void sound.previewMelody()}>{t('previewTimerMelody')}</button>
       <small id={helpId}>{t('timerMelodyDevice')}</small>
+      <small>{t('timerBackgroundAlert')}</small>
     </div>
   )
 }
 
-export function RecipeInstructionText({ text, recipe, step }: Step & { text: string }) {
+export function RecipeInstructionText({ text, recipe, step, recipeId }: Step & { text: string }) {
   const startTimer = useContext(StartRecipeTimer)
   const { account } = useAuth()
   const t = translator(account?.locale)
@@ -156,7 +187,7 @@ export function RecipeInstructionText({ text, recipe, step }: Step & { text: str
           className="instruction-duration"
           type="button"
           aria-label={label}
-          onClick={() => startTimer(duration.seconds, { recipe, step })}
+          onClick={() => startTimer(duration.seconds, { recipe, step, recipeId })}
         >
           {duration.text}
         </button>
