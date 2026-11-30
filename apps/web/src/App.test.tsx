@@ -312,6 +312,54 @@ describe('App', () => {
     expect(screen.queryByRole('heading', { name: 'Edit recipe' })).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Name *')).not.toBeInTheDocument()
   })
+
+  it('opens the photo picker from the editor heading and uploads a chosen photo only on save', async () => {
+    window.history.pushState({}, '', '/recipes/89/edit')
+    const recipe = { id: 89, name: 'Carrot soup', image_url: null, tags: [], meal_types: ['dinner'],
+      recipe_types: ['Dinner'], owned_by_current_family: true, ingredients: [], instructions: [] }
+    const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation((input) => Promise.resolve(
+      /\/recipes\/89(?:\/image)?$/.test(String(input)) ? jsonResponse(recipe) : authResponse(input) ?? jsonResponse([]),
+    ))
+    vi.stubGlobal('URL', class extends URL {
+      static createObjectURL = vi.fn(() => 'blob:recipe-edit')
+      static revokeObjectURL = vi.fn()
+    })
+    try {
+      render(<App />)
+      const camera = await screen.findByRole('button', { name: 'Add photo' })
+      expect(camera.closest('.page-heading')).toContainElement(screen.getByRole('heading', { name: 'Edit recipe' }))
+      expect(camera).toHaveAttribute('aria-expanded', 'false')
+      expect(screen.queryByLabelText('Upload photo')).not.toBeInTheDocument()
+
+      const next = () => screen.getByRole('button', { name: 'Continue' })
+      fireEvent.click(next())
+      fireEvent.click(camera)
+      expect(camera).toHaveAttribute('aria-expanded', 'true')
+      expect(screen.getByLabelText('Take photo')).toHaveAttribute('capture', 'environment')
+      const photo = new File(['new photo'], 'soup.jpg', { type: 'image/jpeg' })
+      fireEvent.change(screen.getByLabelText('Upload photo'), { target: { files: [photo] } })
+      const usePhoto = await screen.findByRole('button', { name: 'Use photo' })
+      expect(next()).toBeDisabled()
+      fireEvent.click(usePhoto)
+      await waitFor(() => expect(next()).toBeEnabled())
+      expect(camera).toHaveAccessibleName('Replace photo')
+      fireEvent.click(camera)
+      expect(camera).toHaveAttribute('aria-expanded', 'false')
+      expect(fetch.mock.calls.some(([url]) => String(url).endsWith('/recipes/89/image'))).toBe(false)
+
+      fireEvent.click(next())
+      fireEvent.click(next())
+      fireEvent.click(screen.getByRole('button', { name: 'Save recipe' }))
+      await waitFor(() => expect(fetch).toHaveBeenCalledWith('/api/v1/recipes/89/image', expect.objectContaining({
+        method: 'POST', body: photo,
+      })))
+      await screen.findByRole('heading', { name: 'Carrot soup' })
+    } finally {
+      cleanup()
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('prefills a saved recipe, saves edits to the same recipe, and preserves ingredient metadata', async () => {
     window.history.pushState({}, '', '/recipes/88/edit')
     let recipe = { id: 88, name: 'Original soup', description: 'Original description', author: 'Chef', servings: '4', source_url: 'https://example.com/soup', image_url: '/api/v1/media/photo.jpg', tags: ['Soup'], meal_types: ['dinner'], recipe_types: ['Dinner'], owned_by_current_family: true, ingredients: [{ id: 1, raw_text: '2 onions', ingredient_name: 'onion', quantity: '2', quantity_max: '3', preparation: 'diced', notes: 'optional', unit: null }], instructions: [{ id: 1, text: 'Cook gently.' }] }
@@ -326,6 +374,7 @@ describe('App', () => {
     render(<App />)
     const name = await screen.findByLabelText('Name *')
     expect(name).toHaveValue('Original soup')
+    expect(screen.getByRole('button', { name: 'Replace photo' })).toHaveAttribute('aria-expanded', 'false')
     expect(screen.getByLabelText('Description')).toHaveValue('Original description')
     fireEvent.change(name, { target: { value: 'Edited soup' } })
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))

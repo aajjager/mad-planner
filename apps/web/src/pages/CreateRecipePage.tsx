@@ -1,7 +1,8 @@
-import { type FormEvent, useEffect, useRef, useState } from 'react'
+import { type FormEvent, useEffect, useId, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { listRecipeTypes, type RecipeType } from '../api/auth'
 import { RecipePhotoPicker } from '../components/RecipePhotoPicker'
+import { AppIcon } from '../components/AppIcon'
 import { useAuth } from '../auth/AuthContext'
 import { translator } from '../i18n'
 import { createRecipe, replaceRecipe, uploadRecipeImage, type Recipe, type RecipeIngredientInput, type RecipeMealType, type RecipeWrite, type UnitDimension } from '../api/recipes'
@@ -22,6 +23,8 @@ export function CreateRecipePage({ initialRecipe }: { initialRecipe?: Recipe }) 
   const [recipeName, setRecipeName] = useState(initialRecipe?.name || '')
   const [photo, setPhoto] = useState<File | null>(null)
   const [photoPending, setPhotoPending] = useState(false)
+  const [photoOpen, setPhotoOpen] = useState(false)
+  const photoPanelId = useId()
   const savedRecipe = useRef(initialRecipe)
   const formRef = useRef<HTMLFormElement>(null)
   const [saving, setSaving] = useState(false); const [error, setError] = useState('')
@@ -54,7 +57,32 @@ export function CreateRecipePage({ initialRecipe }: { initialRecipe?: Recipe }) 
 
   return <section className="page form-page">
     <Link className="back-link" to={initialRecipe ? `/recipes/${initialRecipe.id}` : "/recipes/add"}>← {t('cancel')}</Link>
-    <div className="page-heading"><div><p className="eyebrow">{initialRecipe ? t('editRecipe') : t('manualRecipe')}</p><h1>{initialRecipe ? t('editRecipe') : t('addRecipeTitle')}</h1><p>{initialRecipe ? t('editRecipeIntro') : t('guidedRecipeIntro')}</p></div></div>
+    <div className={initialRecipe ? 'page-heading recipe-editor-heading' : 'page-heading'}>
+      <div>
+        <p className="eyebrow">{initialRecipe ? t('editRecipe') : t('manualRecipe')}</p>
+        <h1>{initialRecipe ? t('editRecipe') : t('addRecipeTitle')}</h1>
+        <p>{initialRecipe ? t('editRecipeIntro') : t('guidedRecipeIntro')}</p>
+      </div>
+      {initialRecipe && (
+        <button
+          className="recipe-editor-camera"
+          type="button"
+          aria-label={t(photo || initialRecipe.image_url ? 'replacePhoto' : 'addPhoto')}
+          title={t(photo || initialRecipe.image_url ? 'replacePhoto' : 'addPhoto')}
+          aria-expanded={photoOpen}
+          aria-controls={photoPanelId}
+          disabled={photoPending || saving}
+          onClick={() => setPhotoOpen((open) => !open)}
+        >
+          <AppIcon name="camera" />
+        </button>
+      )}
+    </div>
+    {initialRecipe && (
+      <div className="recipe-editor-photo" id={photoPanelId} hidden={!photoOpen}>
+        {photoOpen && <RecipePhotoPicker onChoose={setPhoto} chosenPhoto={photo} onPendingChange={setPhotoPending} />}
+      </div>
+    )}
     <nav className="recipe-stepper" aria-label={initialRecipe ? t('editRecipe') : t('recipeCreationProgress')}>{steps.map((label, index) => <button type="button" disabled={index > step} className={index === step ? 'recipe-step recipe-step--current' : index < step ? 'recipe-step recipe-step--complete' : 'recipe-step'} onClick={() => index < step && setStep(index)} key={label}><span>{index + 1}</span>{label}</button>)}</nav>
     <form ref={formRef} onSubmit={submit}>
       <fieldset hidden={step !== 0}><legend>{t('recipeDetailsClassification')}</legend><div className="form-grid">
@@ -64,7 +92,7 @@ export function CreateRecipePage({ initialRecipe }: { initialRecipe?: Recipe }) 
         <label className="field"><span>{t('preparationMinutes')}</span><input name="preparation" defaultValue={initialRecipe?.preparation_time_minutes ?? undefined} type="number" min="0" /></label><label className="field"><span>{t('cookingMinutes')}</span><input name="cooking" defaultValue={initialRecipe?.cooking_time_minutes ?? undefined} type="number" min="0" /></label><label className="field"><span>{t('totalMinutes')}</span><input name="total" defaultValue={initialRecipe?.total_time_minutes ?? undefined} type="number" min="0" /></label>
         <label className="field field--wide"><span>{t('tags')}</span><input name="tags" defaultValue={initialRecipe?.tags.join(", ")} placeholder={t('tagsPlaceholder')} /><small>{t('separateTags')}</small></label>
         <label className="field field--wide"><span>{t('sourceUrl')}</span><input name="source_url" defaultValue={initialRecipe?.source_url ?? undefined} type="url" /></label>
-        <div className="field field--wide"><span>{t('recipePhoto')}</span><RecipePhotoPicker onChoose={setPhoto} chosenPhoto={photo} onPendingChange={setPhotoPending} /></div>
+        {!initialRecipe && <div className="field field--wide"><span>{t('recipePhoto')}</span><RecipePhotoPicker onChoose={setPhoto} chosenPhoto={photo} onPendingChange={setPhotoPending} /></div>}
         <div className="field field--wide"><span>{t('recipeType')} *</span><div className="choice-chips">{recipeTypes.map((item) => <button type="button" aria-label={`${item.name} ${t('recipeType')}`} className={`choice-chip${selectedRecipeTypes.includes(item.name) ? ' choice-chip--selected' : ''}`} aria-pressed={selectedRecipeTypes.includes(item.name)} onClick={() => toggleRecipeType(item)} key={item.id}>{item.name}</button>)}</div><small>{t('recipeTypeHelp')}</small></div>
         <div className="field field--wide"><span>{t('suitableFor')}</span><div className="choice-chips">{mealTypes.map((mealType) => <button type="button" className={`choice-chip${selectedMealTypes.includes(mealType) ? ' choice-chip--selected' : ''}`} aria-pressed={selectedMealTypes.includes(mealType)} onClick={() => toggleMealType(mealType)} key={mealType}>{t(mealType)}</button>)}</div><small>{t('mealTypeHelp')}</small></div>
       </div></fieldset>
@@ -73,7 +101,7 @@ export function CreateRecipePage({ initialRecipe }: { initialRecipe?: Recipe }) 
       </div></fieldset>
       <fieldset hidden={step !== 2}><div className="fieldset-heading"><legend>{t('instructions')}</legend><button className="text-button" type="button" onClick={() => setInstructions((steps) => [...steps, ''])}>+ {t('addStep')}</button></div><div className="repeat-list">{instructions.map((instruction, index) => <div className="instruction-row" key={index}><span>{index + 1}</span><textarea rows={2} value={instruction} onChange={(event) => setInstructions((currentInstructions) => currentInstructions.map((value, current) => current === index ? event.target.value : value))} placeholder={t('describeStep')} />{instructions.length > 1 && <button className="remove-button" type="button" onClick={() => setInstructions((currentInstructions) => currentInstructions.filter((_, current) => current !== index))}>{t('remove')}</button>}</div>)}</div></fieldset>
       <fieldset hidden={step !== 3}><legend>{t('reviewRecipe')}</legend><div className="recipe-review"><div><small>{t('recipe')}</small><strong>{recipeName}</strong></div><div><small>{t('types')}</small><strong>{selectedRecipeTypes.join(', ')}</strong></div><div><small>{t('suitableFor')}</small><strong>{selectedMealTypes.map((item) => t(item)).join(', ') || t('notSelected')}</strong></div><div><small>{t('photo')}</small><strong>{photo?.name || (initialRecipe?.image_url ? t('currentPhotoKept') : t('noPhoto'))}</strong></div><div><small>{t('ingredients')}</small><strong>{ingredients.filter((item) => item.raw.trim()).length}</strong></div><div><small>{t('instructions')}</small><strong>{instructions.filter((item) => item.trim()).length}</strong></div></div><p className="muted">{t('reviewHelp')}</p></fieldset>
-      {error && <p className="notice notice--error" role="alert">{error}</p>}<div className="form-actions">{step === 0 ? <Link className="button" to={initialRecipe ? `/recipes/${initialRecipe.id}` : "/recipes/add"}>{t('cancel')}</Link> : <button className="button" type="button" onClick={() => { setError(''); setStep((current) => current - 1) }}>{t('back')}</button>}{step < steps.length - 1 ? <button className="button button--primary" type="button" disabled={step === 0 && photoPending} onClick={continueToNextStep}>{t('continue')}</button> : <button className="button button--primary" disabled={saving}>{saving ? t('saving') : t('saveRecipe')}</button>}</div>
+      {error && <p className="notice notice--error" role="alert">{error}</p>}<div className="form-actions">{step === 0 ? <Link className="button" to={initialRecipe ? `/recipes/${initialRecipe.id}` : "/recipes/add"}>{t('cancel')}</Link> : <button className="button" type="button" onClick={() => { setError(''); setStep((current) => current - 1) }}>{t('back')}</button>}{step < steps.length - 1 ? <button className="button button--primary" type="button" disabled={photoPending} onClick={continueToNextStep}>{t('continue')}</button> : <button className="button button--primary" disabled={saving || photoPending}>{saving ? t('saving') : t('saveRecipe')}</button>}</div>
     </form>
   </section>
 }

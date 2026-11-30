@@ -1,4 +1,8 @@
 {
+  "A camera button at the top of the recipe editor opens the photo picker for adding or replacing a photo.": {
+    "da": "En kameraknap øverst i opskriftseditoren åbner billedvælgeren, så du kan tilføje eller udskifte et foto.",
+    "nl": "Een cameraknop bovenaan de recepteditor opent de fotokiezer om een foto toe te voegen of te vervangen."
+  },
   "Recipe photo variants use a supported OpenAI image model and show clearer messages when access, billing, or request limits prevent generation.": {
     "da": "Opskriftsfotovarianter bruger en understøttet OpenAI-billedmodel og viser tydeligere beskeder, når adgang, fakturering eller anmodningsgrænser forhindrer generering.",
     "nl": "Receptfotovarianten gebruiken een ondersteund OpenAI-beeldmodel en geven duidelijkere meldingen als toegang, facturering of verzoeklimieten het genereren blokkeren."

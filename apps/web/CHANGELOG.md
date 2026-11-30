@@ -18,6 +18,8 @@ All notable user-visible changes are recorded here. Versions use year since 2026
 
 ### Improvements
 
+- A camera button at the top of the recipe editor opens the photo picker for adding or replacing a photo.
+
 - System administrators can save, replace, or remove an encrypted OpenAI API key for each Mad Planner instance in Admin.
 
 - Take a recipe photo with the camera or upload one from your device when adding or changing a recipe photo.
