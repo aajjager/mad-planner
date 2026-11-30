@@ -9,10 +9,10 @@ vi.mock('../auth/AuthContext', () => ({ useAuth: () => ({ account: { role: auth.
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); auth.role = 'owner' })
 
-function openRecipe({ own = true, failSaving = false, cooking = false, privateRecipe = false } = {}) {
+function openRecipe({ own = true, failSaving = false, cooking = false, privateRecipe = false, imported = false } = {}) {
   const recipe = { id: 1, name: 'Lemon cordial', owned_by_current_family: own, tags: ['Lemon'], meal_types: ['lunch'],
     recipe_types: ['Dinner'], ingredients: [], instructions: [{ id: 2, position: 1, text: 'Simmer until tender.' }],
-    preparation_time_minutes: null, cooking_time_minutes: null, is_public: !privateRecipe }
+    preparation_time_minutes: null, cooking_time_minutes: null, is_public: !privateRecipe && !imported, imported_from_public: imported }
   const requests = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
     const url = String(input)
     if (url.endsWith('/recipes/1/visibility') && init?.method === 'PUT') {
@@ -33,6 +33,14 @@ function openRecipe({ own = true, failSaving = false, cooking = false, privateRe
   render(<MemoryRouter initialEntries={['/recipes/1']}><Routes><Route path="/recipes/:recipeId" element={<RecipeDetailPage />} /></Routes></MemoryRouter>)
   return requests
 }
+
+it('explains the private imported copy and keeps editing available', async () => {
+  openRecipe({ imported: true })
+  expect(await screen.findByText('Private copy from Public recipes. Your edits are saved to this copy.')).toBeVisible()
+  expect(screen.getByRole('link', { name: 'Edit recipe' })).toBeVisible()
+  fireEvent.click(screen.getByText('Recipe options'))
+  expect(screen.queryByLabelText(/Keep this recipe private/)).not.toBeInTheDocument()
+})
 
 it('puts cooking content first and reveals management options on demand', async () => {
   openRecipe({ cooking: true })

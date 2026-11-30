@@ -67,10 +67,13 @@ def list_public_recipes(service: Annotated[RecipeService, Depends(get_recipe_ser
 
 
 @router.post("/public/{recipe_id}/import", response_model=RecipeResponse, status_code=status.HTTP_201_CREATED)
-def import_public_recipe(recipe_id: int, service: Annotated[RecipeService, Depends(get_recipe_service)], _permission: Annotated[AuthContext, Depends(require_recipe_editor)]):
-    recipe = service.import_public_recipe(recipe_id)
-    if recipe is None:
+def import_public_recipe(recipe_id: int, response: Response, service: Annotated[RecipeService, Depends(get_recipe_service)], _permission: Annotated[AuthContext, Depends(require_recipe_editor)]):
+    result = service.import_public_recipe(recipe_id)
+    if result is None:
         raise HTTPException(status_code=404, detail="Public recipe not found")
+    recipe, created = result
+    if not created:
+        response.status_code = status.HTTP_200_OK
     return recipe
 
 
@@ -138,7 +141,10 @@ def update_recipe_rating(recipe_id: int, data: RecipeRatingUpdate, service: Anno
 
 @router.put("/{recipe_id}/visibility", response_model=RecipeResponse)
 def update_recipe_visibility(recipe_id: int, data: RecipeVisibilityUpdate, service: Annotated[RecipeService, Depends(get_recipe_service)], _permission: Annotated[AuthContext, Depends(require_recipe_editor)]):
-    recipe = service.update_visibility(recipe_id, data)
+    try:
+        recipe = service.update_visibility(recipe_id, data)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
     if recipe is None:
         raise HTTPException(status_code=404, detail="Recipe not found")
     return recipe

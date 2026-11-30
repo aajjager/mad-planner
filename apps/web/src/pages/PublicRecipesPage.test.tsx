@@ -2,24 +2,40 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { PublicRecipesPage } from './PublicRecipesPage'
+import { importPublicRecipe } from '../api/recipes'
 import { guideCopy } from '../components/welcomeGuideContent'
-const state = vi.hoisted(() => ({ role: 'owner', hidden: false, fail: false }))
+const state = vi.hoisted(() => ({ role: 'owner', hidden: false, fail: false, saved: false }))
 vi.mock('../auth/AuthContext', () => ({ useAuth: () => ({ account: { role: state.role, locale: 'en' } }) }))
 vi.mock('../api/recipes', () => ({
   listPublicRecipes: async () => [
     { id: 6, name: 'Our bread', owner_family_name: 'Our family', owned_by_current_family: true, tags: ['Family favourite'], cuisine: 'Nordic', recipe_types: ['Bread'], image_url: null, family_rating: 3, nutrition: { calories: 710 } },
-    ...(!state.hidden ? [{ id: 5, name: 'Soup', owner_family_name: 'Neighbour', owned_by_current_family: false, tags: ['Vegetarian'], cuisine: 'French', recipe_types: ['Lunch'], image_url: null, family_rating: 4.5, nutrition: { calories: 300 } }] : []),
+    ...(!state.hidden ? [{ id: 5, name: 'Soup', owner_family_name: 'Neighbour', owned_by_current_family: false, tags: ['Vegetarian'], cuisine: 'French', recipe_types: ['Lunch'], image_url: null, family_rating: 4.5, nutrition: { calories: 300 }, saved_copy_id: state.saved ? 42 : null }] : []),
   ],
   getSharingPreferences: async () => ({ families: [{ id: 2, name: 'Neighbour', hidden: state.hidden }] }),
   setHiddenFamily: async (_id: number, enabled: boolean) => { if (state.fail) throw Error('failed'); state.hidden = enabled },
   importPublicRecipe: vi.fn(),
 }))
 beforeEach(() => { vi.spyOn(window, 'scrollTo').mockImplementation(() => {}) })
-afterEach(() => { cleanup(); localStorage.clear(); vi.restoreAllMocks(); state.role = 'owner'; state.hidden = false; state.fail = false })
+afterEach(() => { cleanup(); localStorage.clear(); vi.restoreAllMocks(); vi.mocked(importPublicRecipe).mockReset(); state.role = 'owner'; state.hidden = false; state.fail = false; state.saved = false })
 it('renders the food icon on public recipes without a photo', async () => {
   render(<MemoryRouter><PublicRecipesPage /></MemoryRouter>)
   const card = await screen.findByRole('link', { name: /Soup/ })
   expect(card.querySelector('.recipe-card__image > .app-icon')).toHaveAttribute('aria-hidden', 'true')
+})
+it('replaces the import action with a link to the saved recipe', async () => {
+  vi.mocked(importPublicRecipe).mockResolvedValue({ id: 42 } as Awaited<ReturnType<typeof importPublicRecipe>>)
+  render(<MemoryRouter><PublicRecipesPage /></MemoryRouter>)
+  fireEvent.click(await screen.findByRole('button', { name: 'Import to my family' }))
+  expect(importPublicRecipe).toHaveBeenCalledExactlyOnceWith(5)
+  expect(await screen.findByRole('link', { name: 'Open your copy' })).toHaveAttribute('href', '/recipes/42')
+  expect(screen.queryByRole('button', { name: 'Import to my family' })).not.toBeInTheDocument()
+})
+it('offers the saved family copy on later visits, including for viewers', async () => {
+  state.saved = true
+  state.role = 'viewer'
+  render(<MemoryRouter><PublicRecipesPage /></MemoryRouter>)
+  expect(await screen.findByRole('link', { name: 'Open your copy' })).toHaveAttribute('href', '/recipes/42')
+  expect(screen.queryByRole('button', { name: 'Import to my family' })).not.toBeInTheDocument()
 })
 it('reversibly hides another family while retaining your own recipes', async () => {
   render(<MemoryRouter><PublicRecipesPage /></MemoryRouter>)

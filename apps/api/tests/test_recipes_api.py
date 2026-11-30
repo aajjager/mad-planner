@@ -286,8 +286,50 @@ def test_public_recipe_can_be_browsed_and_imported_as_independent_copy(client: T
     assert imported.status_code == 201
     assert imported.json()["id"] != recipe_id
     assert imported.json()["tags"] == ["Mexican"]
+    copy_id = imported.json()["id"]
+    assert imported.json()["imported_from_public"] is True
+    assert imported.json()["is_public"] is False
+    assert client.get(f"/api/v1/recipes/{copy_id}").status_code == 404
+    assert client.get("/api/v1/recipes/public").json()[0]["saved_copy_id"] is None
+    assert recipient.get("/api/v1/recipes/public").json()[0]["saved_copy_id"] == copy_id
+    assert recipient.put(f"/api/v1/recipes/{copy_id}", json={"name": "My tacos"}).status_code == 200
+
+    repeated = recipient.post(f"/api/v1/recipes/public/{recipe_id}/import")
+    assert repeated.status_code == 200
+    assert repeated.json()["id"] == copy_id
+    assert repeated.json()["name"] == "My tacos"
+    assert [item["id"] for item in recipient.get("/api/v1/recipes").json()] == [copy_id]
+    assert [item["id"] for item in recipient.get("/api/v1/recipes/public").json()] == [recipe_id]
+    assert recipient.put(f"/api/v1/recipes/{copy_id}/visibility", json={"is_public": True}).status_code == 422
+    assert recipient.patch("/api/v1/recipes/bulk", json={"recipe_ids": [copy_id], "is_public": True}).status_code == 422
+
     client.delete(f"/api/v1/recipes/{recipe_id}")
-    assert recipient.get(f"/api/v1/recipes/{imported.json()['id']}").status_code == 200
+    assert recipient.get(f"/api/v1/recipes/{copy_id}").json()["name"] == "My tacos"
+    assert recipient.put(f"/api/v1/recipes/{copy_id}/visibility", json={"is_public": True}).status_code == 422
+    assert recipient.post(f"/api/v1/recipes/public/{recipe_id}/import").status_code == 404
+
+
+def test_legacy_exact_copies_are_grouped_and_reused_while_same_name_variations_remain(client: TestClient) -> None:
+    payload = {
+        "name": "Mushroom soup", "description": "For a cold day",
+        "ingredients": [{"raw_text": "400 g mushrooms"}], "instructions": [{"text": "Simmer for 10 minutes."}],
+    }
+    source_id = client.post("/api/v1/recipes", json=payload).json()["id"]
+    invitation = client.post("/api/v1/auth/families/invitations", json={"family_name": "Another family", "email": "legacy@example.com"}).json()
+    recipient = TestClient(app)
+    recipient.post(f"/api/v1/auth/invitations/{invitation['token']}/accept",
+                   json={"display_name": "Recipient", "password": "test-password-456"})
+    legacy_id = recipient.post("/api/v1/recipes", json=payload).json()["id"]
+    different_id = recipient.post("/api/v1/recipes", json={
+        **payload, "instructions": [{"text": "Roast the mushrooms before simmering."}],
+    }).json()["id"]
+
+    assert [item["id"] for item in recipient.get("/api/v1/recipes/public").json()] == [source_id, different_id]
+    assert {item["id"] for item in recipient.get("/api/v1/recipes").json()} == {legacy_id, different_id}
+    reused = recipient.post(f"/api/v1/recipes/public/{source_id}/import")
+    assert reused.status_code == 200
+    assert reused.json()["id"] == legacy_id
+    assert {item["id"] for item in recipient.get("/api/v1/recipes").json()} == {legacy_id, different_id}
 
 
 def test_recipe_metadata_suggestions_understand_danish_ingredients(client: TestClient) -> None:
@@ -361,16 +403,16 @@ def test_recipes_are_public_by_default_and_personal_family_filters_are_preserved
     assert {r['id'] for r in client.get('/api/v1/recipes/public').json()} == {original['id'], future['id']}
 
     imported = recipient.post(f"/api/v1/recipes/public/{original['id']}/import").json()
-    assert imported['is_public'] is True
+    assert imported['is_public'] is False
     assert recipient.post(f"/api/v1/recipes/public/{imported['id']}/import").status_code == 404
     family = recipient.get('/api/v1/recipes/sharing/preferences').json()['families'][0]
     hidden_url = f"/api/v1/recipes/sharing/hidden/{family['id']}"
     assert recipient.put(hidden_url, json={'enabled': True}).status_code == 200
-    assert [r['id'] for r in recipient.get('/api/v1/recipes/public').json()] == [imported['id']]
+    assert recipient.get('/api/v1/recipes/public').json() == []
     assert recipient.put(hidden_url, json={'enabled': False}).status_code == 200
 
     client.put(f"/api/v1/recipes/{original['id']}/visibility", json={'is_public': False})
-    assert {r['id'] for r in recipient.get('/api/v1/recipes/public').json()} == {future['id'], imported['id']}
+    assert {r['id'] for r in recipient.get('/api/v1/recipes/public').json()} == {future['id']}
     assert recipient.get(f"/api/v1/recipes/{imported['id']}").status_code == 200
     assert client.get(f"/api/v1/recipes/{original['id']}").status_code == 200
     assert client.put('/api/v1/recipes/sharing/always', json={'enabled': True}).status_code == 404

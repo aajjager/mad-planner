@@ -50,7 +50,8 @@ export function PublicRecipesPage() {
     setMessage('')
     setError('')
     try {
-      await importPublicRecipe(id)
+      const saved = await importPublicRecipe(id)
+      setRecipes((current) => current?.map((recipe) => recipe.id === id ? { ...recipe, saved_copy_id: saved.id } : recipe) ?? null)
       setMessage(t('publicRecipeImported'))
     } catch {
       setError(t('publicRecipeImportFailed'))
@@ -87,8 +88,14 @@ export function PublicRecipesPage() {
             {types.length > 0 && <div className="tag-list">{types.map((type) => <span className="tag" key={type}>{type}</span>)}</div>}
           </div>
         </Link>
-        {canImport && !recipe.owned_by_current_family && <div className="recipe-card__body recipe-card__actions">
-          <button className="button button--primary" disabled={busy !== null} onClick={() => void importRecipe(recipe.id)}>{t('importToFamily')}</button>
+        {!recipe.owned_by_current_family && (canImport || recipe.saved_copy_id) && <div className="recipe-card__body recipe-card__actions">
+          {recipe.saved_copy_id ? (
+            <Link className="button" to={`/recipes/${recipe.saved_copy_id}`} state={{ fromPublicRecipes: true }} onClick={rememberPosition}>
+              {t('openSavedPublicRecipe')}
+            </Link>
+          ) : (
+            <button className="button button--primary" disabled={busy !== null} onClick={() => void importRecipe(recipe.id)}>{t('importToFamily')}</button>
+          )}
         </div>}
       </article>}
     />}

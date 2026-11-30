@@ -1,7 +1,7 @@
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, JSON, Numeric, String, Table, Text, UniqueConstraint, func
+from sqlalchemy import Boolean, CheckConstraint, Column, DateTime, ForeignKey, Integer, JSON, Numeric, String, Table, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from madplanner.db.base import Base
@@ -48,6 +48,10 @@ class Tag(Base):
 
 class Recipe(Base):
     __tablename__ = "recipes"
+    __table_args__ = (
+        UniqueConstraint("family_id", "imported_from_recipe_id", name="uq_recipes_family_public_source"),
+        CheckConstraint("imported_from_recipe_id IS NULL OR NOT is_public", name="ck_recipes_imported_private"),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     family_id: Mapped[int | None] = mapped_column(
@@ -67,6 +71,8 @@ class Recipe(Base):
     nutrition: Mapped[dict | None] = mapped_column(JSON)
     meal_types: Mapped[list[str]] = mapped_column(JSON, default=list, server_default="[]")
     is_public: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true", index=True)
+    # A saved copy retains its provenance even when the original is deleted.
+    imported_from_recipe_id: Mapped[int | None] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

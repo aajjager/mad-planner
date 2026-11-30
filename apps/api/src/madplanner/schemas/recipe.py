@@ -109,6 +109,8 @@ class RecipeResponse(BaseModel):
     owned_by_current_family: bool
     owner_family_name: str | None
     is_public: bool
+    imported_from_public: bool = False
+    saved_copy_id: int | None = None
     ingredients: list[RecipeIngredientResponse]
     instructions: list[RecipeInstructionResponse]
     created_at: datetime

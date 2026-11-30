@@ -54,6 +54,7 @@ export function RecipeDetailPage() {
   return <article className="page recipe-detail">
     <Link className="back-link" to={fromPublicRecipes ? '/recipes/public' : '/recipes'}>← {t(fromPublicRecipes ? 'publicRecipes' : 'allRecipes')}</Link>
     {recipe.owned_by_current_family === false && <div className="shared-recipe-notice"><span><FamilyShareIcon /></span><div><strong>{t('publicRecipes')}</strong><small>{t('sharedBy')} {recipe.owner_family_name}</small></div></div>}
+    {recipe.imported_from_public && <p className="muted">{t('privatePublicRecipeCopy')}</p>}
     {recipe.image_url && <div className="detail-image"><img src={recipe.image_url} alt={recipe.name} /></div>}
     <div className="detail-heading"><div><p className="eyebrow">{recipe.category || t('recipe')}</p><h1>{recipe.name}</h1>{recipe.description && <RecipeDescription key={recipe.id} text={recipe.description} />}</div><div className="heading-actions">{cookingEnabled && recipe.instructions.length > 0 && <button className="button button--primary" onClick={() => { setCompletedSteps([]); setCookingMode(true) }}>{t('startCooking')}</button>}{canEdit && <Link className="button" to={`/recipes/${recipe.id}/edit`}>{t('editRecipe')}</Link>}</div></div>
     {account?.show_nutrition !== false && <NutritionSummary recipe={recipe} labels={{ title: t('nutrition'), available: t('nutritionAvailable'), estimated: t('nutritionEstimated'), estimatedBatch: t('nutritionEstimatedBatch'), estimatedWhole: t('nutritionEstimatedWhole'), coverage: t('nutritionCoverage'), calories: t('calories'), fat: t('fat'), carbohydrates: t('carbohydrates'), protein: t('protein') }} />}
@@ -64,7 +65,7 @@ export function RecipeDetailPage() {
     {canEdit && optionsOpened && <RecipeTypeOptions key={recipe.id} recipeId={recipe.id} selected={recipe.recipe_types ?? []} t={t}
       onSaved={(types) => setRecipe((current) => current?.id === recipe.id ? { ...current, recipe_types: types } : current)} />}
     <section className="recipe-rating"><div><h2>{t('familyRating')}</h2><p>{t('familyRatingHelp')}</p></div><RatingStars value={recipe.my_rating} average={recipe.family_rating} count={recipe.rating_count} label={t('yourRating')} onChange={async (rating) => setRecipe(await updateRecipeRating(recipe.id, rating))} /></section>
-    {canEdit && <section className="recipe-sharing">
+    {canEdit && !recipe.imported_from_public && <section className="recipe-sharing">
       <label className="setting-toggle">
         <input type="checkbox" checked={recipe.is_public === false} disabled={visibilityBusy} onChange={(event) => void changeVisibility(recipe.id, !event.target.checked)} />
         <span><strong>{t('keepRecipePrivate')}</strong><small>{t('keepRecipePrivateHelp')}</small></span>

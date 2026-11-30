@@ -25,11 +25,27 @@ class RecipeRepository:
         return self.session.scalar(statement)
 
     def list_public(self) -> list[Recipe]:
-        statement = select(Recipe).where(Recipe.is_public.is_(True)).options(*self._load_options()).order_by(Recipe.name)
+        statement = select(Recipe).where(Recipe.is_public.is_(True)).options(*self._load_options()).order_by(Recipe.name, Recipe.id)
         return list(self.session.scalars(statement).all())
 
     def get_public(self, recipe_id: int) -> Recipe | None:
         return self.session.scalar(select(Recipe).where(Recipe.id == recipe_id, Recipe.is_public.is_(True), Recipe.family_id != self.family_id).options(*self._load_options()))
+
+    def get_public_import(self, source_id: int) -> Recipe | None:
+        return self.session.scalar(select(Recipe).where(
+            Recipe.family_id == self.family_id, Recipe.imported_from_recipe_id == source_id,
+        ).options(*self._load_options()))
+
+    def public_import_ids(self) -> dict[int, int]:
+        rows = self.session.execute(select(Recipe.imported_from_recipe_id, Recipe.id).where(
+            Recipe.family_id == self.family_id, Recipe.imported_from_recipe_id.is_not(None),
+        ))
+        return {source: copy for source, copy in rows if source is not None}
+
+    def named_family_recipes(self, name: str) -> list[Recipe]:
+        return list(self.session.scalars(select(Recipe).where(
+            Recipe.family_id == self.family_id, Recipe.name == name,
+        ).options(*self._load_options()).order_by(Recipe.id)))
 
     def add(self, recipe: Recipe) -> Recipe:
         recipe.family_id = self.family_id

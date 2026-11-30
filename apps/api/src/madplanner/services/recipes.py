@@ -1,4 +1,7 @@
+import json
+
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from madplanner.recipe_text import instruction_text
 
 from madplanner.models import Family, Recipe, RecipeIngredient, RecipeInstruction, RecipeType
@@ -19,6 +22,23 @@ from madplanner.schemas.recipe import (
     RecipeWrite,
     UnitInput,
 )
+
+
+def _legacy_copy_key(recipe: Recipe) -> tuple | None:
+    """Identify exact older copies, whose import did not record a source ID."""
+    if not (recipe.source_url or recipe.ingredients or recipe.instructions):
+        return None
+    return (
+        recipe.name, recipe.description, recipe.image_url, recipe.source_url, recipe.author, recipe.servings,
+        recipe.preparation_time_minutes, recipe.cooking_time_minutes, recipe.total_time_minutes,
+        recipe.cuisine, recipe.category, json.dumps(recipe.nutrition, sort_keys=True),
+        tuple(sorted(recipe.meal_types or [])), tuple(sorted(tag.normalized_name for tag in recipe.tags)),
+        tuple((
+            item.raw_text, item.quantity, item.quantity_max, item.preparation, item.notes,
+            item.ingredient_id, item.unit_id,
+        ) for item in recipe.ingredients),
+        tuple(step.text for step in recipe.instructions),
+    )
 
 
 class RecipeService:
@@ -95,30 +115,64 @@ class RecipeService:
         return self._to_response(self.repository.save(recipe))
 
     def list_public_recipes(self, hidden_family_ids: list[int] | None = None) -> list[RecipeResponse]:
-        return [self._to_response(recipe) for recipe in self.repository.list_public() if recipe.family_id not in (hidden_family_ids or [])]
+        hidden = set(hidden_family_ids or [])
+        saved_copies = self.repository.public_import_ids()
+        seen = set()
+        results = []
+        for recipe in self.repository.list_public():
+            if recipe.family_id in hidden:
+                continue
+            key = _legacy_copy_key(recipe)
+            if key is not None:
+                if key in seen:
+                    continue
+                seen.add(key)
+            results.append(self._to_response(recipe, saved_copy_id=saved_copies.get(recipe.id)))
+        return results
 
     def update_visibility(self, recipe_id: int, data: RecipeVisibilityUpdate) -> RecipeResponse | None:
         recipe = self.repository.get_owned(recipe_id)
         if recipe is None:
             return None
+        if data.is_public and recipe.imported_from_recipe_id is not None:
+            raise ValueError("A copy imported from Public recipes stays in your family")
         recipe.is_public = data.is_public
         return self._to_response(self.repository.save(recipe))
 
-    def import_public_recipe(self, recipe_id: int) -> RecipeResponse | None:
+    def import_public_recipe(self, recipe_id: int) -> tuple[RecipeResponse, bool] | None:
         source = self.repository.get_public(recipe_id)
         if source is None:
             return None
+        existing = self.repository.get_public_import(recipe_id)
+        if existing is not None:
+            return self._to_response(existing), False
+        key = _legacy_copy_key(source)
+        if key is not None:
+            for candidate in self.repository.named_family_recipes(source.name):
+                if _legacy_copy_key(candidate) == key:
+                    return self._to_response(candidate), False
+
         copy = Recipe(name=source.name, description=source.description, image_url=source.image_url, source_url=source.source_url,
                       author=source.author, servings=source.servings, preparation_time_minutes=source.preparation_time_minutes,
                       cooking_time_minutes=source.cooking_time_minutes, total_time_minutes=source.total_time_minutes,
-                      cuisine=source.cuisine, category=source.category, nutrition=source.nutrition, meal_types=list(source.meal_types or []))
+                      cuisine=source.cuisine, category=source.category, nutrition=source.nutrition, meal_types=list(source.meal_types or []),
+                      is_public=False, imported_from_recipe_id=recipe_id)
         copy.tags.extend(self.repository.get_or_create_tag(tag.name) for tag in source.tags)
         for position, item in enumerate(source.ingredients, 1):
             ingredient = self.repository.get_or_create_ingredient(item.ingredient.name) if item.ingredient else None
             unit = self.repository.get_or_create_unit(item.unit.name, item.unit.symbol, item.unit.dimension) if item.unit else None
             copy.ingredients.append(RecipeIngredient(position=position, raw_text=item.raw_text, quantity=item.quantity, quantity_max=item.quantity_max, preparation=item.preparation, notes=item.notes, ingredient=ingredient, unit=unit))
         copy.instructions.extend(RecipeInstruction(position=index, text=item.text) for index, item in enumerate(source.instructions, 1))
-        return self._to_response(self.repository.add(copy))
+        try:
+            saved = self.repository.add(copy)
+        except IntegrityError:
+            self.repository.session.rollback()
+            # Another request may have saved the same source for this family.
+            existing = self.repository.get_public_import(recipe_id)
+            if existing is None:
+                raise
+            return self._to_response(existing), False
+        return self._to_response(saved), True
 
     def suggest_metadata(self, recipe_id: int) -> RecipeMetadataSuggestions | None:
         recipe = self.repository.get_owned(recipe_id)
@@ -146,6 +200,8 @@ class RecipeService:
         recipes = [self.repository.get_owned(recipe_id) for recipe_id in data.recipe_ids]
         if any(recipe is None for recipe in recipes):
             raise ValueError("One or more selected recipes cannot be changed")
+        if data.is_public and any(recipe is not None and recipe.imported_from_recipe_id is not None for recipe in recipes):
+            raise ValueError("A copy imported from Public recipes stays in your family")
         remove = {tag.casefold() for tag in data.remove_tags}
         for recipe in recipes:
             assert recipe is not None
@@ -208,7 +264,7 @@ class RecipeService:
             raise ValueError("Unknown recipe type")
         return recipe_types
 
-    def _to_response(self, recipe: Recipe) -> RecipeResponse:
+    def _to_response(self, recipe: Recipe, *, saved_copy_id: int | None = None) -> RecipeResponse:
         ratings = [item.rating for item in recipe.ratings if item.family_id == self.repository.family_id]
         owner_name = self.repository.session.scalar(select(Family.name).where(Family.id == recipe.family_id))
         return RecipeResponse(
@@ -226,6 +282,8 @@ class RecipeService:
             owned_by_current_family=recipe.family_id == self.repository.family_id,
             owner_family_name=owner_name,
             is_public=recipe.is_public,
+            imported_from_public=recipe.imported_from_recipe_id is not None,
+            saved_copy_id=saved_copy_id,
             ingredients=[RecipeIngredientResponse(
                 id=item.id, position=item.position, raw_text=item.raw_text,
                 ingredient_name=item.ingredient.name if item.ingredient else None,

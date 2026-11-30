@@ -1,4 +1,12 @@
 {
+  "Importing from Public recipes now saves one private, editable copy per family and links back to that copy on repeat visits.": {
+    "da": "Import fra Offentlige opskrifter gemmer nu én privat kopi pr. familie, som kan redigeres og åbnes ved senere besøg.",
+    "nl": "Importeren uit Openbare recepten slaat nu één bewerkbare privékopie per gezin op en linkt er bij latere bezoeken naar terug."
+  },
+  "Public recipes groups exact matches from older imports into one listing and keeps the saved recipes in each family’s collection.": {
+    "da": "Offentlige opskrifter samler nøjagtige dubletter fra ældre importer i én visning og beholder de gemte opskrifter i hver families samling.",
+    "nl": "Openbare recepten bundelt exacte dubbele exemplaren van eerdere imports in één vermelding en behoudt de opgeslagen recepten in de verzameling van elk gezin."
+  },
   "Fixed the mobile navigation bar jumping away from the bottom of the screen while scrolling or when browser controls resize.": {
     "da": "Rettede, at navigationslinjen på mobilen kunne hoppe væk fra bunden af skærmen ved rulning, eller når browserens værktøjslinje ændrede størrelse.",
     "nl": "Verholpen dat de mobiele navigatiebalk van de onderkant van het scherm versprong tijdens het scrollen of wanneer de browserbalk van grootte veranderde."

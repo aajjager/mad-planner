@@ -6,6 +6,10 @@ All notable user-visible changes are recorded here. Versions use year since 2026
 
 ### Bug fixes
 
+- Importing from Public recipes now saves one private, editable copy per family and links back to that copy on repeat visits.
+
+- Public recipes groups exact matches from older imports into one listing and keeps the saved recipes in each family’s collection.
+
 - Fixed the mobile navigation bar jumping away from the bottom of the screen while scrolling or when browser controls resize.
 
 - Recipe photo variants use a supported OpenAI image model and show clearer messages when access, billing, or request limits prevent generation.
