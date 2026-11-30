@@ -1,6 +1,8 @@
 import type { Account } from './api/auth'
 
 const en = {
+  cookingTimer: 'Cooking timer', startCookingTimer: 'Start timer', cancelCookingTimer: 'Cancel timer',
+  cookingTimerFinished: 'Time’s up', dismissCookingTimer: 'Dismiss timer',
   recipeTypesAllShortcut: 'All',
   recipeCollections: 'Recipe collections',
   hideOwnRecipes: 'Hide my family’s recipes', publicRecipeSearchPlaceholder: 'Name, type, cuisine, tag, or family',
@@ -171,6 +173,14 @@ Object.assign(nl, { importCookBook: 'CookBook importeren', cookBookImportHelp: '
 Object.assign(da, { updates: 'Opdateringer', whatsNew: 'Nyheder', updatesIntro: 'Se den version, der er installeret på denne server, og hvilke forbedringer den indeholder.', currentVersion: 'Nuværende version', installed: 'Installeret', releaseSummary: 'Denne udviklingsversion indeholder de seneste færdige forbedringer til Mad Planner.' })
 Object.assign(nl, { updates: 'Updates', whatsNew: 'Wat is er nieuw', updatesIntro: 'Bekijk de versie die op deze server is geïnstalleerd en de verbeteringen die erbij horen.', currentVersion: 'Huidige versie', installed: 'Geïnstalleerd', releaseSummary: 'Deze ontwikkelversie bevat de nieuwste voltooide verbeteringen voor Mad Planner.' })
 const messages = { en, da, nl }
+Object.assign(da, {
+  cookingTimer: 'Køkkentimer', startCookingTimer: 'Start timer', cancelCookingTimer: 'Annuller timer',
+  cookingTimerFinished: 'Tiden er gået', dismissCookingTimer: 'Luk timer',
+})
+Object.assign(nl, {
+  cookingTimer: 'Kooktimer', startCookingTimer: 'Start timer', cancelCookingTimer: 'Annuleer timer',
+  cookingTimerFinished: 'De tijd is om', dismissCookingTimer: 'Sluit timer',
+})
 export const translator = (locale: Account['locale'] | undefined) => (key: MessageKey): string => messages[locale || 'en'][key]
 export const localeTag = (locale: Account['locale'] | undefined): string => ({ en: 'en-GB', da: 'da-DK', nl: 'nl-NL' })[locale || 'en']
 export const rememberedLocale = (): Account['locale'] => { const saved = window.localStorage.getItem('madplanner-locale'); if (saved === 'da' || saved === 'nl') return saved; return navigator.language.toLowerCase().startsWith('da') ? 'da' : navigator.language.toLowerCase().startsWith('nl') ? 'nl' : 'en' }

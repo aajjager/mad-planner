@@ -8,6 +8,8 @@ const paths = {
   settings: <><path d="M4 7h16M4 17h16" /><circle cx="9" cy="7" r="3" fill="var(--surface)" /><circle cx="15" cy="17" r="3" fill="var(--surface)" /></>,
   more: <><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></>,
   plus: <path d="M12 5v14M5 12h14" />,
+  timer: <><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 1.5M10 2h4m5 3 1.5 1.5" /></>,
+  close: <path d="m6 6 12 12M18 6 6 18" />,
   updates: <><rect x="4" y="3" width="16" height="18" rx="3" /><path d="M8 8h8m-8 4h8m-8 4h5" /></>,
   filters: <><path d="M4 7h16M4 17h16" /><circle cx="8" cy="7" r="2" fill="var(--surface)" /><circle cx="16" cy="17" r="2" fill="var(--surface)" /></>,
   beverages: <><path d="M5 8h14l-2 12H7L5 8Zm8 0 2-5h4M6 12h12" /></>,

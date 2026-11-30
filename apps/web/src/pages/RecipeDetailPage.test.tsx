@@ -1,17 +1,18 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
 import { guideCopy } from '../components/welcomeGuideContent'
+import { RecipeTimerProvider } from '../components/RecipeTimer'
 import { RecipeDetailPage } from './RecipeDetailPage'
 
 const auth = vi.hoisted(() => ({ role: 'owner' }))
 vi.mock('../auth/AuthContext', () => ({ useAuth: () => ({ account: { role: auth.role, locale: 'en', show_nutrition: false } }) }))
 
-afterEach(() => { cleanup(); vi.restoreAllMocks(); auth.role = 'owner' })
+afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); auth.role = 'owner' })
 
-function openRecipe({ own = true, failSaving = false, cooking = false, privateRecipe = false } = {}) {
+function openRecipe({ own = true, failSaving = false, cooking = false, privateRecipe = false, instruction = 'Simmer until tender.' } = {}) {
   const recipe = { id: 1, name: 'Lemon cordial', owned_by_current_family: own, tags: ['Lemon'], meal_types: ['lunch'],
-    recipe_types: ['Dinner'], ingredients: [], instructions: [{ id: 2, position: 1, text: 'Simmer until tender.' }],
+    recipe_types: ['Dinner'], ingredients: [], instructions: [{ id: 2, position: 1, text: instruction }],
     preparation_time_minutes: null, cooking_time_minutes: null, is_public: !privateRecipe }
   const requests = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
     const url = String(input)
@@ -30,9 +31,62 @@ function openRecipe({ own = true, failSaving = false, cooking = false, privateRe
     if (url.endsWith('/recipes/1')) return Response.json(recipe)
     throw Error('Unexpected request ' + url)
   })
-  render(<MemoryRouter initialEntries={['/recipes/1']}><Routes><Route path="/recipes/:recipeId" element={<RecipeDetailPage />} /></Routes></MemoryRouter>)
+  render(<MemoryRouter initialEntries={['/recipes/1']}><RecipeTimerProvider><Routes><Route path="/recipes/:recipeId" element={<RecipeDetailPage />} /></Routes></RecipeTimerProvider></MemoryRouter>)
   return requests
 }
+
+it('starts from a cooking time, keeps counting in Cooking mode and plays the melody once', async () => {
+  const noteStarted = vi.fn()
+  const resume = vi.fn(async () => { audioState = 'running' })
+  let audioState = 'suspended'
+  vi.stubGlobal('AudioContext', class {
+    get state() { return audioState }
+    currentTime = 0
+    resume = resume
+    close = vi.fn(async () => {})
+    createOscillator() {
+      return { frequency: { value: 0 }, connect: vi.fn(), start: noteStarted, stop: vi.fn() }
+    }
+    createGain() {
+      return { gain: { setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() }, connect: vi.fn() }
+    }
+  })
+
+  openRecipe({ cooking: true, instruction: 'Simmer for 10 seconds, then rest for 3 minutes.' })
+  const time = await screen.findByRole('button', { name: /10 seconds.*start timer/i })
+  expect(time.parentElement).toHaveTextContent('Simmer for 10 seconds, then rest for 3 minutes.')
+  expect(screen.queryByRole('timer')).not.toBeInTheDocument()
+  vi.useFakeTimers()
+  fireEvent.click(time)
+  expect(resume).toHaveBeenCalledOnce()
+  expect(screen.getByRole('timer')).toHaveTextContent('0:10')
+  fireEvent.click(screen.getByRole('button', { name: 'Start cooking' }))
+  expect(screen.getByRole('button', { name: /10 seconds.*start timer/i })).toBeVisible()
+  act(() => vi.advanceTimersByTime(2000))
+  expect(screen.getByRole('timer')).toHaveTextContent('0:08')
+
+  act(() => {
+    vi.setSystemTime(Date.now() + 12000)
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  expect(screen.getByRole('timer')).toHaveTextContent('0:00')
+  expect(screen.getByRole('status')).toHaveTextContent('Time’s up')
+  expect(noteStarted).toHaveBeenCalledTimes(4)
+  act(() => vi.advanceTimersByTime(5000))
+  expect(noteStarted).toHaveBeenCalledTimes(4)
+  fireEvent.click(screen.getByRole('button', { name: 'Dismiss timer' }))
+  expect(screen.queryByRole('timer')).not.toBeInTheDocument()
+})
+
+it('starts in Cooking mode without audio and lets the cook cancel the countdown', async () => {
+  vi.stubGlobal('AudioContext', undefined)
+  openRecipe({ cooking: true, instruction: 'Rest for 10–12 minutes.' })
+  fireEvent.click(await screen.findByRole('button', { name: 'Start cooking' }))
+  fireEvent.click(screen.getByRole('button', { name: /10–12 minutes.*start timer.*10:00/i }))
+  expect(screen.getByRole('timer')).toHaveTextContent('10:00')
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel timer' }))
+  expect(screen.queryByRole('timer')).not.toBeInTheDocument()
+})
 
 it('puts cooking content first and reveals management options on demand', async () => {
   openRecipe({ cooking: true })

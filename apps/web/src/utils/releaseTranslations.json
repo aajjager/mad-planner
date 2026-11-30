@@ -1,4 +1,8 @@
 {
+  "Tap a time in a recipe’s instructions or Cooking mode to start a countdown that plays a short melody when it finishes.": {
+    "da": "Tryk på en tid i opskriftens fremgangsmåde eller i madlavningstilstand for at starte en timer, der spiller en kort melodi, når tiden er gået.",
+    "nl": "Tik op een tijd in de bereidingswijze of kookmodus om een timer te starten die een korte melodie speelt wanneer de tijd om is."
+  },
   "Public recipes now has the same recipe type shortcuts, filters, and rating, calorie, and card-size sliders as Your recipes. Hide your family’s recipes with a filter, and return from a recipe to the same collection, filters, and scroll position.": {
     "da": "Offentlige opskrifter har nu de samme genveje til opskriftstyper, filtre og skydere til bedømmelse, kalorier og kortstørrelse som Dine opskrifter. Skjul din families opskrifter med et filter, og vend tilbage til samme samling, filtre og rulleposition, når du har åbnet en opskrift.",
     "nl": "Openbare recepten heeft nu dezelfde snelkoppelingen naar recepttypen, filters en schuifregelaars voor beoordeling, calorieën en kaartgrootte als Je recepten. Verberg de recepten van je eigen gezin met een filter en keer vanuit een recept terug naar dezelfde verzameling, filters en scrolpositie."
