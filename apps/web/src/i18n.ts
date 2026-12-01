@@ -1,6 +1,14 @@
 import type { Account } from './api/auth'
 
 const en = {
+  ingredientAmount: 'Amount', ingredientNoUnit: 'No unit', ingredientMoreDetails: 'More details',
+  editIngredient: 'Edit ingredient', saveIngredient: 'Save ingredient',
+  ingredientGrams: 'Grams (g)', ingredientKilograms: 'Kilograms (kg)', ingredientMillilitres: 'Millilitres (ml)',
+  ingredientDecilitres: 'Decilitres (dl)', ingredientLitres: 'Litres (l)', ingredientTeaspoons: 'Teaspoons',
+  ingredientTablespoons: 'Tablespoons', ingredientPieces: 'Pieces', ingredientCustomUnit: 'Custom unit',
+  ingredientNameRequired: 'Enter an ingredient name.',
+  ingredientInvalidAmount: 'Enter a valid amount. A maximum must be at least as large as the amount.',
+  ingredientCustomUnitRequired: 'Enter a name and a symbol for the custom unit.',
   openSavedPublicRecipe: 'Open your copy',
   privatePublicRecipeCopy: 'Private copy from Public recipes. Your edits are saved to this copy.',
   openaiSettingsTitle: 'OpenAI integration', openaiSettingsHelp: 'Manage the OpenAI API key for this Mad Planner instance.',
@@ -199,6 +207,26 @@ Object.assign(nl, { importCookBook: 'CookBook importeren', cookBookImportHelp: '
 Object.assign(da, { updates: 'Opdateringer', whatsNew: 'Nyheder', updatesIntro: 'Se den version, der er installeret på denne server, og hvilke forbedringer den indeholder.', currentVersion: 'Nuværende version', installed: 'Installeret', releaseSummary: 'Denne udviklingsversion indeholder de seneste færdige forbedringer til Mad Planner.' })
 Object.assign(nl, { updates: 'Updates', whatsNew: 'Wat is er nieuw', updatesIntro: 'Bekijk de versie die op deze server is geïnstalleerd en de verbeteringen die erbij horen.', currentVersion: 'Huidige versie', installed: 'Geïnstalleerd', releaseSummary: 'Deze ontwikkelversie bevat de nieuwste voltooide verbeteringen voor Mad Planner.' })
 const messages = { en, da, nl }
+Object.assign(da, {
+  ingredientAmount: 'Mængde', ingredientNoUnit: 'Ingen enhed', ingredientMoreDetails: 'Flere detaljer',
+  editIngredient: 'Redigér ingrediens', saveIngredient: 'Gem ingrediens',
+  ingredientGrams: 'Gram (g)', ingredientKilograms: 'Kilogram (kg)', ingredientMillilitres: 'Milliliter (ml)',
+  ingredientDecilitres: 'Deciliter (dl)', ingredientLitres: 'Liter (l)', ingredientTeaspoons: 'Teskeer (tsk)',
+  ingredientTablespoons: 'Spiseskeer (spsk)', ingredientPieces: 'Styk (stk)', ingredientCustomUnit: 'Brugerdefineret enhed',
+  ingredientNameRequired: 'Indtast et ingrediensnavn.',
+  ingredientInvalidAmount: 'Indtast en gyldig mængde. En maksimumsmængde skal mindst være lige så stor som mængden.',
+  ingredientCustomUnitRequired: 'Indtast et navn og et symbol for den brugerdefinerede enhed.',
+})
+Object.assign(nl, {
+  ingredientAmount: 'Hoeveelheid', ingredientNoUnit: 'Geen eenheid', ingredientMoreDetails: 'Meer details',
+  editIngredient: 'Ingrediënt bewerken', saveIngredient: 'Ingrediënt opslaan',
+  ingredientGrams: 'Gram (g)', ingredientKilograms: 'Kilogram (kg)', ingredientMillilitres: 'Milliliter (ml)',
+  ingredientDecilitres: 'Deciliter (dl)', ingredientLitres: 'Liter (l)', ingredientTeaspoons: 'Theelepels',
+  ingredientTablespoons: 'Eetlepels', ingredientPieces: 'Stuks', ingredientCustomUnit: 'Aangepaste eenheid',
+  ingredientNameRequired: 'Voer een ingrediëntnaam in.',
+  ingredientInvalidAmount: 'Voer een geldige hoeveelheid in. Het maximum moet minstens gelijk zijn aan de hoeveelheid.',
+  ingredientCustomUnitRequired: 'Voer een naam en een symbool in voor de aangepaste eenheid.',
+})
 Object.assign(da, {
   openSavedPublicRecipe: 'Åbn din kopi',
   privatePublicRecipeCopy: 'Privat kopi fra Offentlige opskrifter. Dine ændringer gemmes i denne kopi.',

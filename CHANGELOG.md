@@ -10,6 +10,8 @@ All notable user-visible changes are recorded here. Versions use year since 2026
 
 ### Improvements
 
+- Add ingredients in the manual recipe editor using a compact form with an amount and a unit picker. Notes and preparation are available under More details.
+
 - Choose and preview Royal Palace Cadence, Forrest Place, or Jylland Chime as your cooking timer melody in Personal settings.
 
 - Removed automatic implementation jobs and previews from Admin. Approved requests can still be copied to Codex and marked as done.

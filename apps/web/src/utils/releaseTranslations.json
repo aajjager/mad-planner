@@ -1,4 +1,8 @@
 {
+  "Add ingredients in the manual recipe editor using a compact form with an amount and a unit picker. Notes and preparation are available under More details.": {
+    "da": "Tilføj ingredienser i den manuelle opskriftseditor med en kompakt formular med mængde og valg af enhed. Noter og klargøring findes under Flere detaljer.",
+    "nl": "Voeg ingrediënten toe in de handmatige recepteditor met een compact formulier voor hoeveelheden en eenheden. Notities en voorbereiding staan onder Meer details."
+  },
   "Turn off your own meal-plan banner and notifications in Personal settings, and apply household reminder changes immediately when saving Family options.": {
     "da": "Slå dit eget madplansbanner og dine påmindelser fra under Personlige indstillinger. Husstandens påmindelser opdateres, når familieindstillingerne gemmes.",
     "nl": "Schakel je eigen maaltijdplanbanner en meldingen uit bij Persoonlijke instellingen. Herinneringen voor het gezin worden bijgewerkt zodra je de gezinsopties opslaat."
