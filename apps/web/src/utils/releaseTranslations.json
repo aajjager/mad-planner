@@ -1,4 +1,8 @@
 {
+  "Removed automatic implementation jobs and previews from Admin. Approved requests can still be copied to Codex and marked as done.": {
+    "da": "Fjernede automatiske implementeringsopgaver og forhåndsvisninger fra Admin. Godkendte ønsker kan stadig kopieres til Codex og markeres som færdige.",
+    "nl": "Automatische implementatietaken en previews zijn uit Admin verwijderd. Goedgekeurde verzoeken kunnen nog naar Codex worden gekopieerd en als voltooid worden gemarkeerd."
+  },
   "Cooking timers can send a background alert with the device’s notification sound when the app is minimized and phone notifications are enabled.": {
     "da": "Køkkentimere kan sende en baggrundsbesked med enhedens notifikationslyd, når appen er minimeret, og telefonnotifikationer er slået til.",
     "nl": "Kooktimers kunnen op de achtergrond een melding met het meldingsgeluid van het apparaat sturen als de app geminimaliseerd is en telefoonmeldingen aanstaan."

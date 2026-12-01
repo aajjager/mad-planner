@@ -47,3 +47,13 @@ def test_readiness_when_database_is_unavailable() -> None:
         "service": "madplanner-api",
         "database": "unavailable",
     }
+
+
+def test_implementation_automation_endpoints_are_retired() -> None:
+    paths = client.get("/api/openapi.json").json()["paths"]
+
+    assert not any(path.startswith("/api/v1/implementations") for path in paths)
+    assert "get" in paths["/api/v1/auth/admin/feedback"]
+    assert "patch" in paths["/api/v1/auth/admin/feedback/{feedback_id}"]
+    assert client.get("/api/v1/implementations").status_code == 404
+    assert client.post("/api/v1/implementations/worker/claim").status_code == 404

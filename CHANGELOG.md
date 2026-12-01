@@ -2,6 +2,12 @@
 
 All notable user-visible changes are recorded here. Versions use year since 2026.month.week in Europe/Copenhagen time: 2026 = 0, October = 10; days 1–7 = week 1, 8–14 = week 2, 15–21 = week 3, and 22–month-end = week 4. Older release numbers below are retained as historical identifiers.
 
+## 0.12.1 — December 2026, week 1
+
+### Improvements
+
+- Removed automatic implementation jobs and previews from Admin. Approved requests can still be copied to Codex and marked as done.
+
 ## 0.11.4 — November 2026, week 4
 
 ### Bug fixes

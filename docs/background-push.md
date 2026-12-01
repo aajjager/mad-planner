@@ -1,9 +1,8 @@
 # Background Web Push
 
 Mad Planner can deliver incomplete-plan reminders, weekly release notes, and cooking timer alerts
-while no app tab is open. It uses standard encrypted Web Push with VAPID, not the
-Linux implementation worker. The API checks for cooking timer alerts every two seconds
-and for reminders and release notes every minute.
+while no app tab is open. It uses standard encrypted Web Push with VAPID. The API checks
+for cooking timer alerts every two seconds and for reminders and release notes every minute.
 
 ## Server setup
 
@@ -29,17 +28,12 @@ and for reminders and release notes every minute.
    ```
 
    For a TrueNAS YAML installation, add these under the existing API service's
-   `environment`. Keep database, media, MFA and worker settings unchanged.
+   `environment`. Keep your database, media, and MFA settings.
    Recreate the API container after changing settings. Back up the signing key
    securely; generating a new pair requires devices to unsubscribe and re-enable.
 4. Use a stable HTTPS hostname, such as the configured production Cloudflare
    Tunnel address, and secure session cookies. Permit outbound HTTPS to browser
    push providers. No incoming notification port or router rule is required.
-5. The optional isolated implementation worker runtime contains API dependencies.
-   After merging this dependency change, rebuild its trusted image with
-   `sh worker/build-tools.sh` before the next implementation job. Its dependency
-   check intentionally fails closed against an old image. Never replace it while
-   an implementation job is running. Existing previews have push disabled.
 
 ## Enable a device
 
