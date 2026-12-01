@@ -128,14 +128,20 @@ it('keeps step timers independent and waits 10 seconds after the MP3 ends before
   expect(started).toHaveBeenCalledTimes(3)
 })
 
-it('previews and remembers the selected MP3 and stops it on dismissal', async () => {
+it.each([
+  ['bells', 'Sunlit Woodland Timer', 'sunlit-woodland-timer.mp3'],
+  ['royal-palace', 'Royal Palace Cadence', 'royal-palace-cadence.mp3'],
+  ['forrest-place', 'Forrest Place', 'forrest-place.mp3'],
+  ['jylland-chime', 'Jylland Chime', 'jylland-chime.mp3'],
+])('previews and remembers %s and stops the alarm on dismissal', async (value, label, file) => {
   const { started, stopped } = mockTimerAudio()
   const { unmount } = render(<RecipeTimerProvider><RecipeTimerMelodySetting /></RecipeTimerProvider>)
   const choice = screen.getByRole('combobox', { name: 'Cooking timer melody' })
   expect(choice).toHaveValue('morning')
-  fireEvent.change(choice, { target: { value: 'bells' } })
+  expect(screen.getByRole('option', { name: label })).toHaveValue(value)
+  fireEvent.change(choice, { target: { value } })
   fireEvent.click(screen.getByRole('button', { name: 'Play preview' }))
-  await waitFor(() => expect(started).toHaveBeenCalledExactlyOnceWith('/timer-sounds/sunlit-woodland-timer.mp3'))
+  await waitFor(() => expect(started).toHaveBeenCalledExactlyOnceWith(`/timer-sounds/${file}`))
   unmount()
   stopped.mockClear()
 
@@ -145,7 +151,7 @@ it('previews and remembers the selected MP3 and stops it on dismissal', async ()
   fireEvent.click(time)
   await act(() => vi.advanceTimersByTimeAsync(2200))
   expect(started).toHaveBeenCalledTimes(2)
-  expect(started).toHaveBeenLastCalledWith('/timer-sounds/sunlit-woodland-timer.mp3')
+  expect(started).toHaveBeenLastCalledWith(`/timer-sounds/${file}`)
   fireEvent.click(screen.getByRole('button', { name: /Dismiss timer · Step 1/ }))
   expect(stopped).toHaveBeenCalledOnce()
 })

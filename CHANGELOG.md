@@ -6,6 +6,8 @@ All notable user-visible changes are recorded here. Versions use year since 2026
 
 ### Improvements
 
+- Choose and preview Royal Palace Cadence, Forrest Place, or Jylland Chime as your cooking timer melody in Personal settings.
+
 - Removed automatic implementation jobs and previews from Admin. Approved requests can still be copied to Codex and marked as done.
 
 ## 0.11.4 — November 2026, week 4

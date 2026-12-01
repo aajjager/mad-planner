@@ -5,6 +5,9 @@ export const timerMelodies = {
   morning: { label: 'timerMelodyNordic', url: '/timer-sounds/nordic-morning-chime.mp3' },
   bells: { label: 'timerMelodyWoodland', url: '/timer-sounds/sunlit-woodland-timer.mp3' },
   bright: { label: 'timerMelodySeedShaker', url: '/timer-sounds/seed-shaker-motif.mp3' },
+  'royal-palace': { label: 'timerMelodyRoyalPalace', url: '/timer-sounds/royal-palace-cadence.mp3' },
+  'forrest-place': { label: 'timerMelodyForrestPlace', url: '/timer-sounds/forrest-place.mp3' },
+  'jylland-chime': { label: 'timerMelodyJyllandChime', url: '/timer-sounds/jylland-chime.mp3' },
 } as const
 
 export type TimerMelody = keyof typeof timerMelodies

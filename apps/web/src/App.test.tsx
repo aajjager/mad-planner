@@ -250,6 +250,7 @@ describe('App', () => {
     expect(melody.closest('#personal-settings')).not.toBeNull()
     expect(within(melody).getAllByRole('option').map((option) => option.textContent)).toEqual([
       'Nordic Morning Chime', 'Sunlit Woodland Timer', 'Seed Shaker Motif',
+      'Royal Palace Cadence', 'Forrest Place', 'Jylland Chime',
     ])
     expect(screen.getByRole('button', { name: 'Play preview' })).toBeVisible()
   })

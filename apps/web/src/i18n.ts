@@ -32,6 +32,7 @@ const en = {
   timerMelody: 'Cooking timer melody', previewTimerMelody: 'Play preview', timerMelodyDevice: 'Saved on this device.',
   timerBackgroundAlert: 'When the app is minimized, timer alerts use your phone’s notification sound. Enable Phone and browser notifications on this device.',
   timerMelodyNordic: 'Nordic Morning Chime', timerMelodyWoodland: 'Sunlit Woodland Timer', timerMelodySeedShaker: 'Seed Shaker Motif',
+  timerMelodyRoyalPalace: 'Royal Palace Cadence', timerMelodyForrestPlace: 'Forrest Place', timerMelodyJyllandChime: 'Jylland Chime',
   recipeTypesAllShortcut: 'All',
   recipeCollections: 'Recipe collections',
   hideOwnRecipes: 'Hide my family’s recipes', publicRecipeSearchPlaceholder: 'Name, type, cuisine, tag, or family',
