@@ -108,6 +108,24 @@ def test_plan_reminder_reports_incomplete_upcoming_week(client: TestClient) -> N
     assert response.json()["weeks"][0]["missing_slots"] == 21
 
 
+def test_personal_meal_plan_reminders_can_be_disabled_and_restored(client: TestClient) -> None:
+    preferences = "/api/v1/auth/me/preferences"
+    reminders = "/api/v1/meal-plans/reminders"
+    family_settings = "/api/v1/auth/family/settings"
+
+    updated = client.patch(preferences, json={"meal_plan_reminders_enabled": False})
+    assert updated.status_code == 200
+    assert client.get("/api/v1/auth/me").json()["meal_plan_reminders_enabled"] is False
+    assert client.get(family_settings).json()["plan_reminders_enabled"] is True
+    assert client.get(reminders).json() == {"enabled": False, "weeks": []}
+
+    assert client.patch(preferences, json={"meal_plan_reminders_enabled": True}).status_code == 200
+    assert client.get(reminders).json()["weeks"]
+    settings = client.get(family_settings).json()
+    assert client.put(family_settings, json={**settings, "plan_reminders_enabled": False}).status_code == 200
+    assert client.get(reminders).json() == {"enabled": False, "weeks": []}
+
+
 def test_plan_next_day_lunch_as_leftovers(client: TestClient) -> None:
     recipe_id = client.get("/api/v1/recipes").json()[0]["id"]
     source = client.put("/api/v1/meal-plans/2026-08-19/dinner", json={"recipe_id": recipe_id}).json()

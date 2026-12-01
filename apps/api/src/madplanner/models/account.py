@@ -58,6 +58,7 @@ class User(Base):
     dark_mode: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     accent_theme: Mapped[str] = mapped_column(String(20), default="sage", server_default="sage")
     browser_notifications_enabled: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    meal_plan_reminders_enabled: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
     is_system_admin: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     mfa_enabled: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     mfa_secret_encrypted: Mapped[str | None] = mapped_column(String(500))

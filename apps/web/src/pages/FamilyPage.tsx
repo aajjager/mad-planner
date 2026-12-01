@@ -12,7 +12,7 @@ import { currentVersion } from '../utils/releases'
 import { feedbackCompletionExpiresAt, isFeedbackCompletionVisible } from '../utils/feedbackCompletion'
 
 export function FamilyPage({ onOpenGuide }: { onOpenGuide: (startAt: WelcomeGuideStart) => void }) {
-  const { account, setLocale, setShowNutrition, setDarkMode, setAccentTheme } = useAuth()
+  const { account, setLocale, setShowNutrition, setDarkMode, setAccentTheme, setMealPlanReminders } = useAuth()
   const t = translator(account?.locale)
   const help = guideCopy[account?.locale ?? 'en']
   const [members, setMembers] = useState<FamilyMember[]>([])
@@ -27,6 +27,8 @@ export function FamilyPage({ onOpenGuide }: { onOpenGuide: (startAt: WelcomeGuid
   const [typeName, setTypeName] = useState('')
   const [typeMeal, setTypeMeal] = useState<RecipeType['meal_type']>(null)
   const [localeSaved, setLocaleSaved] = useState(false)
+  const [savingReminders, setSavingReminders] = useState(false)
+  const [remindersError, setRemindersError] = useState(false)
   const [feedback, setFeedback] = useState('')
   const [feedbackCategory, setFeedbackCategory] = useState<FeedbackCategory>('improvement')
   const [feedbackSent, setFeedbackSent] = useState(false)
@@ -92,9 +94,21 @@ export function FamilyPage({ onOpenGuide }: { onOpenGuide: (startAt: WelcomeGuid
     event.preventDefault()
     if (!settings) return
     setSubmitting(true); setError(''); setSettingsSaved(false)
-    try { setSettings(await updateFamilySettings(settings)); setSettingsSaved(true) }
+    try {
+      setSettings(await updateFamilySettings(settings))
+      setSettingsSaved(true)
+      window.dispatchEvent(new Event('madplanner:plan-changed'))
+    }
     catch (reason) { setError(reason instanceof Error ? reason.message : t('settingsSaveFailed')) }
     finally { setSubmitting(false) }
+  }
+
+  async function changePersonalReminders(enabled: boolean) {
+    setSavingReminders(true)
+    setRemindersError(false)
+    try { await setMealPlanReminders(enabled) }
+    catch { setRemindersError(true) }
+    finally { setSavingReminders(false) }
   }
 
   async function addRecipeType(event: FormEvent) {
@@ -117,7 +131,15 @@ export function FamilyPage({ onOpenGuide }: { onOpenGuide: (startAt: WelcomeGuid
 
   return <section className="page family-page">
     <div className="page-heading"><div><p className="eyebrow">{t('sharedHousehold')}</p><h1>{account?.family_name}</h1><p>{t('sharedHouseholdIntro')}</p></div></div>
-    <section id="personal-settings" tabIndex={-1} className="family-panel personal-settings"><div className="personal-settings__intro"><h2>{t('personalSettings')}</h2><p>{t('personalLanguageHelp')}</p></div><div className="personal-settings__controls"><label className="field"><span>{t('appLanguage')}</span><select value={account?.locale || 'en'} onChange={async (event) => { setLocaleSaved(false); setError(''); try { await setLocale(event.target.value as 'en' | 'da' | 'nl'); setLocaleSaved(true) } catch (reason) { setError(reason instanceof Error ? reason.message : t('settingsSaveFailed')) } }}><option value="en">English</option><option value="da">Dansk</option><option value="nl">Nederlands</option></select></label><label className="setting-toggle"><input type="checkbox" checked={account?.dark_mode ?? false} onChange={async (event) => { setError(''); try { await setDarkMode(event.target.checked) } catch (reason) { setError(reason instanceof Error ? reason.message : t('settingsSaveFailed')) } }} /><span><strong>{t('darkMode')}</strong><small>{t('darkModeHelp')}</small></span></label><label className="field"><span>{t('menuColor')}</span><select value={account?.accent_theme || 'sage'} onChange={async (event) => { setError(''); try { await setAccentTheme(event.target.value as NonNullable<typeof account>['accent_theme']) } catch (reason) { setError(reason instanceof Error ? reason.message : t('settingsSaveFailed')) } }}><option value="sage">{t('sage')}</option><option value="ocean">{t('ocean')}</option><option value="berry">{t('berry')}</option><option value="gold">{t('goldTheme')}</option><option value="lavender">{t('lavender')}</option><option value="terracotta">{t('terracotta')}</option><option value="teal">{t('teal')}</option></select></label><RecipeTimerMelodySetting /><label className="setting-toggle"><input type="checkbox" checked={account?.show_nutrition ?? true} onChange={async (event) => { setError(''); try { await setShowNutrition(event.target.checked) } catch (reason) { setError(reason instanceof Error ? reason.message : t('settingsSaveFailed')) } }} /><span><strong>{t('showNutrition')}</strong><small>{t('showNutritionHelp')}</small></span></label><BackgroundPushSettings />{localeSaved && <span className="settings-saved" role="status">{t('languageSaved')}</span>}</div></section>
+    <section id="personal-settings" tabIndex={-1} className="family-panel personal-settings"><div className="personal-settings__intro"><h2>{t('personalSettings')}</h2><p>{t('personalLanguageHelp')}</p></div><div className="personal-settings__controls"><label className="field"><span>{t('appLanguage')}</span><select value={account?.locale || 'en'} onChange={async (event) => { setLocaleSaved(false); setError(''); try { await setLocale(event.target.value as 'en' | 'da' | 'nl'); setLocaleSaved(true) } catch (reason) { setError(reason instanceof Error ? reason.message : t('settingsSaveFailed')) } }}><option value="en">English</option><option value="da">Dansk</option><option value="nl">Nederlands</option></select></label><label className="setting-toggle"><input type="checkbox" checked={account?.dark_mode ?? false} onChange={async (event) => { setError(''); try { await setDarkMode(event.target.checked) } catch (reason) { setError(reason instanceof Error ? reason.message : t('settingsSaveFailed')) } }} /><span><strong>{t('darkMode')}</strong><small>{t('darkModeHelp')}</small></span></label><label className="field"><span>{t('menuColor')}</span><select value={account?.accent_theme || 'sage'} onChange={async (event) => { setError(''); try { await setAccentTheme(event.target.value as NonNullable<typeof account>['accent_theme']) } catch (reason) { setError(reason instanceof Error ? reason.message : t('settingsSaveFailed')) } }}><option value="sage">{t('sage')}</option><option value="ocean">{t('ocean')}</option><option value="berry">{t('berry')}</option><option value="gold">{t('goldTheme')}</option><option value="lavender">{t('lavender')}</option><option value="terracotta">{t('terracotta')}</option><option value="teal">{t('teal')}</option></select></label><RecipeTimerMelodySetting /><label className="setting-toggle"><input type="checkbox" checked={account?.show_nutrition ?? true} onChange={async (event) => { setError(''); try { await setShowNutrition(event.target.checked) } catch (reason) { setError(reason instanceof Error ? reason.message : t('settingsSaveFailed')) } }} /><span><strong>{t('showNutrition')}</strong><small>{t('showNutritionHelp')}</small></span></label><BackgroundPushSettings />
+      <label className="setting-toggle">
+        <input type="checkbox" checked={account?.meal_plan_reminders_enabled !== false} disabled={savingReminders}
+          aria-labelledby="personal-plan-reminders-label" aria-describedby="personal-plan-reminders-help"
+          onChange={(event) => void changePersonalReminders(event.target.checked)} />
+        <span><strong id="personal-plan-reminders-label">{t('personalPlanReminders')}</strong>
+          <small id="personal-plan-reminders-help">{t('personalPlanRemindersHelp')}</small></span>
+      </label>
+      {remindersError && <p className="notice notice--error" role="alert">{t('settingsSaveFailed')}</p>}{localeSaved && <span className="settings-saved" role="status">{t('languageSaved')}</span>}</div></section>
     <Link className="family-panel updates-settings-link" to="/updates"><span><strong>{t('whatsNew')}</strong><small>{t('updatesIntro')}</small></span><b aria-hidden="true">v{currentVersion} →</b></Link>
     <section className="family-panel" aria-labelledby="family-help">
       <h2 id="family-help">{help.help}</h2>

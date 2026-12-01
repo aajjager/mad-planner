@@ -2,6 +2,20 @@
 
 All notable user-visible changes are recorded here. Versions use year since 2026.month.week in Europe/Copenhagen time: 2026 = 0, October = 10; days 1–7 = week 1, 8–14 = week 2, 15–21 = week 3, and 22–month-end = week 4. Older release numbers below are retained as historical identifiers.
 
+## 0.12.1 — December 2026, week 1
+
+### Bug fixes
+
+- Turn off your own meal-plan banner and notifications in Personal settings, and apply household reminder changes immediately when saving Family options.
+
+### Improvements
+
+- Add ingredients in the manual recipe editor using a compact form with an amount and a unit picker. Notes and preparation are available under More details.
+
+- Choose and preview Royal Palace Cadence, Forrest Place, or Jylland Chime as your cooking timer melody in Personal settings.
+
+- Removed automatic implementation jobs and previews from Admin. Approved requests can still be copied to Codex and marked as done.
+
 ## 0.11.4 — November 2026, week 4
 
 ### Bug fixes

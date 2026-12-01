@@ -3,7 +3,6 @@ import { BrowserRouter, Link, NavLink, Navigate, Route, Routes, useNavigate } fr
 import './App.css'
 import { AppIcon } from './components/AppIcon'
 import { EditRecipePage } from './pages/EditRecipePage'
-import { PreviewBanner } from './components/PreviewBanner'
 import { AddRecipePage } from './pages/AddRecipePage'
 import { CreateRecipePage } from './pages/CreateRecipePage'
 import { RecipeDetailPage } from './pages/RecipeDetailPage'
@@ -58,7 +57,6 @@ function ApplicationShell() {
           </div>
         </header>
         <PlanReminderBanner />
-        <PreviewBanner />
         <FeedbackCompletionNotifier />
         {account && guide && <WelcomeGuide key={guide.run} account={account} startAt={guide.startAt} onClose={() => setGuide(null)} />}
         <main>

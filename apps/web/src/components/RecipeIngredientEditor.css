@@ -1,0 +1,71 @@
+.ingredient-editor {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.ingredient-editor__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ingredient-editor__list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block: 4px;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.ingredient-editor__fields,
+.ingredient-editor__custom {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ingredient-editor__name,
+.ingredient-editor__original,
+.ingredient-editor__custom {
+  grid-column: 1 / -1;
+}
+
+.ingredient-editor .field {
+  min-width: 0;
+}
+
+.ingredient-editor input,
+.ingredient-editor select,
+.ingredient-editor__edit,
+.ingredient-editor__actions button {
+  min-height: 44px;
+}
+
+.ingredient-editor__details summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.ingredient-editor__details .ingredient-editor__fields {
+  margin-top: 8px;
+}
+
+.ingredient-editor__actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (min-width: 680px) {
+  .ingredient-editor__fields {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .ingredient-editor__name {
+    grid-column: auto;
+  }
+}

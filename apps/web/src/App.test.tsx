@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { inferMealTypes, parseServingCount } from './api/recipes'
 import * as clipboard from './utils/clipboard'
+import { currentVersion, releases } from './utils/releases'
 
 const jsonResponse = (value: unknown) => new Response(JSON.stringify(value), { status: 200, headers: { 'Content-Type': 'application/json' } })
 const account = { id: 1, email: 'owner@example.com', display_name: 'Owner', family_id: 1, family_name: 'Test family', role: 'owner', locale: 'en', show_nutrition: true, dark_mode: false, accent_theme: 'sage', browser_notifications_enabled: false, mfa_enabled: false }
@@ -249,8 +250,70 @@ describe('App', () => {
     expect(melody.closest('#personal-settings')).not.toBeNull()
     expect(within(melody).getAllByRole('option').map((option) => option.textContent)).toEqual([
       'Nordic Morning Chime', 'Sunlit Woodland Timer', 'Seed Shaker Motif',
+      'Royal Palace Cadence', 'Forrest Place', 'Jylland Chime',
     ])
     expect(screen.getByRole('button', { name: 'Play preview' })).toBeVisible()
+  })
+
+  it('lets a family viewer switch off their own meal-plan reminders and remembers the choice', async () => {
+    window.history.pushState({}, '', '/family')
+    let activeAccount = { ...account, role: 'viewer', meal_plan_reminders_enabled: true }
+    const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      const url = String(input)
+      if (url.endsWith('/auth/me')) return jsonResponse(activeAccount)
+      if (url.endsWith('/auth/me/preferences') && init?.method === 'PATCH') {
+        activeAccount = { ...activeAccount, ...JSON.parse(String(init.body)) }
+        return jsonResponse(activeAccount)
+      }
+      if (url.endsWith('/meal-plans/reminders')) return jsonResponse({
+        enabled: activeAccount.meal_plan_reminders_enabled,
+        weeks: activeAccount.meal_plan_reminders_enabled ? [{ week_start: '2026-12-07', missing_slots: 3 }] : [],
+      })
+      return authResponse(input) ?? jsonResponse([])
+    })
+    const { unmount } = render(<App />)
+    const toggle = await screen.findByRole('checkbox', { name: 'Meal-plan reminders for me' })
+    expect(toggle).toBeChecked()
+    expect(await screen.findByText('Your upcoming meal plan needs attention')).toBeVisible()
+
+    fireEvent.click(toggle)
+    await waitFor(() => expect(toggle).not.toBeChecked())
+    expect(fetch).toHaveBeenCalledWith('/api/v1/auth/me/preferences', expect.objectContaining({
+      method: 'PATCH', body: JSON.stringify({ meal_plan_reminders_enabled: false }),
+    }))
+    expect(screen.queryByText('Your upcoming meal plan needs attention')).not.toBeInTheDocument()
+
+    unmount()
+    render(<App />)
+    const restored = await screen.findByRole('checkbox', { name: 'Meal-plan reminders for me' })
+    expect(restored).not.toBeChecked()
+    fireEvent.click(restored)
+    expect(await screen.findByText('Your upcoming meal plan needs attention')).toBeVisible()
+  })
+
+  it('refreshes the reminder banner after saving the household switch', async () => {
+    window.history.pushState({}, '', '/family')
+    let savedSettings = familySettings
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      const url = String(input)
+      if (url.endsWith('/auth/family/settings')) {
+        if (init?.method === 'PUT') savedSettings = JSON.parse(String(init.body))
+        return jsonResponse(savedSettings)
+      }
+      if (url.endsWith('/meal-plans/reminders')) return jsonResponse({
+        enabled: savedSettings.plan_reminders_enabled,
+        weeks: savedSettings.plan_reminders_enabled ? [{ week_start: '2026-12-07', missing_slots: 3 }] : [],
+      })
+      return authResponse(input) ?? jsonResponse([])
+    })
+    render(<App />)
+    expect(await screen.findByText('Your upcoming meal plan needs attention')).toBeVisible()
+    const save = await screen.findByRole('button', { name: 'Save family options' })
+    const familyOptions = document.getElementById('family-options')!
+    fireEvent.click(within(familyOptions).getByRole('checkbox', { name: /Meal-plan reminders/ }))
+    fireEvent.click(save)
+    await waitFor(() => expect(screen.queryByText('Your upcoming meal plan needs attention')).not.toBeInTheDocument())
+    expect(savedSettings.plan_reminders_enabled).toBe(false)
   })
 
   it.each(['lavender', 'terracotta', 'teal'])('saves and applies the %s personal palette in Family', async (theme) => {
@@ -374,9 +437,59 @@ describe('App', () => {
     }
   })
 
+  it('adds manual ingredients with picked units and supports ingredients with no measurement', async () => {
+    window.history.pushState({}, '', '/recipes/new')
+    let saved: { ingredients: unknown[] } | undefined
+    const recipe = { id: 89, name: 'Milk rolls', tags: [], meal_types: ['dinner'], recipe_types: ['Dinner'], ingredients: [], instructions: [] }
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      if (String(input).endsWith('/recipes') && init?.method === 'POST') {
+        saved = JSON.parse(String(init.body))
+        return jsonResponse(recipe)
+      }
+      if (String(input).endsWith('/recipes/89')) return jsonResponse(recipe)
+      return authResponse(input) ?? jsonResponse([])
+    })
+    render(<App />)
+    fireEvent.change(await screen.findByLabelText('Name *'), { target: { value: 'Milk rolls' } })
+    await screen.findByRole('button', { name: 'Dinner Recipe type' })
+    const next = () => fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    next()
+    const ingredient = screen.getByRole('textbox', { name: 'Ingredient' })
+    const amount = screen.getByRole('textbox', { name: 'Amount' })
+    const unit = screen.getByRole('combobox', { name: 'Unit' })
+    expect(screen.getByRole('option', { name: 'Litres (l)' })).toBeInTheDocument()
+    expect(screen.getByText('More details').closest('details')).not.toHaveAttribute('open')
+    fireEvent.change(ingredient, { target: { value: 'Milk' } })
+    fireEvent.change(amount, { target: { value: '250' } })
+    fireEvent.change(unit, { target: { value: 'milliliter' } })
+    fireEvent.click(screen.getByRole('button', { name: /Add ingredient/ }))
+    expect(screen.getByText('250 ml Milk')).toBeVisible()
+
+    fireEvent.change(ingredient, { target: { value: 'Yeast' } })
+    fireEvent.change(amount, { target: { value: '2,5' } })
+    fireEvent.change(unit, { target: { value: 'gram' } })
+    fireEvent.click(screen.getByRole('button', { name: /Add ingredient/ }))
+    fireEvent.change(ingredient, { target: { value: 'Salt to taste' } })
+    next()
+    fireEvent.change(screen.getByPlaceholderText('Describe this step'), { target: { value: 'Mix and bake.' } })
+    next()
+    fireEvent.click(screen.getByRole('button', { name: 'Save recipe' }))
+    await screen.findByRole('heading', { name: 'Milk rolls' })
+    expect(saved?.ingredients).toEqual([
+      expect.objectContaining({ raw_text: '250 ml Milk', ingredient_name: 'Milk', quantity: '250', unit: { name: 'milliliter', symbol: 'ml', dimension: 'volume' } }),
+      expect.objectContaining({ raw_text: '2.5 g Yeast', ingredient_name: 'Yeast', quantity: '2.5', unit: { name: 'gram', symbol: 'g', dimension: 'mass' } }),
+      expect.objectContaining({ raw_text: 'Salt to taste', ingredient_name: 'Salt to taste' }),
+    ])
+    expect(saved?.ingredients[2]).not.toHaveProperty('unit')
+  })
+
   it('prefills a saved recipe, saves edits to the same recipe, and preserves ingredient metadata', async () => {
     window.history.pushState({}, '', '/recipes/88/edit')
-    let recipe = { id: 88, name: 'Original soup', description: 'Original description', author: 'Chef', servings: '4', source_url: 'https://example.com/soup', image_url: '/api/v1/media/photo.jpg', tags: ['Soup'], meal_types: ['dinner'], recipe_types: ['Dinner'], owned_by_current_family: true, ingredients: [{ id: 1, raw_text: '2 onions', ingredient_name: 'onion', quantity: '2', quantity_max: '3', preparation: 'diced', notes: 'optional', unit: null }], instructions: [{ id: 1, text: 'Cook gently.' }] }
+    const customUnit = { name: 'bunch', symbol: 'bundt', dimension: 'count' }
+    let recipe = { id: 88, name: 'Original soup', description: 'Original description', author: 'Chef', servings: '4', source_url: 'https://example.com/soup', image_url: '/api/v1/media/photo.jpg', tags: ['Soup'], meal_types: ['dinner'], recipe_types: ['Dinner'], owned_by_current_family: true, ingredients: [
+      { id: 1, raw_text: '2 onions', ingredient_name: 'onion', quantity: '2', quantity_max: '3', preparation: 'diced', notes: 'optional', unit: null },
+      { id: 2, raw_text: '1 bunch of parsley', ingredient_name: 'parsley', quantity: '1', unit: customUnit },
+    ], instructions: [{ id: 1, text: 'Cook gently.' }] }
     let saved: Record<string, unknown> | undefined
     vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
       if (String(input).endsWith('/recipes/88')) {
@@ -392,14 +505,19 @@ describe('App', () => {
     expect(screen.getByLabelText('Description')).toHaveValue('Original description')
     fireEvent.change(name, { target: { value: 'Edited soup' } })
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
-    expect(screen.getByDisplayValue('2 onions')).toBeInTheDocument()
-    fireEvent.change(screen.getByDisplayValue('2 onions'), { target: { value: '2 diced onions' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Edit ingredient 2 onions' }))
+    expect(screen.getByRole('textbox', { name: 'Ingredient' })).toHaveValue('onion')
+    fireEvent.click(screen.getByText('More details'))
+    fireEvent.change(screen.getByLabelText('Original text'), { target: { value: '2 diced onions' } })
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
     fireEvent.change(screen.getByDisplayValue('Cook gently.'), { target: { value: 'Simmer gently.' } })
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
     fireEvent.click(screen.getByRole('button', { name: 'Save recipe' }))
     await screen.findByRole('heading', { name: 'Edited soup' })
-    expect(saved?.ingredients).toEqual([expect.objectContaining({ raw_text: '2 diced onions', quantity_max: '3', preparation: 'diced', notes: 'optional' })])
+    expect(saved?.ingredients).toEqual([
+      expect.objectContaining({ raw_text: '2 diced onions', quantity_max: '3', preparation: 'diced', notes: 'optional' }),
+      expect.objectContaining({ raw_text: '1 bunch of parsley', ingredient_name: 'parsley', quantity: '1', unit: customUnit }),
+    ])
     expect(saved?.instructions).toEqual([{ text: 'Simmer gently.' }])
     expect(saved).not.toHaveProperty('nutrition')
     expect(saved).not.toHaveProperty('image_url')
@@ -539,17 +657,18 @@ describe('App', () => {
     window.history.pushState({}, '', '/updates')
     vi.spyOn(globalThis, 'fetch').mockImplementation((input) => Promise.resolve(authResponse(input) ?? jsonResponse([])))
     render(<App />)
-    expect(await screen.findByRole('heading', { name: 'Mad Planner 0.11.4' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: `Mad Planner ${currentVersion}` })).toBeInTheDocument()
     expect(screen.getAllByRole('heading', { name: 'Improvements' }).length).toBeGreaterThan(0)
     expect(screen.getAllByRole('heading', { name: 'Bug fixes' }).length).toBeGreaterThan(0)
+    expect(screen.getByText(releases[0].period)).toBeInTheDocument()
     expect(screen.getByText('November 2026, week 4')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Mad Planner 0.2.5' })).toBeInTheDocument()
   })
 
-  it.each([['bug', 'Bug fixes'], ['feature', 'Features'], ['improvement', 'Improvements']])('copies the approved %s category from individual and group controls', async (category, heading) => {
+  it.each([['bug', 'Bug fixes'], ['feature', 'Features'], ['improvement', 'Improvements']])('copies approved %s feedback for manual development without contacting the retired worker', async (category, heading) => {
     window.history.pushState({}, '', '/admin')
     const copy = vi.spyOn(clipboard, 'copyText').mockResolvedValue(true)
-    vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+    const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
       const url = String(input)
       if (url.includes('/auth/me')) return Promise.resolve(jsonResponse({ ...account, is_system_admin: true }))
       if (url.endsWith('/admin/feedback')) return Promise.resolve(jsonResponse([{ id: 1, category, content: 'Approved category regression', status: 'approved', submitted_by: 'Owner', family_name: 'Family', created_at: '2026-10-18T12:00:00Z' }]))
@@ -560,6 +679,9 @@ describe('App', () => {
     await waitFor(() => expect(copy).toHaveBeenCalledTimes(1))
     expect(copy.mock.calls[0][0]).toContain(`Request type: ${category}`)
     expect(copy.mock.calls[0][0]).toContain(`### ${heading}`)
+    expect(screen.getByRole('button', { name: 'Mark as done' })).toBeVisible()
+    expect(screen.queryByRole('heading', { name: 'Implementation workspace' })).not.toBeInTheDocument()
+    expect(fetch.mock.calls.some(([url]) => /\/implementations|\/preview-version\.json/.test(String(url)))).toBe(false)
     const groupButton = screen.getAllByRole('button', { name: 'Copy group for Codex' }).find((button) => !(button as HTMLButtonElement).disabled)!
     fireEvent.click(groupButton)
     await waitFor(() => expect(copy).toHaveBeenCalledTimes(2))

@@ -32,7 +32,8 @@ def get_week(week_start: date, service: Annotated[MealPlanService, Depends(get_m
 
 @router.get("/reminders", response_model=PlanReminderResponse)
 def plan_reminders(service: Annotated[MealPlanService, Depends(get_meal_plan_service)], context: Annotated[AuthContext, Depends(require_auth)]):
-    return service.reminders(date.today(), context.family.plan_reminders_enabled, context.family.plan_reminder_weeks, context.family.enabled_meal_types)
+    enabled = context.family.plan_reminders_enabled and context.user.meal_plan_reminders_enabled
+    return service.reminders(date.today(), enabled, context.family.plan_reminder_weeks, context.family.enabled_meal_types)
 
 
 @router.post("/week/suggestions", response_model=WeeklyMealSuggestionsResponse)

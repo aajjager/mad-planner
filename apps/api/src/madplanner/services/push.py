@@ -110,7 +110,7 @@ def dispatch(db, settings, now=None, sender=send_push):
         messages = MESSAGES.get(user.locale, MESSAGES['en'])
         events = []
         # One reminder per day and device, after 09:00 Copenhagen time.
-        if local.hour >= 9 and family.plan_reminders_enabled:
+        if local.hour >= 9 and family.plan_reminders_enabled and user.meal_plan_reminders_enabled:
             reminders = MealPlanService(MealPlanRepository(db, family.id), family.household_size).reminders(local.date(), True, family.plan_reminder_weeks, family.enabled_meal_types)
             if reminders.weeks:
                 week = reminders.weeks[0].week_start.isoformat()

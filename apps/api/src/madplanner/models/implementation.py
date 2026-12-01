@@ -7,6 +7,8 @@ from madplanner.db.base import Base
 
 
 class ImplementationJob(Base):
+    """Historical automation jobs retained for backups and schema comparisons."""
+
     __tablename__ = "implementation_jobs"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
