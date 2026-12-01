@@ -44,6 +44,7 @@ class AccountResponse(BaseModel):
     dark_mode: bool
     accent_theme: Literal["sage", "ocean", "berry", "gold", "lavender", "terracotta", "teal"]
     browser_notifications_enabled: bool
+    meal_plan_reminders_enabled: bool
     mfa_enabled: bool
     is_system_admin: bool
 
@@ -54,6 +55,7 @@ class PersonalPreferencesUpdate(BaseModel):
     dark_mode: bool | None = None
     accent_theme: Literal["sage", "ocean", "berry", "gold", "lavender", "terracotta", "teal"] | None = None
     browser_notifications_enabled: bool | None = None
+    meal_plan_reminders_enabled: bool | None = None
 
 
 class MfaEnrollmentResponse(BaseModel):

@@ -289,6 +289,7 @@ class AuthService:
         dark_mode: bool | None = None,
         accent_theme: str | None = None,
         browser_notifications_enabled: bool | None = None,
+        meal_plan_reminders_enabled: bool | None = None,
     ) -> User:
         if locale is not None:
             user.locale = locale
@@ -300,6 +301,8 @@ class AuthService:
             user.accent_theme = accent_theme
         if browser_notifications_enabled is not None:
             user.browser_notifications_enabled = browser_notifications_enabled
+        if meal_plan_reminders_enabled is not None:
+            user.meal_plan_reminders_enabled = meal_plan_reminders_enabled
         self.session.add(user)
         self.session.commit()
         return user

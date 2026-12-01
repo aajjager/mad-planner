@@ -4,6 +4,10 @@ All notable user-visible changes are recorded here. Versions use year since 2026
 
 ## 0.12.1 — December 2026, week 1
 
+### Bug fixes
+
+- Turn off your own meal-plan banner and notifications in Personal settings, and apply household reminder changes immediately when saving Family options.
+
 ### Improvements
 
 - Choose and preview Royal Palace Cadence, Forrest Place, or Jylland Chime as your cooking timer melody in Personal settings.

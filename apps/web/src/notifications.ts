@@ -9,12 +9,13 @@ export async function enableBrowserNotifications(): Promise<boolean> {
   return permission === 'granted'
 }
 
-export async function showPlanReminderNotification(title: string, body: string, weekStart: string): Promise<void> {
+export async function showPlanReminderNotification(title: string, body: string, weekStart: string, isCurrent: () => boolean): Promise<void> {
   if (!notificationsSupported() || Notification.permission !== 'granted') return
   if (await backgroundSubscribed().catch(() => false)) return
   const dedupeKey = `madplanner-plan-reminder-${weekStart}`
   if (window.localStorage.getItem(dedupeKey)) return
   const registration = await navigator.serviceWorker.ready
+  if (!isCurrent()) return
   await registration.showNotification(title, {
     body,
     icon: '/favicon.svg',

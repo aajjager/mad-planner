@@ -12,6 +12,7 @@ export interface Account {
   dark_mode: boolean
   accent_theme: 'sage' | 'ocean' | 'berry' | 'gold' | 'lavender' | 'terracotta' | 'teal'
   browser_notifications_enabled: boolean
+  meal_plan_reminders_enabled?: boolean
   mfa_enabled: boolean
   is_system_admin: boolean
 }
@@ -126,6 +127,6 @@ export const updateFamilyMemberRole = (id: number, role: Exclude<FamilyRole, 'ow
 export const listRecipeTypes = () => request<RecipeType[]>('/api/v1/auth/family/recipe-types')
 export const createRecipeType = (name: string, meal_type: RecipeType['meal_type']) => request<RecipeType>('/api/v1/auth/family/recipe-types', jsonOptions('POST', { name, meal_type }))
 export const deleteRecipeType = (id: number) => request<void>(`/api/v1/auth/family/recipe-types/${id}`, { method: 'DELETE' })
-export const updatePersonalPreferences = (preferences: { locale?: Account['locale']; show_nutrition?: boolean; dark_mode?: boolean; accent_theme?: Account['accent_theme']; browser_notifications_enabled?: boolean }) => request<Account>('/api/v1/auth/me/preferences', jsonOptions('PATCH', preferences))
+export const updatePersonalPreferences = (preferences: { locale?: Account['locale']; show_nutrition?: boolean; dark_mode?: boolean; accent_theme?: Account['accent_theme']; browser_notifications_enabled?: boolean; meal_plan_reminders_enabled?: boolean }) => request<Account>('/api/v1/auth/me/preferences', jsonOptions('PATCH', preferences))
 
 export const answerFeedback = (id: number, answer?: string) => request<Feedback>(`/api/v1/auth/admin/feedback/${id}/answer`, jsonOptions('POST', answer === undefined ? {} : { answer }))

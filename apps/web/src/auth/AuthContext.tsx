@@ -19,6 +19,7 @@ interface AuthValue {
   setDarkMode: (enabled: boolean) => Promise<void>
   setAccentTheme: (theme: Account['accent_theme']) => Promise<void>
   setBrowserNotifications: (enabled: boolean) => Promise<void>
+  setMealPlanReminders: (enabled: boolean) => Promise<void>
 }
 
 const AuthContext = createContext<AuthValue | null>(null)
@@ -59,6 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setDarkMode: async (enabled) => { setAccount(await updatePersonalPreferences({ dark_mode: enabled })) },
     setAccentTheme: async (theme) => { setAccount(await updatePersonalPreferences({ accent_theme: theme })) },
     setBrowserNotifications: async (enabled) => { setAccount(await updatePersonalPreferences({ browser_notifications_enabled: enabled })) },
+    setMealPlanReminders: async (enabled) => { setAccount(await updatePersonalPreferences({ meal_plan_reminders_enabled: enabled })) },
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

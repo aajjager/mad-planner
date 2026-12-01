@@ -190,6 +190,31 @@ def test_dispatch_retries_network_errors_and_removes_expired_endpoints(env):
         assert not db.scalars(select(PushSubscription)).all()
 
 
+def test_personal_meal_plan_opt_out_still_delivers_weekly_updates(env, monkeypatch):
+    client, engine, settings = env
+    monkeypatch.setattr('madplanner.services.push.weekly_release', lambda _: '0.12.1')
+    assert client.post('/api/v1/push/subscriptions', json=subscription()).status_code == 201
+    assert client.patch('/api/v1/auth/me/preferences', json={
+        'browser_notifications_enabled': True,
+        'meal_plan_reminders_enabled': False,
+    }).status_code == 200
+    now = datetime.now(UTC).replace(hour=12)
+    delivered = []
+
+    def send(_, payload, __):
+        delivered.append(payload['url'])
+        return 'sent'
+
+    with Session(engine) as db:
+        assert dispatch(db, settings, now=now, sender=send) == 1
+    assert delivered == ['/updates']
+
+    assert client.patch('/api/v1/auth/me/preferences', json={'meal_plan_reminders_enabled': True}).status_code == 200
+    with Session(engine) as db:
+        assert dispatch(db, settings, now=now, sender=send) == 1
+    assert delivered[-1].startswith('/planner?week=')
+
+
 def test_dispatch_respects_family_setting_quiet_hours_and_session_expiry(env):
     client, engine, settings = env
     client.post('/api/v1/push/subscriptions', json=subscription())

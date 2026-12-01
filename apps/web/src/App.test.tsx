@@ -255,6 +255,67 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'Play preview' })).toBeVisible()
   })
 
+  it('lets a family viewer switch off their own meal-plan reminders and remembers the choice', async () => {
+    window.history.pushState({}, '', '/family')
+    let activeAccount = { ...account, role: 'viewer', meal_plan_reminders_enabled: true }
+    const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      const url = String(input)
+      if (url.endsWith('/auth/me')) return jsonResponse(activeAccount)
+      if (url.endsWith('/auth/me/preferences') && init?.method === 'PATCH') {
+        activeAccount = { ...activeAccount, ...JSON.parse(String(init.body)) }
+        return jsonResponse(activeAccount)
+      }
+      if (url.endsWith('/meal-plans/reminders')) return jsonResponse({
+        enabled: activeAccount.meal_plan_reminders_enabled,
+        weeks: activeAccount.meal_plan_reminders_enabled ? [{ week_start: '2026-12-07', missing_slots: 3 }] : [],
+      })
+      return authResponse(input) ?? jsonResponse([])
+    })
+    const { unmount } = render(<App />)
+    const toggle = await screen.findByRole('checkbox', { name: 'Meal-plan reminders for me' })
+    expect(toggle).toBeChecked()
+    expect(await screen.findByText('Your upcoming meal plan needs attention')).toBeVisible()
+
+    fireEvent.click(toggle)
+    await waitFor(() => expect(toggle).not.toBeChecked())
+    expect(fetch).toHaveBeenCalledWith('/api/v1/auth/me/preferences', expect.objectContaining({
+      method: 'PATCH', body: JSON.stringify({ meal_plan_reminders_enabled: false }),
+    }))
+    expect(screen.queryByText('Your upcoming meal plan needs attention')).not.toBeInTheDocument()
+
+    unmount()
+    render(<App />)
+    const restored = await screen.findByRole('checkbox', { name: 'Meal-plan reminders for me' })
+    expect(restored).not.toBeChecked()
+    fireEvent.click(restored)
+    expect(await screen.findByText('Your upcoming meal plan needs attention')).toBeVisible()
+  })
+
+  it('refreshes the reminder banner after saving the household switch', async () => {
+    window.history.pushState({}, '', '/family')
+    let savedSettings = familySettings
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      const url = String(input)
+      if (url.endsWith('/auth/family/settings')) {
+        if (init?.method === 'PUT') savedSettings = JSON.parse(String(init.body))
+        return jsonResponse(savedSettings)
+      }
+      if (url.endsWith('/meal-plans/reminders')) return jsonResponse({
+        enabled: savedSettings.plan_reminders_enabled,
+        weeks: savedSettings.plan_reminders_enabled ? [{ week_start: '2026-12-07', missing_slots: 3 }] : [],
+      })
+      return authResponse(input) ?? jsonResponse([])
+    })
+    render(<App />)
+    expect(await screen.findByText('Your upcoming meal plan needs attention')).toBeVisible()
+    const save = await screen.findByRole('button', { name: 'Save family options' })
+    const familyOptions = document.getElementById('family-options')!
+    fireEvent.click(within(familyOptions).getByRole('checkbox', { name: /Meal-plan reminders/ }))
+    fireEvent.click(save)
+    await waitFor(() => expect(screen.queryByText('Your upcoming meal plan needs attention')).not.toBeInTheDocument())
+    expect(savedSettings.plan_reminders_enabled).toBe(false)
+  })
+
   it.each(['lavender', 'terracotta', 'teal'])('saves and applies the %s personal palette in Family', async (theme) => {
     window.history.pushState({}, '', '/family')
     const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {

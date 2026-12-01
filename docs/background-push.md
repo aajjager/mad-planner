@@ -54,7 +54,8 @@ registration. Other device registrations are retained while paused.
 
 Planning sends at most once per device per day after **09:00 Europe/Copenhagen**,
 using the family's enabled meal types, exclusions and reminder horizon. Complete
-plans and disabled family reminders do not generate reminders. Individual feedback
+plans and disabled family reminders do not generate reminders. Each family member can
+also turn off their own meal-plan banner and notifications in Personal settings. Individual feedback
 completions no longer send notifications. Patch notes send once per device and
 release week after 09:00 Copenhagen time, only if the installed release matches
 the current calendar release week and contains changes. Additional changes in

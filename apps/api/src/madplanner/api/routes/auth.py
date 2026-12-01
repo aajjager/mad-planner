@@ -102,6 +102,7 @@ def account_response(context: AuthContext) -> AccountResponse:
         dark_mode=context.user.dark_mode,
         accent_theme=context.user.accent_theme,
         browser_notifications_enabled=context.user.browser_notifications_enabled,
+        meal_plan_reminders_enabled=context.user.meal_plan_reminders_enabled,
         mfa_enabled=context.user.mfa_enabled,
         is_system_admin=context.user.is_system_admin,
     )
@@ -226,6 +227,7 @@ def update_personal_preferences(data: PersonalPreferencesUpdate, context: Annota
         dark_mode=data.dark_mode,
         accent_theme=data.accent_theme,
         browser_notifications_enabled=data.browser_notifications_enabled,
+        meal_plan_reminders_enabled=data.meal_plan_reminders_enabled,
     )
     return account_response(context)
 
