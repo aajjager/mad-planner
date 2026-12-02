@@ -1,4 +1,8 @@
 {
+  "Center the bottom menu and its icons and labels on iOS, including when the screen has uneven safe areas.": {
+    "da": "Centrerede bundmenuen og dens ikoner og tekster på iOS, også når skærmens sikre margener er forskellige.",
+    "nl": "Het onderste menu en de pictogrammen en labels staan op iOS gecentreerd, ook wanneer de veilige schermmarges ongelijk zijn."
+  },
   "Add ingredients in the manual recipe editor using a compact form with an amount and a unit picker. Notes and preparation are available under More details.": {
     "da": "Tilføj ingredienser i den manuelle opskriftseditor med en kompakt formular med mængde og valg af enhed. Noter og klargøring findes under Flere detaljer.",
     "nl": "Voeg ingrediënten toe in de handmatige recepteditor met een compact formulier voor hoeveelheden en eenheden. Notities en voorbereiding staan onder Meer details."
