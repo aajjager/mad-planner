@@ -12,7 +12,7 @@ describe('Codex feedback prompts', () => {
     const date = new Date('2026-10-18T12:00:00Z')
     for (const count of [1, 2]) {
       const prompt = feedbackPrompt(category, Array(count).fill(item), 'http://localhost:8080', date)
-      expect(prompt).toContain(`Mad Planner ${count === 1 ? singular : plural}:`)
+      expect(prompt).toContain(`Plain Food ${count === 1 ? singular : plural}:`)
       expect(prompt).toContain(`Request type: ${category}`)
       expect(prompt).toContain(`### ${heading}`)
       expect(prompt).toContain('0.10.3')

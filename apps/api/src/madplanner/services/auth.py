@@ -177,7 +177,7 @@ class AuthService:
         context.user.mfa_enabled = False
         context.user.mfa_recovery_code_hashes = []
         self.session.commit()
-        return secret, pyotp.TOTP(secret).provisioning_uri(name=context.user.email, issuer_name="Mad Planner")
+        return secret, pyotp.TOTP(secret).provisioning_uri(name=context.user.email, issuer_name="Plain Food")
 
     def confirm_mfa_enrollment(self, context: AuthContext, code: str, encryption_key: str) -> list[str] | None:
         if not context.user.mfa_secret_encrypted:

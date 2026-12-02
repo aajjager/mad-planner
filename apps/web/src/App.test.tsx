@@ -93,7 +93,7 @@ describe('App', () => {
     fireEvent.click(settingsGuide.getByRole('button', { name: 'Close guide' }))
     fireEvent.click(help.getByRole('button', { name: 'Welcome guide' }))
     const guide = within(screen.getByRole('complementary', { name: 'Welcome guide' }))
-    expect(guide.getByRole('heading', { name: 'Welcome to Mad Planner' })).toBeInTheDocument()
+    expect(guide.getByRole('heading', { name: 'Welcome to Plain Food' })).toBeInTheDocument()
     fireEvent.click(guide.getByRole('button', { name: 'Next tip' }))
     expect(await screen.findByRole('navigation', { name: 'Recipe collections' })).toBeInTheDocument()
     expect(guide.getByRole('heading', { name: 'Your recipe collection' })).toBeInTheDocument()
@@ -657,12 +657,12 @@ describe('App', () => {
     window.history.pushState({}, '', '/updates')
     vi.spyOn(globalThis, 'fetch').mockImplementation((input) => Promise.resolve(authResponse(input) ?? jsonResponse([])))
     render(<App />)
-    expect(await screen.findByRole('heading', { name: `Mad Planner ${currentVersion}` })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: `Plain Food ${currentVersion}` })).toBeInTheDocument()
     expect(screen.getAllByRole('heading', { name: 'Improvements' }).length).toBeGreaterThan(0)
     expect(screen.getAllByRole('heading', { name: 'Bug fixes' }).length).toBeGreaterThan(0)
     expect(screen.getByText(releases[0].period)).toBeInTheDocument()
     expect(screen.getByText('November 2026, week 4')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Mad Planner 0.2.5' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Plain Food 0.2.5' })).toBeInTheDocument()
   })
 
   it.each([['bug', 'Bug fixes'], ['feature', 'Features'], ['improvement', 'Improvements']])('copies approved %s feedback for manual development without contacting the retired worker', async (category, heading) => {

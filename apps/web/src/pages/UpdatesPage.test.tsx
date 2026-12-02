@@ -12,7 +12,7 @@ it.each(['en', 'da', 'nl'] as const)('expands and collapses complete weekly note
   const releases = localizedReleases(locale)
   render(<UpdatesPage />)
   const release = releases[0]
-  const button = screen.getByRole('button', { name: `Mad Planner ${release.version}` })
+  const button = screen.getByRole('button', { name: `Plain Food ${release.version}` })
   const article = button.closest('article')!
   const notes = release.groups.flatMap((group) => group.notes)
   expect(button).toHaveAttribute('aria-expanded', 'false')
@@ -21,7 +21,7 @@ it.each(['en', 'da', 'nl'] as const)('expands and collapses complete weekly note
   fireEvent.click(button)
   expect(button).toHaveAttribute('aria-expanded', 'true')
   expect(within(article).getAllByRole('listitem').map((item) => item.textContent)).toEqual(notes)
-  expect(screen.getByRole('button', { name: `Mad Planner ${releases[1].version}` })).toHaveAttribute('aria-expanded', 'false')
+  expect(screen.getByRole('button', { name: `Plain Food ${releases[1].version}` })).toHaveAttribute('aria-expanded', 'false')
   fireEvent.click(button)
   expect(button).toHaveAttribute('aria-expanded', 'false')
   expect(within(article).getAllByRole('listitem').map((item) => item.textContent)).toEqual(notes.map((note) => releaseNoteSummary(note, locale)))

@@ -27,7 +27,7 @@ async def lifespan(app):
 def create_app() -> FastAPI:
     app = FastAPI(
         lifespan=lifespan,
-        title="Mad Planner API",
+        title="Plain Food API",
         version="0.1.0",
         docs_url="/api/docs",
         openapi_url="/api/openapi.json",
