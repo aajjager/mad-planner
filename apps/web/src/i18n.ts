@@ -36,6 +36,8 @@ const en = {
   recipePhotoTimeout: 'OpenAI took too long to generate the variants. Try again or keep the original.',
   recipePhotoSaveFailed: 'The photo could not be saved. Please try again.',
   cookingTimers: 'Cooking timers', cookingTimerStep: 'Step', startCookingTimer: 'Start timer', cancelCookingTimer: 'Cancel timer',
+  editCookingTimer: 'Edit', extendCookingTimer: '+1 min', cookingTimerRemaining: 'Remaining time (m:ss)',
+  cookingTimerInvalid: 'Enter minutes or a time like 6:30, up to 7 days.', saveCookingTimer: 'Save',
   cookingTimerFinished: 'Time’s up', dismissCookingTimer: 'Dismiss timer',
   timerMelody: 'Cooking timer melody', previewTimerMelody: 'Play preview', timerMelodyDevice: 'Saved on this device.',
   timerBackgroundAlert: 'When the app is minimized, timer alerts use your phone’s notification sound. Enable Phone and browser notifications on this device.',
@@ -293,12 +295,16 @@ Object.assign(nl, {
 })
 Object.assign(da, {
   cookingTimers: 'Køkkentimere', cookingTimerStep: 'Trin', startCookingTimer: 'Start timer', cancelCookingTimer: 'Annuller timer',
+  editCookingTimer: 'Redigér', extendCookingTimer: '+1 min', cookingTimerRemaining: 'Tid tilbage (m:ss)',
+  cookingTimerInvalid: 'Indtast minutter eller en tid som 6:30, højst 7 dage.', saveCookingTimer: 'Gem',
   cookingTimerFinished: 'Tiden er gået', dismissCookingTimer: 'Luk timer',
   timerMelody: 'Melodi til køkkentimer', previewTimerMelody: 'Lyt til melodien', timerMelodyDevice: 'Gemmes på denne enhed.',
   timerBackgroundAlert: 'Når appen er minimeret, bruger køkkentimeren telefonens notifikationslyd. Slå telefon- og browsernotifikationer til på denne enhed.',
 })
 Object.assign(nl, {
   cookingTimers: 'Kooktimers', cookingTimerStep: 'Stap', startCookingTimer: 'Start timer', cancelCookingTimer: 'Annuleer timer',
+  editCookingTimer: 'Bewerken', extendCookingTimer: '+1 min', cookingTimerRemaining: 'Resterende tijd (m:ss)',
+  cookingTimerInvalid: 'Voer minuten of een tijd zoals 6:30 in, tot 7 dagen.', saveCookingTimer: 'Opslaan',
   cookingTimerFinished: 'De tijd is om', dismissCookingTimer: 'Sluit timer',
   timerMelody: 'Melodie voor kooktimers', previewTimerMelody: 'Luistervoorbeeld', timerMelodyDevice: 'Op dit apparaat opgeslagen.',
   timerBackgroundAlert: 'Wanneer de app geminimaliseerd is, gebruikt de kooktimer het meldingsgeluid van je telefoon. Schakel telefoon- en browsermeldingen in op dit apparaat.',

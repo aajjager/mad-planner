@@ -7,7 +7,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
-from sqlalchemy import create_engine, select
+from sqlalchemy import create_engine, select, update
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
@@ -122,6 +122,43 @@ def test_recipe_timer_alert_is_device_scoped_cancellable_and_delivered_once(env)
         assert dispatch_recipe_timers(db, settings, now=due, sender=send) == 0
         assert delivered == [{'title': 'Køkkentimeren er færdig', 'body': 'Tiden er gået for trin 2.',
                               'url': '/recipes/23', 'tag': f'madplanner-timer-{pending.split("/")[-1]}', 'sound': True}]
+
+
+def test_recipe_timer_reschedule_replaces_the_pending_deadline(env):
+    client, engine, settings = env
+    with Session(engine) as db:
+        db.get(User, 1).browser_notifications_enabled = True
+        db.commit()
+    endpoint = subscription()
+    client.post('/api/v1/push/subscriptions', json=endpoint)
+    data = {'endpoint': endpoint['endpoint'], 'seconds': 10, 'recipe_id': 23, 'step': 2}
+    timer_id = str(uuid4())
+    url = f'/api/v1/push/recipe-timers/{timer_id}'
+    assert client.put(url, json=data).status_code == 204
+    with Session(engine) as db:
+        original_due = db.get(RecipeTimerAlert, timer_id).due_at.replace(tzinfo=UTC)
+    assert client.put(url, json={**data, 'seconds': 70}).status_code == 204
+    with Session(engine) as db:
+        assert db.get(RecipeTimerAlert, timer_id).due_at.replace(tzinfo=UTC) == original_due
+
+    assert client.put(url, json={**data, 'seconds': 70, 'reschedule': True}).status_code == 204
+    with Session(engine) as db:
+        alert = db.scalars(select(RecipeTimerAlert)).one()
+        due = alert.due_at.replace(tzinfo=UTC)
+        assert alert.id == timer_id
+        assert due >= original_due + timedelta(seconds=60)
+        assert dispatch_recipe_timers(db, settings, now=original_due, sender=lambda *_: pytest.fail('Old timer was sent')) == 0
+
+        def reschedule_during_delivery(*_):
+            db.execute(update(RecipeTimerAlert).where(RecipeTimerAlert.id == timer_id).values(
+                due_at=due + timedelta(minutes=1),
+            ).execution_options(synchronize_session=False))
+            return 'sent'
+
+        assert dispatch_recipe_timers(db, settings, now=due, sender=reschedule_during_delivery) == 1
+        assert db.get(RecipeTimerAlert, timer_id).due_at.replace(tzinfo=UTC) == due + timedelta(minutes=1)
+        assert dispatch_recipe_timers(db, settings, now=due + timedelta(minutes=1), sender=lambda *_: 'sent') == 1
+        assert db.get(RecipeTimerAlert, timer_id) is None
 
 
 def test_recipe_timer_does_not_deliver_if_notifications_are_disabled(env):

@@ -166,6 +166,63 @@ it('starts in Cooking mode without audio and lets the cook cancel the countdown'
   expect(screen.queryByRole('timer')).not.toBeInTheDocument()
 })
 
+it('adds a minute and edits the exact time without changing another countdown', async () => {
+  vi.stubGlobal('AudioContext', undefined)
+  openRecipe({ instruction: 'Simmer for 10 seconds.', nextInstruction: 'Rest for 60 seconds.' })
+  const start = await screen.findByRole('button', { name: /10 seconds.*start timer/i })
+  vi.useFakeTimers()
+  fireEvent.click(start)
+  fireEvent.click(screen.getByRole('button', { name: /60 seconds.*start timer/i }))
+  const first = screen.getByRole('timer', { name: 'Step 1 · Lemon cordial' })
+  const second = screen.getByRole('timer', { name: 'Step 2 · Lemon cordial' })
+  await act(() => vi.advanceTimersByTimeAsync(2000))
+
+  fireEvent.click(screen.getByRole('button', { name: '+1 min · Step 1 · Lemon cordial' }))
+  expect(first).toHaveTextContent('1:08')
+  expect(second).toHaveTextContent('0:58')
+  const edit = screen.getByRole('button', { name: 'Edit · Step 1 · Lemon cordial' })
+  fireEvent.click(edit)
+  const input = screen.getByRole('textbox', { name: 'Remaining time (m:ss)' })
+  expect(input).toHaveValue('1:08')
+  fireEvent.change(input, { target: { value: '0:00' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+  expect(input).toHaveAttribute('aria-invalid', 'true')
+  expect(first).toHaveTextContent('1:08')
+  fireEvent.change(input, { target: { value: '2:30' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+  expect(edit).toHaveFocus()
+  expect(first).toHaveTextContent('2:30')
+  expect(second).toHaveTextContent('0:58')
+
+  await act(() => vi.advanceTimersByTimeAsync(58_000))
+  expect(second).toHaveTextContent('Time’s up')
+  fireEvent.click(screen.getByRole('button', { name: '+1 min · Step 2 · Lemon cordial' }))
+  expect(second).toHaveTextContent('1:00')
+  expect(first).toHaveTextContent('1:32')
+})
+
+it('updates the same background alert after rapid changes and cancels it on dismissal', async () => {
+  auth.notifications = true
+  vi.stubGlobal('AudioContext', undefined)
+  let resolveInitial: (id: string) => void = () => {}
+  const initial = new Promise<string>((resolve) => { resolveInitial = resolve })
+  const schedule = vi.spyOn(push, 'scheduleRecipeTimerAlert').mockReturnValueOnce(initial).mockResolvedValue('scheduled-alert')
+  const cancel = vi.spyOn(push, 'cancelRecipeTimerAlert').mockResolvedValue(undefined)
+  openRecipe({ instruction: 'Simmer for 10 seconds.' })
+  const start = await screen.findByRole('button', { name: /10 seconds.*start timer/i })
+  vi.useFakeTimers()
+  fireEvent.click(start)
+  const extend = screen.getByRole('button', { name: '+1 min · Step 1 · Lemon cordial' })
+  fireEvent.click(extend)
+  fireEvent.click(extend)
+  expect(schedule).toHaveBeenCalledExactlyOnceWith(10, 1, 1)
+  await act(async () => resolveInitial('scheduled-alert'))
+  expect(schedule).toHaveBeenCalledTimes(2)
+  expect(schedule).toHaveBeenLastCalledWith(130, 1, 1, 'scheduled-alert')
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: /Cancel timer · Step 1/ })))
+  expect(cancel).toHaveBeenCalledExactlyOnceWith('scheduled-alert')
+})
+
 it.each([false, true])('keeps the server alert pending only for a hidden app (hidden: %s)', async (hidden) => {
   auth.notifications = true
   vi.stubGlobal('AudioContext', undefined)
@@ -266,4 +323,9 @@ it.each([['viewer', true], ['editor', false]])('keeps type editing unavailable f
 it.each(['en', 'da', 'nl'] as const)('mentions quick recipe type editing in the %s guide', (locale) => {
   const tip = guideCopy[locale].steps.find((step) => step[2] === '/recipes')?.[1]
   expect(tip).toContain({ en: 'change recipe types from Recipe options', da: 'ændre opskriftstyper under Opskriftsindstillinger', nl: 'wijzigen via Receptopties' }[locale])
+})
+
+it.each(['en', 'da', 'nl'] as const)('explains both timer adjustment controls in the %s guide', (locale) => {
+  const tip = guideCopy[locale].steps.find((step) => step[2] === '/recipes')?.[1]
+  expect(tip).toContain({ en: 'Tap +1 min to add time or Edit', da: 'Tryk på +1 min for at tilføje tid eller Redigér', nl: 'Tik op +1 min om tijd toe te voegen of op Bewerken' }[locale])
 })

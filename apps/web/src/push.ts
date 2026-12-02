@@ -39,13 +39,15 @@ export async function disableBackgroundPush(): Promise<void> {
   await subscription.unsubscribe()
 }
 
-export async function scheduleRecipeTimerAlert(seconds: number, recipeId: number, step: number): Promise<string | null> {
+export async function scheduleRecipeTimerAlert(seconds: number, recipeId: number, step: number, alertId?: string): Promise<string | null> {
   if (!pushSupported() || Notification.permission !== 'granted') return null
   const registration = await navigator.serviceWorker.ready
   const subscription = await registration.pushManager.getSubscription()
   if (!subscription) return null
-  const id = crypto.randomUUID()
-  await api(`recipe-timers/${id}`, { seconds, recipe_id: recipeId, step, endpoint: subscription.endpoint }, 'PUT', true)
+  const id = alertId ?? crypto.randomUUID()
+  await api(`recipe-timers/${id}`, {
+    seconds, recipe_id: recipeId, step, endpoint: subscription.endpoint, ...(alertId && { reschedule: true }),
+  }, 'PUT', true)
   return id
 }
 
