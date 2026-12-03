@@ -1,27 +1,27 @@
 {
-  "name": "Mad Planner",
-  "short_name": "Mad Planner",
+  "name": "Plain Food",
+  "short_name": "Plain Food",
   "description": "Private family meal and grocery planning.",
   "start_url": "/recipes",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f6f1e7",
-  "theme_color": "#275f4e",
+  "background_color": "#d9e7da",
+  "theme_color": "#345646",
   "icons": [
     {
-      "src": "/favicon-v2.svg",
+      "src": "/plain-food-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "/icon-v2-192.png",
+      "src": "/plain-food-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/icon-v2-512.png",
+      "src": "/plain-food-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

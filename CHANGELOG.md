@@ -10,6 +10,8 @@ All notable user-visible changes are recorded here. Versions use year since 2026
 
 ### Improvements
 
+- Mad Planner is now Plain Food, with a Soft Sage logo and new Home Screen, browser, and notification icons.
+
 - Add ingredients in the manual recipe editor using a compact form with an amount and a unit picker. Notes and preparation are available under More details.
 
 - Choose and preview Royal Palace Cadence, Forrest Place, or Jylland Chime as your cooking timer melody in Personal settings.

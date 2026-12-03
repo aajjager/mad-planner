@@ -281,7 +281,7 @@ def test_weekly_patch_push_is_quiet_deduplicated_and_survives_long_release_week(
         assert dispatch(db, settings, now=now, sender=send) == 1
         assert dispatch(db, settings, now=now + timedelta(days=9), sender=send) == 0
         assert delivered[0]['url'] == '/updates'
-        assert delivered[0]['title'] == 'De Mad Planner-updates van deze week'
+        assert delivered[0]['title'] == 'De Plain Food-updates van deze week'
         monkeypatch.setattr('madplanner.services.push.weekly_release', lambda _: None)
         assert dispatch(db, settings, now=now + timedelta(days=10), sender=send) == 0
 

@@ -18,8 +18,8 @@ export async function showPlanReminderNotification(title: string, body: string, 
   if (!isCurrent()) return
   await registration.showNotification(title, {
     body,
-    icon: '/favicon.svg',
-    badge: '/favicon.svg',
+    icon: '/plain-food-192.png',
+    badge: '/plain-food-192.png',
     tag: 'madplanner-incomplete-plan',
     data: { url: `/planner?week=${weekStart}` },
   })
@@ -37,7 +37,7 @@ export async function showWeeklyReleaseNotification(title: string, body: string,
     if (await backgroundSubscribed().catch(() => false)) return
     try { if (window.localStorage.getItem(key)) return } catch { return }
     const registration = await navigator.serviceWorker.ready
-    await registration.showNotification(title, { body, icon: '/icon-v2-192.png', badge: '/icon-v2-192.png', tag: `madplanner-release-${version}`, data: { url: '/updates' } })
+    await registration.showNotification(title, { body, icon: '/plain-food-192.png', badge: '/plain-food-192.png', tag: `madplanner-release-${version}`, data: { url: '/updates' } })
     shownReleases.add(key)
     try { window.localStorage.setItem(key, new Date().toISOString()) } catch { /* Keep page-session deduplication if storage becomes unavailable. */ }
   } finally { pendingReleases.delete(key) }

@@ -71,9 +71,9 @@ def send_push(subscription, payload, settings):
 
 
 MESSAGES = {
-    'en': ('Your upcoming meal plan needs attention', 'Open Mad Planner to finish planning.', 'This week’s Mad Planner updates', 'Open Updates to see the new patch notes.'),
-    'da': ('Din kommende madplan mangler måltider', 'Åbn Mad Planner for at færdiggøre planen.', 'Ugens Mad Planner-opdateringer', 'Åbn Opdateringer for at se de nye udgivelsesnoter.'),
-    'nl': ('Je komende maaltijdplan heeft aandacht nodig', 'Open Mad Planner om je planning af te maken.', 'De Mad Planner-updates van deze week', 'Open Updates voor de nieuwe versienotities.'),
+    'en': ('Your upcoming meal plan needs attention', 'Open Plain Food to finish planning.', 'This week’s Plain Food updates', 'Open Updates to see the new patch notes.'),
+    'da': ('Din kommende madplan mangler måltider', 'Åbn Plain Food for at færdiggøre planen.', 'Ugens Plain Food-opdateringer', 'Åbn Opdateringer for at se de nye udgivelsesnoter.'),
+    'nl': ('Je komende maaltijdplan heeft aandacht nodig', 'Open Plain Food om je planning af te maken.', 'De Plain Food-updates van deze week', 'Open Updates voor de nieuwe versienotities.'),
 }
 
 

@@ -62,7 +62,7 @@ def validate_database_backup(content: bytes, database_url: str) -> dict[str, str
             migration = connection.execute("SELECT version_num FROM alembic_version").fetchone()[0]
         return {"tables": tables, "recipes": recipes, "users": users, "migration": migration}
     except (OSError, subprocess.SubprocessError, psycopg.Error) as error:
-        raise RuntimeError("The uploaded file is not a usable Mad Planner database backup") from error
+        raise RuntimeError("The uploaded file is not a usable Plain Food database backup") from error
     finally:
         dump.unlink(missing_ok=True)
         try:
