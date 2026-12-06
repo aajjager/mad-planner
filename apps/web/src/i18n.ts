@@ -1,6 +1,10 @@
 import type { Account } from './api/auth'
 
 const en = {
+  recipeRoulette: 'Recipe roulette', rouletteClose: 'Close roulette', rouletteTime: 'Recipe time',
+  rouletteAnyTime: 'Any time', rouletteShort: 'Short · up to 30 min', rouletteMedium: 'Medium · 31–60 min', rouletteLong: 'Long · over 60 min',
+  rouletteMinRating: 'Minimum rating', rouletteAnyRating: 'Any rating', rouletteSpin: 'Spin', rouletteSpinAgain: 'Spin again',
+  rouletteNoMatches: 'No recipes match. Try changing your choices.', rouletteOpen: 'Open recipe',
   ingredientAmount: 'Amount', ingredientNoUnit: 'No unit', ingredientMoreDetails: 'More details',
   editIngredient: 'Edit ingredient', saveIngredient: 'Save ingredient',
   ingredientGrams: 'Grams (g)', ingredientKilograms: 'Kilograms (kg)', ingredientMillilitres: 'Millilitres (ml)',
@@ -308,6 +312,18 @@ Object.assign(nl, {
   cookingTimerFinished: 'De tijd is om', dismissCookingTimer: 'Sluit timer',
   timerMelody: 'Melodie voor kooktimers', previewTimerMelody: 'Luistervoorbeeld', timerMelodyDevice: 'Op dit apparaat opgeslagen.',
   timerBackgroundAlert: 'Wanneer de app geminimaliseerd is, gebruikt de kooktimer het meldingsgeluid van je telefoon. Schakel telefoon- en browsermeldingen in op dit apparaat.',
+})
+Object.assign(da, {
+  recipeRoulette: 'Opskriftsroulette', rouletteClose: 'Luk rouletten', rouletteTime: 'Opskriftens varighed',
+  rouletteAnyTime: 'Alle varigheder', rouletteShort: 'Kort · op til 30 min', rouletteMedium: 'Mellem · 31–60 min', rouletteLong: 'Lang · over 60 min',
+  rouletteMinRating: 'Mindste bedømmelse', rouletteAnyRating: 'Alle bedømmelser', rouletteSpin: 'Træk en opskrift', rouletteSpinAgain: 'Træk igen',
+  rouletteNoMatches: 'Ingen opskrifter matcher. Prøv at ændre dine valg.', rouletteOpen: 'Åbn opskrift',
+})
+Object.assign(nl, {
+  recipeRoulette: 'Receptenroulette', rouletteClose: 'Roulette sluiten', rouletteTime: 'Receptduur',
+  rouletteAnyTime: 'Elke duur', rouletteShort: 'Kort · tot 30 min', rouletteMedium: 'Gemiddeld · 31–60 min', rouletteLong: 'Lang · meer dan 60 min',
+  rouletteMinRating: 'Minimale beoordeling', rouletteAnyRating: 'Elke beoordeling', rouletteSpin: 'Kies een recept', rouletteSpinAgain: 'Opnieuw kiezen',
+  rouletteNoMatches: 'Geen recepten gevonden. Pas je keuzes aan en probeer opnieuw.', rouletteOpen: 'Recept openen',
 })
 export const translator = (locale: Account['locale'] | undefined) => (key: MessageKey): string => messages[locale || 'en'][key]
 export const localeTag = (locale: Account['locale'] | undefined): string => ({ en: 'en-GB', da: 'da-DK', nl: 'nl-NL' })[locale || 'en']

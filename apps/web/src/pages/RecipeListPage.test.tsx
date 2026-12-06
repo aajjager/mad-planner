@@ -3,23 +3,94 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { RecipeListPage } from './RecipeListPage'
 import { guideCopy } from '../components/welcomeGuideContent'
+import type { Recipe } from '../api/recipes'
 
 const auth = vi.hoisted(() => ({ role: 'viewer' }))
-const types = vi.hoisted(() => ({ list: vi.fn() }))
+const types = vi.hoisted(() => ({ list: vi.fn(), extraRecipes: [] as Partial<Recipe>[] }))
 vi.mock('../auth/AuthContext', () => ({ useAuth: () => ({ account: { role: auth.role, locale: 'en' } }) }))
 vi.mock('../api/auth', () => ({ listRecipeTypes: types.list }))
 vi.mock('../api/recipes', () => ({ listRecipes: () => Promise.resolve([
   { id: 1, owned_by_current_family: true, family_rating: 4, name: 'Apple soup', description: 'A warm soup.', tags: [], recipe_types: ['Lunch'], nutrition: null, total_time_minutes: 20 },
   { id: 2, owned_by_current_family: true, family_rating: 3, name: 'Burger', description: 'A family favourite.', tags: [], recipe_types: ['Dinner', 'Grill night'], nutrition: null, total_time_minutes: 30, image_url: '/media/portrait-cookbook.jpg' },
+  ...types.extraRecipes,
 ]) }))
 
 beforeEach(() => {
   localStorage.clear()
   auth.role = 'viewer'
+  types.extraRecipes = []
   types.list.mockReset().mockResolvedValue([{ id: 1, name: 'Dinner' }, { id: 2, name: 'Beverages' }])
 })
 afterEach(() => { cleanup(); vi.restoreAllMocks() })
 const show = () => render(<MemoryRouter><RecipeListPage /></MemoryRouter>)
+
+describe('recipe roulette', () => {
+  beforeEach(() => {
+    types.extraRecipes = [
+      { id: 3, name: 'Risotto', tags: [], recipe_types: ['Dinner'], preparation_time_minutes: 10, cooking_time_minutes: 21, family_rating: 4.5 },
+      { id: 4, name: 'Sunday roast', tags: [], recipe_types: ['Dinner'], total_time_minutes: 61, family_rating: 5 },
+      { id: 5, name: 'Lemonade', tags: [], recipe_types: ['Beverages'] },
+      { id: 6, name: 'Stew', tags: [], recipe_types: ['Dinner'], total_time_minutes: 60 },
+    ]
+  })
+
+  it('combines type, time, and minimum rating, and opens the winning recipe', async () => {
+    show()
+    fireEvent.change(await screen.findByRole('searchbox'), { target: { value: 'Apple' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Recipe roulette' }))
+    const roulette = within(screen.getByRole('dialog', { name: 'Recipe roulette' }))
+    const time = roulette.getByRole('combobox', { name: 'Recipe time' })
+    const rating = roulette.getByRole('combobox', { name: 'Minimum rating' })
+    const type = roulette.getByRole('combobox', { name: 'Recipe type' })
+    const spin = () => fireEvent.click(roulette.getByRole('button', { name: 'Spin' }))
+
+    fireEvent.change(type, { target: { value: 'Dinner' } })
+    fireEvent.change(time, { target: { value: 'rouletteMedium' } })
+    fireEvent.change(rating, { target: { value: '4.5' } })
+    spin()
+    expect(roulette.getByRole('status')).toHaveTextContent('Risotto')
+    expect(roulette.getByRole('status')).toHaveTextContent('31 min')
+    expect(roulette.getByRole('link', { name: 'Open recipe' })).toHaveAttribute('href', '/recipes/3')
+
+    fireEvent.change(time, { target: { value: 'rouletteLong' } })
+    spin()
+    expect(roulette.getByRole('status')).toHaveTextContent('Sunday roast')
+    fireEvent.change(time, { target: { value: 'rouletteShort' } })
+    spin()
+    expect(roulette.getByRole('status')).toHaveTextContent('No recipes match')
+    fireEvent.change(rating, { target: { value: '3' } })
+    spin()
+    expect(roulette.getByRole('status')).toHaveTextContent('Burger')
+
+    fireEvent.change(type, { target: { value: 'Beverages' } })
+    fireEvent.change(rating, { target: { value: '0' } })
+    spin()
+    expect(roulette.getByRole('status')).toHaveTextContent('No recipes match')
+    fireEvent.change(time, { target: { value: '' } })
+    spin()
+    expect(roulette.getByRole('status')).toHaveTextContent('Lemonade')
+    fireEvent.click(roulette.getByRole('button', { name: 'Close roulette' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('searchbox')).toHaveValue('Apple')
+  })
+
+  it('can pick a different match on the next spin and includes the 60-minute cutoff', async () => {
+    show()
+    fireEvent.click(await screen.findByRole('button', { name: 'Recipe roulette' }))
+    const roulette = within(screen.getByRole('dialog'))
+    fireEvent.change(roulette.getByRole('combobox', { name: 'Recipe time' }), { target: { value: 'rouletteMedium' } })
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0.99)
+    fireEvent.click(roulette.getByRole('button', { name: 'Spin' }))
+    expect(roulette.getByRole('status')).toHaveTextContent('Stew')
+    fireEvent.click(roulette.getByRole('button', { name: 'Spin again' }))
+    expect(roulette.getByRole('status')).toHaveTextContent('Risotto')
+    expect(random).toHaveBeenCalledTimes(2)
+  })
+})
+
+it.each([['en', 'Recipe roulette'], ['da', 'Opskriftsroulette'], ['nl', 'Receptenroulette']] as const)('explains roulette in the %s guide', (locale, title) => {
+  expect(guideCopy[locale].steps.find((step) => step[2] === '/recipes')?.[1]).toContain(title)
+})
 
 describe('recipe type shortcuts', () => {
   it('combines configured and in-use types and applies just one type filter', async () => {

@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { PublicRecipesPage } from './PublicRecipesPage'
 import { importPublicRecipe } from '../api/recipes'
@@ -17,6 +17,27 @@ vi.mock('../api/recipes', () => ({
 }))
 beforeEach(() => { vi.spyOn(window, 'scrollTo').mockImplementation(() => {}) })
 afterEach(() => { cleanup(); localStorage.clear(); vi.restoreAllMocks(); vi.mocked(importPublicRecipe).mockReset(); state.role = 'owner'; state.hidden = false; state.fail = false; state.saved = false })
+
+it('draws from eligible public recipes and opens the recipe with Public browsing context', async () => {
+  function Details() {
+    const location = useLocation()
+    return <p>{location.state?.fromPublicRecipes ? 'Public recipe details' : 'Family recipe details'}</p>
+  }
+  state.role = 'viewer'
+  render(<MemoryRouter initialEntries={['/recipes/public']}><Routes>
+    <Route path="/recipes/public" element={<PublicRecipesPage />} />
+    <Route path="/recipes/5" element={<Details />} />
+  </Routes></MemoryRouter>)
+  fireEvent.click(await screen.findByRole('button', { name: 'Filters' }))
+  fireEvent.click(screen.getByRole('checkbox', { name: /Hide my family/ }))
+  vi.spyOn(Math, 'random').mockReturnValue(0)
+  fireEvent.click(screen.getByRole('button', { name: 'Recipe roulette' }))
+  const roulette = within(screen.getByRole('dialog'))
+  fireEvent.click(roulette.getByRole('button', { name: 'Spin' }))
+  expect(roulette.getByRole('status')).toHaveTextContent('Soup')
+  fireEvent.click(roulette.getByRole('link', { name: 'Open recipe' }))
+  expect(screen.getByText('Public recipe details')).toBeVisible()
+})
 it('renders the food icon on public recipes without a photo', async () => {
   render(<MemoryRouter><PublicRecipesPage /></MemoryRouter>)
   const card = await screen.findByRole('link', { name: /Soup/ })

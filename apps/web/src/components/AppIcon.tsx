@@ -11,6 +11,7 @@ const paths = {
   camera: <><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z" /><circle cx="12" cy="13" r="3.25" /></>,
   timer: <><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 1.5M10 2h4m5 3 1.5 1.5" /></>,
   close: <path d="m6 6 12 12M18 6 6 18" />,
+  shuffle: <path d="M3 6h2c5 0 7 12 12 12h4m-4-4 4 4-4 4M3 18h2c2 0 3-2 4.5-4M14.5 9c1-2 2-3 3.5-3h3m-4-4 4 4-4 4" />,
   updates: <><rect x="4" y="3" width="16" height="18" rx="3" /><path d="M8 8h8m-8 4h8m-8 4h5" /></>,
   filters: <><path d="M4 7h16M4 17h16" /><circle cx="8" cy="7" r="2" fill="var(--surface)" /><circle cx="16" cy="17" r="2" fill="var(--surface)" /></>,
   beverages: <><path d="M5 8h14l-2 12H7L5 8Zm8 0 2-5h4M6 12h12" /></>,

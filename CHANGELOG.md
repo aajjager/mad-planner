@@ -22,6 +22,10 @@ All notable user-visible changes are recorded here. Versions use year since 2026
 
 - Removed automatic implementation jobs and previews from Admin. Approved requests can still be copied to Codex and marked as done.
 
+### Features
+
+- Spin Recipe roulette in Your recipes or Public recipes to pick a random recipe by type, duration, and optional minimum rating.
+
 ## 0.11.4 — November 2026, week 4
 
 ### Bug fixes
