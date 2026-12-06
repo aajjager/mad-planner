@@ -25,7 +25,7 @@ export function AccountAccessPage() {
   }
 
   return <div className="account-shell"><section className="account-card">
-    <div className="brand account-brand"><BrandMark />Mad Planner</div>
+    <div className="brand account-brand"><BrandMark />Plain Food</div>
     <label className="field"><span>{t('language')}</span><select value={locale} onChange={(event) => changeLocale(event.target.value as Account['locale'])}><option value="en">English</option><option value="da">Dansk</option><option value="nl">Nederlands</option></select></label>
     <p className="eyebrow">{challengeToken ? t('privateFamilySpace') : setupRequired ? t('welcomeHome') : t('privateFamilySpace')}</p>
     <h1>{challengeToken ? t('mfaChallengeTitle') : setupRequired ? t('createYourFamily') : t('welcomeBack')}</h1>

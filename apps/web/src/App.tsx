@@ -45,7 +45,7 @@ function ApplicationShell() {
   return (
       <div className="app-shell">
         <header className="site-header">
-          <Link className="brand" to="/recipes"><BrandMark /><span>Mad Planner</span></Link>
+          <Link className="brand" to="/recipes"><BrandMark /><span>Plain Food</span></Link>
           <nav aria-label={t('mainNavigation')}><Link to="/recipes">{t('recipes')}</Link><Link to="/planner">{t('planner')}</Link><Link to="/grocery-list">{t('groceries')}</Link></nav>
           <div className="account-menu">
             <Link className="account-link" to="/family">{account?.display_name} · {account?.family_name}<FeedbackAnswerBadge /></Link>

@@ -13,10 +13,10 @@ export function UpdatesPage() {
   const releases = localizedReleases(account?.locale)
 
   return <section className="page updates-page">
-    <div className="page-heading"><div><p className="eyebrow">Mad Planner</p><h1>{t('whatsNew')}</h1><p>{t('updatesIntro')}</p></div><span className="version-badge">v{releases[0].version}</span></div>
+    <div className="page-heading"><div><p className="eyebrow">Plain Food</p><h1>{t('whatsNew')}</h1><p>{t('updatesIntro')}</p></div><span className="version-badge">v{releases[0].version}</span></div>
     <p className="release-details-hint">{t('releaseDetailsHint')}</p>
     {releases.map((release, index) => <article className="release-card" key={release.version}>
-      <header><div><small>{index === 0 ? t('currentVersion') : release.period}</small><h2><button type="button" className="release-toggle" aria-expanded={expanded.has(release.version)} aria-controls={`release-${release.version}`} title={`${expanded.has(release.version) ? t('hideReleaseDetails') : t('showReleaseDetails')} ${release.version}`} onClick={() => toggle(release.version)}>Mad Planner {release.version}<span aria-hidden="true">{expanded.has(release.version) ? ' −' : ' +'}</span></button></h2></div>{index === 0 && <span>{t('installed')}</span>}</header>
+      <header><div><small>{index === 0 ? t('currentVersion') : release.period}</small><h2><button type="button" className="release-toggle" aria-expanded={expanded.has(release.version)} aria-controls={`release-${release.version}`} title={`${expanded.has(release.version) ? t('hideReleaseDetails') : t('showReleaseDetails')} ${release.version}`} onClick={() => toggle(release.version)}>Plain Food {release.version}<span aria-hidden="true">{expanded.has(release.version) ? ' −' : ' +'}</span></button></h2></div>{index === 0 && <span>{t('installed')}</span>}</header>
       {index === 0 && <p>{t('releaseSummary')}</p>}
       {index === 0 && <p>{release.period}</p>}
       <div id={`release-${release.version}`}>{release.groups.map((group) => <section key={group.title}><h3>{group.title}</h3><ul>{group.notes.map((note) => <li key={note}>{expanded.has(release.version) ? note : releaseNoteSummary(note, account?.locale)}</li>)}</ul></section>)}</div>
