@@ -17,6 +17,7 @@ const durations = new RegExp(
 const durationParts = new RegExp(String.raw`(${quantity})${range}\s*(${units})${boundary}`, 'giu')
 const isHour = new RegExp(`^(?:${hour})$`, 'iu')
 const isMinute = new RegExp(`^(?:${minute})$`, 'iu')
+export const maxRecipeTimerSeconds = 7 * 24 * 3600
 
 function readQuantity(value: string) {
   const lastCharacter = value.at(-1) ?? ''
@@ -38,7 +39,15 @@ export function findRecipeDurations(text: string) {
       seconds += readQuantity(amount) * (isHour.test(measure) ? 3600 : isMinute.test(measure) ? 60 : 1)
     }
     return { start: match.index, text: match[0], seconds: Math.round(seconds) }
-  }).filter(({ seconds }) => Number.isSafeInteger(seconds) && seconds > 0 && seconds <= 7 * 24 * 3600)
+  }).filter(({ seconds }) => Number.isSafeInteger(seconds) && seconds > 0 && seconds <= maxRecipeTimerSeconds)
+}
+
+export function parseRecipeCountdown(value: string): number | undefined {
+  const text = value.trim()
+  if (!/^\d+(?::[0-5]?\d){0,2}$/.test(text)) return
+  const parts = text.split(':').map(Number)
+  const seconds = parts.length === 1 ? parts[0] * 60 : parts.reduce((total, part) => total * 60 + part, 0)
+  if (Number.isSafeInteger(seconds) && seconds >= 1 && seconds <= maxRecipeTimerSeconds) return seconds
 }
 
 export function formatRecipeCountdown(seconds: number) {

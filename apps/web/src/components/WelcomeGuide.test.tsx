@@ -76,14 +76,14 @@ describe('Welcome guide', () => {
   })
   it('shows the introduction, supports previous tips, and opens real pages without dismissing the guide', () => {
     show()
-    expect(screen.getByRole('heading', { name: 'Welcome to Mad Planner' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Welcome to Plain Food' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Previous tip' })).toBeDisabled()
     fireEvent.click(screen.getByRole('button', { name: 'Next tip' }))
     fireEvent.click(screen.getByRole('button', { name: 'Try this page' }))
     expect(screen.getByLabelText('Current page')).toHaveTextContent('/recipes')
     expect(screen.getByRole('complementary', { name: 'Welcome guide' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Previous tip' }))
-    expect(screen.getByRole('heading', { name: 'Welcome to Mad Planner' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Welcome to Plain Food' })).toBeInTheDocument()
   })
 
   it('records dismissal and can open again when requested', () => {
@@ -93,7 +93,7 @@ describe('Welcome guide', () => {
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
     view.unmount()
     show()
-    expect(screen.getByRole('heading', { name: 'Welcome to Mad Planner' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Welcome to Plain Food' })).toBeInTheDocument()
   })
 
   it.each(['owner', 'editor', 'planner', 'viewer'] as const)('finishes the guide and respects %s permissions', (role) => {

@@ -22,16 +22,16 @@
   position: fixed;
   z-index: 24;
   inset-block-start: max(12px, calc(env(safe-area-inset-top) + 8px));
-  inset-inline-end: max(12px, calc(env(safe-area-inset-right) + 8px));
-  width: min(208px, calc(100vw - 32px));
-  max-height: min(40vh, 240px);
+  inset-inline: max(12px, env(safe-area-inset-left), env(safe-area-inset-right));
+  max-width: 232px;
+  margin-inline: auto;
+  max-height: min(55dvh, 320px);
   overflow: auto;
   overscroll-behavior: contain;
   border: 1px solid var(--border);
   border-radius: 16px;
   background: var(--surface);
   color: var(--charcoal);
-  box-shadow: 0 3px 12px rgb(0 0 0 / 10%);
 }
 
 .recipe-timer__list {
@@ -41,10 +41,10 @@
 }
 
 .recipe-timer__row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 4px 4px 12px;
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 8px;
 }
 
 .recipe-timer__row + .recipe-timer__row {
@@ -55,38 +55,34 @@
   background: color-mix(in srgb, var(--green) 16%, var(--surface));
 }
 
-.recipe-timer__row > .app-icon {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  color: var(--green);
-}
-
 .recipe-timer__readout {
   display: grid;
-  flex: 1;
   min-width: 0;
-  gap: 1px;
+  gap: 4px;
+  padding: 4px 40px 0;
   line-height: 1.15;
+  text-align: center;
 }
 
 .recipe-timer__label {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: .7rem;
+  font-size: .75rem;
   color: var(--muted);
 }
 
 .recipe-timer__digits {
-  font-size: 1.05rem;
+  font-size: 1.375rem;
   font-weight: 750;
   font-variant-numeric: tabular-nums;
 }
 
 .recipe-timer__close {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: 4px;
   display: grid;
-  flex: none;
   place-items: center;
   width: 44px;
   height: 44px;
@@ -105,6 +101,56 @@
 .recipe-timer__close .app-icon {
   width: 16px;
   height: 16px;
+}
+
+.recipe-timer__actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.recipe-timer__action {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: .8125rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.recipe-timer__action--primary,
+.recipe-timer__action:not(:disabled):hover {
+  background: color-mix(in srgb, var(--green) 18%, var(--surface));
+}
+
+.recipe-timer__action:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.recipe-timer__editor {
+  display: grid;
+  gap: 8px;
+  padding: 8px 8px 0;
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+
+.recipe-timer__editor input {
+  width: 100%;
+  min-height: 44px;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.recipe-timer__editor [role="alert"] {
+  color: var(--muted);
 }
 
 .recipe-timer-status {

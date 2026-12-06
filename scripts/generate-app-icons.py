@@ -1,40 +1,70 @@
-"""Generate app icons from shared vector geometry. Requires Pillow (API dependency)."""
+"""Generate the Plain Food SVG and opaque PNG app icons using Pillow."""
+from collections.abc import Sequence
 from pathlib import Path
+
 from PIL import Image, ImageDraw
 
-ROOT = Path(__file__).resolve().parents[1] / "apps/web/public"
-BG, PAPER, ACCENT = "#275f4e", "#fff8e8", "#e77d58"
-SVG = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-  <rect width="256" height="256" fill="{BG}"/>
-  <circle cx="144" cy="128" r="60" fill="{PAPER}"/>
-  <circle cx="144" cy="128" r="46" fill="none" stroke="{BG}" stroke-width="4"/>
-  <path d="M42 82v27q0 13 13 13t13-13V82M55 82v92" fill="none" stroke="{PAPER}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="m119 128 17 18 31-36" fill="none" stroke="{ACCENT}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+PUBLIC = Path(__file__).resolve().parents[1] / "apps/web/public"
+SAGE, CREAM, RIM, FOREST = "#d9e7da", "#f9f8ee", "#668371", "#345646"
+FORK = "M42 82v27q0 13 13 13t13-13V82M55 82v92"
+CHECK = ((119, 128), (136, 146), (167, 110))
+
+
+def write_svg() -> None:
+    check = " ".join(f"{x},{y}" for x, y in CHECK)
+    (PUBLIC / "plain-food-icon.svg").write_text(
+        f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <rect width="256" height="256" fill="{SAGE}"/>
+  <circle cx="144" cy="128" r="60" fill="{CREAM}"/>
+  <circle cx="144" cy="128" r="46" fill="none" stroke="{RIM}" stroke-width="4"/>
+  <g fill="none" stroke="{FOREST}" stroke-linecap="round" stroke-linejoin="round">
+    <path d="{FORK}" stroke-width="8"/>
+    <polyline points="{check}" stroke-width="11"/>
+  </g>
 </svg>
-'''
-ROOT.joinpath("favicon-v2.svg").write_text(SVG, encoding="utf-8")
-# Render at 4x the largest output, then downsample for clean edges.
-scale = 8
-im = Image.new("RGB", (256 * scale, 256 * scale), BG)
-d = ImageDraw.Draw(im)
-def points(values): return [(int(x*scale), int(y*scale)) for x,y in values]
-def line(values, color, width):
-    ps = points(values)
-    d.line(ps, fill=color, width=width*scale, joint="curve")
-    r = width*scale/2
-    for x,y in ps: d.ellipse((x-r,y-r,x+r,y+r), fill=color)
-d.ellipse(tuple(v*scale for v in (84,68,204,188)), fill=PAPER)
-d.ellipse(tuple(v*scale for v in (98,82,190,174)), outline=BG, width=4*scale)
-# Quadratic fork bowl sampled from the same SVG curves.
-curve = [(42,82),(42,109)]
-for i in range(1,21):
-    t=i/20; curve.append((42+13*t*t,109+26*t-13*t*t))
-for i in range(1,21):
-    t=i/20; curve.append((55+26*t-13*t*t,122-13*t*t))
-curve.append((68,82))
-line(curve,PAPER,8)
-line([(55,82),(55,174)],PAPER,8)
-line([(119,128),(136,146),(167,110)],ACCENT,11)
-for name,size in [("apple-touch-icon-v2.png",180),("icon-v2-192.png",192),("icon-v2-512.png",512)]:
-    im.resize((size,size),Image.Resampling.LANCZOS).save(ROOT/name,optimize=True)
-print("Generated SVG and opaque 180, 192, 512 pixel app icons.")
+''',
+        encoding="utf-8",
+    )
+
+
+def render_icon(size: int) -> Image.Image:
+    # Supersample the same geometry for each size to keep edges smooth.
+    scale = 8
+    image = Image.new("RGB", (256 * scale, 256 * scale), SAGE)
+    draw = ImageDraw.Draw(image)
+
+    def point(x: float, y: float) -> tuple[float, float]:
+        return x * scale, y * scale
+
+    def stroke(points: Sequence[tuple[float, float]], width: int) -> None:
+        coordinates = [point(x, y) for x, y in points]
+        raster_width = width * scale
+        draw.line(coordinates, fill=FOREST, width=raster_width, joint="curve")
+        radius = raster_width / 2
+        for x, y in (coordinates[0], coordinates[-1]):
+            draw.ellipse((x - radius, y - radius, x + radius, y + radius), fill=FOREST)
+
+    draw.ellipse((*point(84, 68), *point(204, 188)), fill=CREAM)
+    draw.ellipse((*point(96, 80), *point(192, 176)), outline=RIM, width=4 * scale)
+
+    # The two rounded shoulders follow the same quadratic curves as the SVG.
+    shoulder: list[tuple[float, float]] = [(42, 82), (42, 109)]
+    for step in range(1, 25):
+        t = step / 24
+        shoulder.append((42 + 13 * t ** 2, 109 + 26 * t - 13 * t ** 2))
+    for step in range(1, 25):
+        t = step / 24
+        shoulder.append((55 + 26 * t - 13 * t ** 2, 122 - 13 * t ** 2))
+    shoulder.append((68, 82))
+    stroke(shoulder, 8)
+    stroke([(55, 82), (55, 174)], 8)
+    stroke(CHECK, 11)
+
+    return image.resize((size, size), Image.Resampling.LANCZOS)
+
+
+if __name__ == "__main__":
+    write_svg()
+    for size in (180, 192, 512):
+        render_icon(size).save(PUBLIC / f"plain-food-{size}.png", optimize=True)
+    print("Generated Plain Food SVG and opaque 180, 192, and 512 pixel icons.")

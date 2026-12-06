@@ -1,6 +1,6 @@
-# Mad Planner
+# Plain Food
 
-Mad Planner is a self-hosted meal-planning, recipe-management, and grocery-planning application.
+Plain Food is a self-hosted meal-planning, recipe-management, and grocery-planning application.
 
 The project is being built incrementally as a modular monolith:
 
@@ -13,7 +13,7 @@ For recipe photographs, see [Book scanning](docs/book-scanning.md). OCR runs loc
 
 For optional recipe photo variants, sign in as a system administrator and save an API key in **Admin → OpenAI integration**. The key is encrypted in this instance’s database using the existing `MFA_ENCRYPTION_KEY` and is never returned to the browser. Keep that encryption key when restoring a backup. A saved key takes precedence over an existing `OPENAI_API_KEY` server environment setting. Removing the saved key restores that environment fallback if it is set.
 
-Use an OpenAI project key with access to the ChatGPT image model. Camera capture and file uploads work without a key. An editor must choose **Generate four variants** before Mad Planner sends a photo to OpenAI. Generated previews are temporary and only the chosen photo is saved.
+Use an OpenAI project key with access to the ChatGPT image model. Camera capture and file uploads work without a key. An editor must choose **Generate four variants** before Plain Food sends a photo to OpenAI. Generated previews are temporary and only the chosen photo is saved.
 
 ## Run the complete application
 
@@ -54,7 +54,7 @@ The `.env` file is ignored by Git. Change its password before deploying outside 
 
 The production override stores PostgreSQL in a TrueNAS dataset and makes the network bind address configurable. Follow the complete [TrueNAS deployment guide](docs/truenas-deployment.md) for setup, backups, restores, and updates.
 
-Before exposing Mad Planner beyond localhost, follow the [HTTPS setup guide](docs/https-setup.md). It includes the optional Cloudflare Tunnel Compose deployment as well as Caddy and TrueNAS guidance. HTTPS is required for secure production cookies and reliable phone notifications.
+Before exposing Plain Food beyond localhost, follow the [HTTPS setup guide](docs/https-setup.md). It includes the optional Cloudflare Tunnel Compose deployment as well as Caddy and TrueNAS guidance. HTTPS is required for secure production cookies and reliable phone notifications.
 
 Create a portable local database backup with `.\scripts\backup-database.ps1` on Windows or `sh scripts/backup-database.sh` on Linux/TrueNAS.
 
@@ -91,7 +91,7 @@ Interactive API documentation is available at <http://localhost:8080/api/docs> w
 
 ## Current status
 
-Phases 1–7 are complete. Mad Planner includes recipe management and importing, tags, weekly meal planning, smart suggestions, leftovers, and grocery-list generation. Phase 8 prepares the Compose stack for TrueNAS SCALE deployment.
+Phases 1–7 are complete. Plain Food includes recipe management and importing, tags, weekly meal planning, smart suggestions, leftovers, and grocery-list generation. Phase 8 prepares the Compose stack for TrueNAS SCALE deployment.
 
 ## Backend development
 

@@ -1,5 +1,5 @@
-const CACHE_NAME = 'madplanner-shell-v5'
-const SHELL = ['/', '/manifest.webmanifest', '/favicon-v2.svg', '/apple-touch-icon-v2.png', '/icon-v2-192.png', '/icon-v2-512.png']
+const CACHE_NAME = 'madplanner-shell-v7'
+const SHELL = ['/', '/manifest.webmanifest', '/plain-food-icon.svg', '/plain-food-180.png', '/plain-food-192.png', '/plain-food-512.png']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL)))
@@ -27,8 +27,8 @@ function notificationTarget(value) {
 self.addEventListener('push', (event) => {
   let payload = {}
   try { payload = event.data?.json() || {} } catch { /* Show a safe generic notice. */ }
-  event.waitUntil(self.registration.showNotification(typeof payload.title === 'string' ? payload.title : 'Mad Planner', {
-    body: typeof payload.body === 'string' ? payload.body : '', icon: '/icon-v2-192.png', badge: '/icon-v2-192.png',
+  event.waitUntil(self.registration.showNotification(typeof payload.title === 'string' ? payload.title : 'Plain Food', {
+    body: typeof payload.body === 'string' ? payload.body : '', icon: '/plain-food-192.png', badge: '/plain-food-192.png',
     tag: typeof payload.tag === 'string' ? payload.tag : 'madplanner-update',
     ...(payload.sound === true ? { silent: false } : {}),
     data: { url: notificationTarget(payload.url) },

@@ -34,7 +34,7 @@ describe('Background service worker', () => {
   it('shows a safe fallback for malformed payloads', () => {
     const { handlers, showNotification } = worker()
     handlers.push({ data: { json: () => { throw new Error('bad json') } }, waitUntil: vi.fn() })
-    expect(showNotification).toHaveBeenCalledWith('Mad Planner', expect.objectContaining({ body: '' }))
+    expect(showNotification).toHaveBeenCalledWith('Plain Food', expect.objectContaining({ body: '' }))
   })
   it('opens Updates for weekly release notices', async () => {
     const { handlers, openWindow } = worker()

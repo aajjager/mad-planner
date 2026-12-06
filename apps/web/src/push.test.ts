@@ -53,7 +53,7 @@ describe('Background push registration', () => {
     await expect(disableBackgroundPush()).rejects.toThrow()
     expect(subscription.unsubscribe).not.toHaveBeenCalled()
   })
-  it('schedules a timer only for a subscribed device and cancels it with the same ID', async () => {
+  it('schedules a timer for a subscribed device and can reschedule and cancel it with the same ID', async () => {
     const { subscription, manager } = browser()
     vi.stubGlobal('Notification', { permission: 'granted' })
     const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(null, { status: 204 }))
@@ -64,6 +64,10 @@ describe('Background push registration', () => {
     expect(id).toMatch(/^[0-9a-f-]{36}$/)
     expect(fetch).toHaveBeenLastCalledWith('/api/v1/push/recipe-timers/' + id, expect.objectContaining({
       method: 'PUT', keepalive: true, body: JSON.stringify({ seconds: 10, recipe_id: 5, step: 2, endpoint: subscription.endpoint }),
+    }))
+    expect(await scheduleRecipeTimerAlert(70, 5, 2, id!)).toBe(id)
+    expect(fetch).toHaveBeenLastCalledWith('/api/v1/push/recipe-timers/' + id, expect.objectContaining({
+      method: 'PUT', keepalive: true, body: JSON.stringify({ seconds: 70, recipe_id: 5, step: 2, endpoint: subscription.endpoint, reschedule: true }),
     }))
     await cancelRecipeTimerAlert(id!)
     expect(fetch).toHaveBeenLastCalledWith('/api/v1/push/recipe-timers/' + id, { method: 'DELETE', keepalive: true })

@@ -8,15 +8,25 @@ export function MobileNavigationViewport({ children }: { children: ReactNode }) 
     const viewport = window.visualViewport
     if (!element || !viewport) return
 
-    // The layout viewport can disagree with the visible edge while mobile
-    // browser controls animate. Anchor from the top and put the bar inside
-    // that frame at the reported visual bottom.
+    // Keep the frame aligned with the visible edges during toolbar and viewport changes.
+    const resetHorizontalAlignment = () => {
+      element.style.removeProperty('--mobile-navigation-left')
+      element.style.removeProperty('--mobile-navigation-width')
+    }
     const alignNavigation = () => {
-      const bottom = Math.max(0, viewport.offsetTop) + viewport.height
-      if (viewport.scale <= 1.01 && viewport.height > 0 && Number.isFinite(bottom)) {
+      const { offsetTop, height, offsetLeft, width, scale } = viewport
+      const unzoomed = scale <= 1.01
+      const bottom = Math.max(0, offsetTop) + height
+      if (unzoomed && height > 0 && Number.isFinite(bottom)) {
         element.style.setProperty('--mobile-navigation-bottom', `${bottom}px`)
       } else {
         element.style.removeProperty('--mobile-navigation-bottom')
+      }
+      if (unzoomed && width > 0 && Number.isFinite(width) && Number.isFinite(offsetLeft)) {
+        element.style.setProperty('--mobile-navigation-left', `${Math.max(0, offsetLeft)}px`)
+        element.style.setProperty('--mobile-navigation-width', `${width}px`)
+      } else {
+        resetHorizontalAlignment()
       }
     }
 
@@ -31,6 +41,7 @@ export function MobileNavigationViewport({ children }: { children: ReactNode }) 
       window.removeEventListener('resize', alignNavigation)
       window.removeEventListener('pageshow', alignNavigation)
       element.style.removeProperty('--mobile-navigation-bottom')
+      resetHorizontalAlignment()
     }
   }, [])
 

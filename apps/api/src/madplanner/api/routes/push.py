@@ -5,7 +5,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
 from madplanner.api.routes.auth import require_auth
@@ -37,6 +37,7 @@ class Endpoint(BaseModel):
 
 class TimerAlert(Endpoint):
     seconds: int = Field(ge=1, le=7 * 24 * 3600)
+    reschedule: bool = False
     recipe_id: int = Field(ge=1, le=2147483647)
     step: int = Field(ge=0, le=2147483647)
 
@@ -101,19 +102,29 @@ def schedule_recipe_timer(timer_id: UUID, data: TimerAlert, db: Db, context: Aut
         raise HTTPException(404, 'Notification device not registered')
     key = str(timer_id)
     existing = db.get(RecipeTimerAlert, key)
+    now = datetime.now(UTC)
+    # Give a visible app time to acknowledge expiry before sending a background alert.
+    due_at = now + timedelta(seconds=data.seconds + 3)
     if existing is not None:
         if existing.subscription_id != subscription_id or existing.session_id != context.session.id:
             raise HTTPException(404, 'Timer does not belong to this device')
-        return
-    now = datetime.now(UTC)
+        if not data.reschedule:
+            return
+        # A delivery may have removed the original deadline while this request was running.
+        updated = db.execute(update(RecipeTimerAlert).where(
+            RecipeTimerAlert.id == key, RecipeTimerAlert.subscription_id == subscription_id,
+            RecipeTimerAlert.session_id == context.session.id,
+        ).values(due_at=due_at)).rowcount
+        if updated:
+            db.commit()
+            return
+        db.expunge(existing)
     pending = db.scalar(select(func.count()).select_from(RecipeTimerAlert).where(
         RecipeTimerAlert.subscription_id == subscription_id,
         RecipeTimerAlert.due_at > now - RECIPE_ALERT_MAX_AGE,
     ))
     if pending >= 30:
         raise HTTPException(429, 'Too many pending timer alerts')
-    # An open app acknowledges the expiry before the dispatcher sends the alert.
-    due_at = now + timedelta(seconds=data.seconds + 3)
     db.add(RecipeTimerAlert(id=key, subscription_id=subscription_id, session_id=context.session.id, family_id=context.session.active_family_id,
                             recipe_id=data.recipe_id, step=data.step, due_at=due_at))
     db.commit()
