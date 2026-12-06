@@ -5,6 +5,7 @@ import { translator } from '../i18n'
 import { useRecipeBrowseMemory, type RecipeBrowseFilters, type RecipeCollectionScope } from '../utils/recipeBrowseMemory'
 import { AppIcon } from './AppIcon'
 import { RangeFilter } from './RangeFilter'
+import { RecipeRoulette } from './RecipeRoulette'
 import { RecipeTypeShortcuts } from './RecipeTypeShortcuts'
 
 const cardSizes = ['compact', 'comfortable', 'large']
@@ -89,8 +90,9 @@ export function RecipeCollection({ recipes, scope, configuredTypes = [], empty, 
   const ratingFilterActive = sort === 'rating' || ratingLow > 0 || ratingHigh < 5 || !includeUnrated
   const filterActive = Boolean(tag || cuisine || recipeType || ratingFilterActive || calorieLow > 0 || calorieHigh !== null || !includeUnknownCalories || hideOwn)
   const query = search.trim().toLocaleLowerCase()
-  const visible = recipes.filter((recipe) => {
-    if (isPublic && hideOwn && recipe.owned_by_current_family) return false
+  const availableRecipes = isPublic && hideOwn ? recipes.filter((recipe) => !recipe.owned_by_current_family) : recipes
+  const rememberPosition = () => memory.rememberPosition(window.scrollY)
+  const visible = availableRecipes.filter((recipe) => {
     if (tag && !recipe.tags.includes(tag)) return false
     if (cuisine && recipe.cuisine !== cuisine) return false
     if (recipeType && !(recipe.recipe_types ?? []).includes(recipeType)) return false
@@ -112,6 +114,7 @@ export function RecipeCollection({ recipes, scope, configuredTypes = [], empty, 
   })
 
   return <>
+    {recipes.length > 0 && <RecipeRoulette recipes={availableRecipes} recipeTypes={recipeTypes} publicRecipes={isPublic} rememberPosition={rememberPosition} />}
     {(isPublic || recipes.length > 0) && <>
       {recipeTypes.length > 0 && <RecipeTypeShortcuts
         types={recipeTypes} selected={recipeType} onSelect={(value) => updateFilters({ recipeType: value })}
@@ -186,7 +189,7 @@ export function RecipeCollection({ recipes, scope, configuredTypes = [], empty, 
       {visible.map((recipe) => {
         const types = recipe.recipe_types ?? []
         const visibleTypes = (recipeType ? [recipeType, ...types.filter((type) => type !== recipeType)] : types).slice(0, 2)
-        return <Fragment key={recipe.id}>{renderCard(recipe, visibleTypes, () => memory.rememberPosition(window.scrollY))}</Fragment>
+        return <Fragment key={recipe.id}>{renderCard(recipe, visibleTypes, rememberPosition)}</Fragment>
       })}
     </div>}
   </>

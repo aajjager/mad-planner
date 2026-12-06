@@ -1,0 +1,93 @@
+.recipe-roulette {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+
+.recipe-roulette__trigger .app-icon,
+.recipe-roulette__form > button .app-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.recipe-roulette__dialog {
+  box-sizing: border-box;
+  width: min(384px, calc(100% - 32px));
+  max-height: min(80dvh, calc(100% - 32px));
+  padding: 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.recipe-roulette__dialog::backdrop {
+  background: rgb(0 0 0 / 35%);
+}
+
+.recipe-roulette__heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.recipe-roulette__heading h2,
+.recipe-roulette__result :is(h3, p) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.recipe-roulette__close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.recipe-roulette__close:hover {
+  background: var(--cream);
+}
+
+.recipe-roulette__form {
+  display: grid;
+  gap: 12px;
+}
+
+.recipe-roulette__form select {
+  width: 100%;
+}
+
+.recipe-roulette__form > button,
+.recipe-roulette__open {
+  justify-content: center;
+}
+
+.recipe-roulette__result:not(:empty) {
+  margin-top: 16px;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--border);
+}
+
+.recipe-roulette__result p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.recipe-roulette__open {
+  display: flex;
+  margin-top: 12px;
+}
