@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { findRecipeDurations, formatRecipeCountdown } from './recipeDurations'
+import { findRecipeDurations, formatRecipeCountdown, parseRecipeCountdown } from './recipeDurations'
 
 it.each([
   ['Bake for 10 minutes at 180°C.', '10 minutes', 600],
@@ -23,4 +23,15 @@ it('keeps separate instructions and ignores temperatures, quantities and invalid
   expect(findRecipeDurations('Add 2 eggs, 500 g flour and 180 ml milk.')).toEqual([])
   expect(formatRecipeCountdown(3601)).toBe('1:00:01')
   expect(formatRecipeCountdown(0)).toBe('0:00')
+})
+
+it.each([
+  ['2', 120],
+  ['1:05', 65],
+  ['1:02:03', 3723],
+  ['0:00', undefined],
+  ['1:89', undefined],
+  ['10081', undefined],
+])('parses the edited countdown %s', (value, seconds) => {
+  expect(parseRecipeCountdown(value)).toBe(seconds)
 })

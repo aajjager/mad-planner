@@ -6,9 +6,13 @@ All notable user-visible changes are recorded here. Versions use year since 2026
 
 ### Bug fixes
 
+- Center the bottom menu and its icons and labels on iOS, including when the screen has uneven safe areas.
+
 - Turn off your own meal-plan banner and notifications in Personal settings, and apply household reminder changes immediately when saving Family options.
 
 ### Improvements
+
+- Add a minute or set an exact remaining time from the centered cooking timer.
 
 - Mad Planner is now Plain Food, with a Soft Sage logo and new Home Screen, browser, and notification icons.
 

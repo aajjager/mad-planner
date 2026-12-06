@@ -196,7 +196,10 @@ def dispatch_recipe_timers(db, settings, now=None, sender=send_push):
             log.warning('Recipe timer alert delivery failed; will retry')
             continue
         if outcome == 'sent':
-            db.delete(alert)
+            # Keep a later deadline if the user edited this timer during delivery.
+            db.execute(delete(RecipeTimerAlert).where(
+                RecipeTimerAlert.id == alert.id, RecipeTimerAlert.due_at == alert.due_at,
+            ).execution_options(synchronize_session=False))
             sent += 1
         elif outcome == 'expired':
             expired.add(alert.subscription_id)
