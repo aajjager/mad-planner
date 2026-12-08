@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { getSharingPreferences, setHiddenFamily, type SharingPreferences, importPublicRecipe, listPublicRecipes, type Recipe } from '../api/recipes'
 import { useAuth } from '../auth/AuthContext'
 import { RecipeCardImage } from '../components/RecipeCardImage'
+import { AllergenBadges } from '../components/AllergenIcons'
 import { RecipeCollection } from '../components/RecipeCollection'
 import { RecipeLibraryHeader } from '../components/RecipeLibraryHeader'
 import { recipeTypeLabel, translator } from '../i18n'
@@ -83,6 +84,7 @@ export function PublicRecipesPage() {
           <RecipeCardImage recipe={recipe} />
           <div className="recipe-card__body">
             <h2>{recipe.name}</h2>
+            <AllergenBadges detected={recipe.detected_allergens} t={t} compact />
             <small>{t('sharedBy')} {recipe.owner_family_name}</small>
             {recipe.description && <p className="public-recipe-description">{recipe.description}</p>}
             {types.length > 0 && <div className="tag-list">{types.map((type) => <span className="tag" key={type}>{recipeTypeLabel(type, t)}</span>)}</div>}

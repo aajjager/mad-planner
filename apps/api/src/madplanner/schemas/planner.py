@@ -4,6 +4,7 @@ from decimal import Decimal
 from pydantic import BaseModel, Field
 
 from madplanner.models.planner import MealType
+from madplanner.schemas.allergens import Allergen
 
 
 class MealPlanEntryWrite(BaseModel):
@@ -17,6 +18,7 @@ class PlannedRecipe(BaseModel):
     name: str
     image_url: str | None
     available: bool = True
+    detected_allergens: list[Allergen] = Field(default_factory=list)
 
 
 class MealPlanEntryResponse(BaseModel):
@@ -57,6 +59,7 @@ class MealSuggestionPreferences(BaseModel):
     preferred_tags: list[str] = Field(default_factory=list, max_length=10)
     max_cooking_time_minutes: int | None = Field(default=None, ge=5, le=1440)
     include_leftover_lunches: bool = True
+    excluded_allergens: list[Allergen] = Field(default_factory=list, max_length=len(Allergen))
 
 
 class MealSuggestion(BaseModel):

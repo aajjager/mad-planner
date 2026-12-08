@@ -5,6 +5,7 @@ from madplanner.models import MealType, Recipe
 from madplanner.repositories.planner import MealPlanRepository
 from madplanner.repositories.recipes import RecipeRepository
 from madplanner.schemas.planner import MealSuggestion, MealSuggestionPreferences, PlannedRecipe, WeeklyMealSuggestionOption, WeeklyMealSuggestionsResponse
+from madplanner.services.allergens import detect_allergens
 
 _MEAL_WORDS = {
     MealType.BREAKFAST: {"breakfast", "morgenmad", "brunch"},
@@ -34,16 +35,20 @@ class MealSuggestionService:
         existing = {(entry.meal_date, entry.meal_type) for entry in self.planner.list_between(week_start, week_end)}
         existing.update((item.meal_date, item.meal_type) for item in self.planner.list_exclusions_between(week_start, week_end))
         recipes = self.recipes.list()
+        allergens = {recipe.id: detect_allergens(recipe.ingredients) for recipe in recipes}
+        excluded = set(preferences.excluded_allergens)
+        if excluded:
+            recipes = [recipe for recipe in recipes if excluded.isdisjoint(allergens[recipe.id])]
         if preferences.max_cooking_time_minutes is not None:
             within_limit = [recipe for recipe in recipes if recipe.total_time_minutes is not None and recipe.total_time_minutes <= preferences.max_cooking_time_minutes]
             if within_limit:
                 recipes = within_limit
 
         season = self._season(week_start)
-        options = [self._build_option(week_start, week_end, existing, recipes, preferences, season, variant) for variant in range(3)]
+        options = [self._build_option(week_start, week_end, existing, recipes, allergens, preferences, season, variant) for variant in range(3)]
         return WeeklyMealSuggestionsResponse(week_start=week_start, week_end=week_end, options=options)
 
-    def _build_option(self, week_start, week_end, existing, recipes, preferences, season: str, variant: int) -> WeeklyMealSuggestionOption:
+    def _build_option(self, week_start, week_end, existing, recipes, allergens, preferences, season: str, variant: int) -> WeeklyMealSuggestionOption:
         suggestions: list[MealSuggestion] = []
         usage: Counter[int] = Counter()
         selected_ingredients: set[str] = set()
@@ -87,7 +92,11 @@ class MealSuggestionService:
                 else:
                     selected_index = (offset * 2 + 2) % len(strong_candidates)
                 score, _, recipe, reasons = strong_candidates[selected_index]
-                suggestion = MealSuggestion(meal_date=meal_date, meal_type=meal_type, recipe=PlannedRecipe(id=recipe.id, name=recipe.name, image_url=recipe.image_url), score=score, reasons=reasons)
+                suggestion = MealSuggestion(
+                    meal_date=meal_date, meal_type=meal_type,
+                    recipe=PlannedRecipe(id=recipe.id, name=recipe.name, image_url=recipe.image_url, detected_allergens=allergens[recipe.id]),
+                    score=score, reasons=reasons,
+                )
                 suggestions.append(suggestion)
                 usage[recipe.id] += 1
                 if self._family_rating(recipe) >= self.rating_minimum:

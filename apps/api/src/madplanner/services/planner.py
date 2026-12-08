@@ -3,6 +3,7 @@ from datetime import date, timedelta
 from madplanner.models import MealPlanEntry, MealType
 from madplanner.repositories.planner import MealPlanRepository
 from madplanner.schemas.planner import IncompletePlanWeek, MealPlanEntryResponse, MealPlanEntryWrite, MealPlanExclusionResponse, PlanReminderResponse, PlannedRecipe, WeeklyMealPlanResponse
+from madplanner.services.allergens import detect_allergens
 
 
 class MealPlanService:
@@ -92,5 +93,9 @@ class MealPlanService:
             notes=entry.notes,
             is_leftover=entry.is_leftover,
             source_entry_id=entry.source_entry_id,
-            recipe=PlannedRecipe(id=recipe.id, name=recipe.name if available else "", image_url=recipe.image_url if available else None, available=available),
+            recipe=PlannedRecipe(
+                id=recipe.id, name=recipe.name if available else "",
+                image_url=recipe.image_url if available else None, available=available,
+                detected_allergens=detect_allergens(recipe.ingredients) if available else [],
+            ),
         )

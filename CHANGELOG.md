@@ -12,6 +12,8 @@ All notable user-visible changes are recorded here. Versions use year since 2026
 
 - Use the Spices recipe type and its spice jar icon to tag and filter spice blends.
 
+- See possible allergens detected from recipe ingredients, and tap allergen icons to exclude flagged recipes from browsing, Roulette, or meal planning.
+
 ### Improvements
 
 - See the selected recipe’s photo in Recipe roulette and open it from a matching icon button beside Add recipe in the top bar.

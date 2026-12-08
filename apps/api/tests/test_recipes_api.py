@@ -101,6 +101,20 @@ def test_recipe_crud(client: TestClient) -> None:
     assert client.get(f"/api/v1/recipes/{recipe_id}").status_code == 404
 
 
+def test_recipe_allergens_follow_saved_ingredients_in_both_collections(client: TestClient) -> None:
+    payload = {"name": "Pancakes", "ingredients": [{"raw_text": "milk and eggs"}, {"raw_text": "hvedemel"}], "instructions": [{"text": "Mix"}]}
+    created = client.post("/api/v1/recipes", json=payload)
+    assert created.status_code == 201
+    recipe_id = created.json()["id"]
+    expected = ["gluten", "milk", "eggs"]
+    assert created.json()["detected_allergens"] == expected
+    for path in ("/api/v1/recipes", "/api/v1/recipes/public"):
+        assert next(recipe for recipe in client.get(path).json() if recipe["id"] == recipe_id)["detected_allergens"] == expected
+    payload["ingredients"] = [{"raw_text": "rice flour and almond milk"}]
+    edited = client.put(f"/api/v1/recipes/{recipe_id}", json=payload)
+    assert edited.json()["detected_allergens"] == ["nuts"]
+
+
 def test_recipe_types_can_be_changed_without_rewriting_the_recipe(client: TestClient) -> None:
     created = client.post("/api/v1/recipes", json={
         "name": "Lemon cordial", "recipe_types": ["Dinner"], "meal_types": ["lunch"],
@@ -225,7 +239,7 @@ def test_metadata_only_nutrition_uses_ingredient_estimate(client: TestClient) ->
 def test_legacy_shares_do_not_override_privacy_and_existing_meal_slots_are_retained(client: TestClient) -> None:
     recipe = client.post("/api/v1/recipes", json={
         "name": "Family pasta", "image_url": "https://example.com/pasta.jpg",
-        "ingredients": [{"raw_text": "2 onions"}],
+        "ingredients": [{"raw_text": "2 onions and butter"}],
     }).json()
     recipe_url = f"/api/v1/recipes/{recipe['id']}"
     owner = client.get("/api/v1/auth/me").json()
@@ -259,6 +273,8 @@ def test_legacy_shares_do_not_override_privacy_and_existing_meal_slots_are_retai
     assert client.get(recipe_url).json()["family_rating"] is None
     assert neighbour.put("/api/v1/meal-plans/2026-11-25/dinner", json={"recipe_id": recipe["id"]}).status_code == 404
     assert neighbour.get("/api/v1/grocery-lists/week?week_start=2026-11-23").json()["items"]
+    public_plan = neighbour.get("/api/v1/meal-plans/week?week_start=2026-11-23").json()
+    assert public_plan["entries"][0]["recipe"]["detected_allergens"] == ["milk"]
 
     assert client.put(f"{recipe_url}/visibility", json={"is_public": False}).status_code == 200
     assert neighbour.get("/api/v1/recipes/public").json() == []
@@ -268,7 +284,7 @@ def test_legacy_shares_do_not_override_privacy_and_existing_meal_slots_are_retai
     assert client.get(recipe_url).json()["name"] == "Family pasta"
     stored = neighbour.get("/api/v1/meal-plans/week?week_start=2026-11-23").json()["entries"][0]
     assert (stored["id"], stored["notes"]) == (entry_id, "Existing notes")
-    assert stored["recipe"] == {"id": recipe["id"], "name": "", "image_url": None, "available": False}
+    assert stored["recipe"] == {"id": recipe["id"], "name": "", "image_url": None, "available": False, "detected_allergens": []}
     assert neighbour.get("/api/v1/grocery-lists/week?week_start=2026-11-23").json()["items"] == []
     assert client.put(f"{recipe_url}/shares", json={"family_ids": []}).status_code == 404
     assert neighbour.delete(f"{recipe_url}/shared-access").status_code == 404

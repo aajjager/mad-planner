@@ -27,6 +27,17 @@
 - When verifying changes against the local Docker app, rebuild the affected
   services and verify localhost:8080 before reporting the changes as visible there.
 
+## Publishing a release
+
+- Before handing off a release, list its completed user-visible changes, confirm
+  every one has a changelog entry, and run `node scripts/sync-changelog.mjs --check`.
+- When the user asks to release changes, verify each approved change is included
+  on GitHub `main`. Inspect the pull requests and resolve conflicts that would
+  leave requested work out. Respect review-only and commit or push instructions.
+- Wait for both GitHub Container Registry images for the merged commit. Verify
+  their source revisions match before giving out the paired TrueNAS tags.
+  Report preview, publication, and TrueNAS deployment separately.
+
 ## Working across machines
 
 - Keep durable project workflow instructions in this tracked AGENTS.md so they
