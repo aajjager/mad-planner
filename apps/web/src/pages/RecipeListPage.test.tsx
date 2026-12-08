@@ -5,9 +5,9 @@ import { RecipeListPage } from './RecipeListPage'
 import { guideCopy } from '../components/welcomeGuideContent'
 import type { Recipe } from '../api/recipes'
 
-const auth = vi.hoisted(() => ({ role: 'viewer' }))
+const auth = vi.hoisted(() => ({ role: 'viewer', locale: 'en' }))
 const types = vi.hoisted(() => ({ list: vi.fn(), extraRecipes: [] as Partial<Recipe>[] }))
-vi.mock('../auth/AuthContext', () => ({ useAuth: () => ({ account: { role: auth.role, locale: 'en' } }) }))
+vi.mock('../auth/AuthContext', () => ({ useAuth: () => ({ account: { role: auth.role, locale: auth.locale } }) }))
 vi.mock('../api/auth', () => ({ listRecipeTypes: types.list }))
 vi.mock('../api/recipes', () => ({ listRecipes: () => Promise.resolve([
   { id: 1, owned_by_current_family: true, family_rating: 4, name: 'Apple soup', description: 'A warm soup.', tags: [], recipe_types: ['Lunch'], nutrition: null, total_time_minutes: 20 },
@@ -18,6 +18,7 @@ vi.mock('../api/recipes', () => ({ listRecipes: () => Promise.resolve([
 beforeEach(() => {
   localStorage.clear()
   auth.role = 'viewer'
+  auth.locale = 'en'
   types.extraRecipes = []
   types.list.mockReset().mockResolvedValue([{ id: 1, name: 'Dinner' }, { id: 2, name: 'Beverages' }])
 })
@@ -92,11 +93,40 @@ it.each([['en', 'Recipe roulette'], ['da', 'Opskriftsroulette'], ['nl', 'Recepte
   expect(guideCopy[locale].steps.find((step) => step[2] === '/recipes')?.[1]).toContain(title)
 })
 
-it.each(['en', 'da', 'nl'] as const)('mentions Spices in the %s guide', (locale) => {
-  expect(guideCopy[locale].steps.find((step) => step[2] === '/recipes')?.[1]).toContain('Spices')
+it.each([['en', 'Spices'], ['da', 'Krydderier'], ['nl', 'Specerijen']] as const)('mentions Spices in the %s guide', (locale, label) => {
+  expect(guideCopy[locale].steps.find((step) => step[2] === '/recipes')?.[1]).toContain(label)
 })
 
 describe('recipe type shortcuts', () => {
+  it('updates icon, filter, and card labels without changing the saved type selection', async () => {
+    auth.locale = 'da'
+    types.extraRecipes = [{ id: 8, name: 'Sponge', tags: [], recipe_types: ['Cake'] }]
+    const view = show()
+    const row = await screen.findByRole('group', { name: /opskriftstype/i })
+    const dinner = within(row).getByRole('button', { name: 'Aftensmad' })
+    expect(within(row).getByRole('button', { name: 'Drikkevarer' })).toBeVisible()
+    expect(within(row).getByRole('button', { name: 'Kage' })).toBeVisible()
+    expect(within(row).getByRole('button', { name: 'Grill night' })).toBeVisible()
+    fireEvent.click(dinner)
+    expect(dinner).toHaveAttribute('aria-pressed', 'true')
+    expect(within(screen.getByRole('link', { name: /Burger/ })).getByText('Aftensmad')).toBeVisible()
+    expect(screen.queryByRole('heading', { name: 'Apple soup' })).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /filtre/i }))
+    const select = screen.getByRole('combobox', { name: /opskriftstype/i })
+    expect(within(select).getByRole('option', { name: 'Aftensmad' })).toHaveValue('Dinner')
+    expect(select).toHaveValue('Dinner')
+
+    auth.locale = 'nl'
+    view.rerender(<MemoryRouter><RecipeListPage /></MemoryRouter>)
+    expect(within(row).getByRole('button', { name: 'Avondeten' })).toHaveAttribute('aria-pressed', 'true')
+    expect(within(row).getByRole('button', { name: 'Taart' })).toBeVisible()
+    expect(within(select).getByRole('option', { name: 'Avondeten' })).toHaveValue('Dinner')
+    expect(select).toHaveValue('Dinner')
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Avondeten' } })
+    expect(screen.getByRole('heading', { name: 'Burger' })).toBeVisible()
+  })
+
   it('filters by Spices using its icon and returns to all recipes', async () => {
     types.list.mockResolvedValue([{ id: 8, name: 'Spices' }])
     types.extraRecipes = [{ id: 9, name: 'Taco seasoning', tags: [], recipe_types: ['Spices'] }]

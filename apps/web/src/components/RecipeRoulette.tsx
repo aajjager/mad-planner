@@ -2,7 +2,7 @@ import { useId, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Recipe } from '../api/recipes'
 import { useAuth } from '../auth/AuthContext'
-import { localeTag, translator } from '../i18n'
+import { localeTag, recipeTypeLabel, translator } from '../i18n'
 import { AppIcon } from './AppIcon'
 import './RecipeRoulette.css'
 
@@ -66,7 +66,7 @@ export function RecipeRoulette({ recipes, recipeTypes, publicRecipes, rememberPo
         <label className="field"><span>{t('recipeTypeFilter')}</span>
           <select value={selectedType} onChange={(event) => { setType(event.target.value); setPickedId(undefined) }}>
             <option value="">{t('allRecipeTypes')}</option>
-            {recipeTypes.map((name) => <option key={name}>{name}</option>)}
+            {recipeTypes.map((name) => <option key={name} value={name}>{recipeTypeLabel(name, t)}</option>)}
           </select>
         </label>
         <label className="field"><span>{t('rouletteTime')}</span>

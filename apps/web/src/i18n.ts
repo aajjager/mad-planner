@@ -1,6 +1,10 @@
 import type { Account } from './api/auth'
 
 const en = {
+  typeBakeOff: 'Bake-off', typeBeverage: 'Beverage', typeBeverages: 'Beverages', typeBread: 'Bread',
+  typeBreakfast: 'Breakfast', typeCake: 'Cake', typeDessert: 'Dessert', typeDinner: 'Dinner',
+  typeLunch: 'Lunch', typeSnack: 'Snack', typeSoup: 'Soup', typeSpices: 'Spices',
+  removeRecipeTypeConfirm: 'Remove the recipe type “{name}”?',
   recipeRoulette: 'Recipe roulette', rouletteClose: 'Close roulette', rouletteTime: 'Recipe time',
   rouletteAnyTime: 'Any time', rouletteShort: 'Short · up to 30 min', rouletteMedium: 'Medium · 31–60 min', rouletteLong: 'Long · over 60 min',
   rouletteMinRating: 'Minimum rating', rouletteAnyRating: 'Any rating', rouletteSpin: 'Spin', rouletteSpinAgain: 'Spin again',
@@ -212,6 +216,21 @@ Object.assign(da, { importCookBook: 'Importér CookBook', cookBookImportHelp: 'U
 Object.assign(nl, { importCookBook: 'CookBook importeren', cookBookImportHelp: 'Upload een YAML-ZIP van CookBook Manager, controleer de recepten, sla duplicaten over en kies wat je importeert.', cookBookZip: 'CookBook YAML-ZIP', previewArchive: 'Archief bekijken', recipesFound: 'recepten gevonden', duplicatesSkipped: 'bestaande recepten overgeslagen', noDuplicates: 'Geen dubbele namen gevonden.', fallbackRecipeType: 'Type voor niet-geclassificeerde recepten', fallbackRecipeTypeHelp: 'Wordt alleen gebruikt wanneer CookBook geen recepttype aangeeft.', alreadyExists: 'Bestaat al in dit gezin', selectedForImport: 'geselecteerd voor import', importing: 'Importeren', importSelected: 'Geselecteerde recepten importeren' })
 Object.assign(da, { updates: 'Opdateringer', whatsNew: 'Nyheder', updatesIntro: 'Se den version, der er installeret på denne server, og hvilke forbedringer den indeholder.', currentVersion: 'Nuværende version', installed: 'Installeret', releaseSummary: 'Denne udviklingsversion indeholder de seneste færdige forbedringer til Plain Food.' })
 Object.assign(nl, { updates: 'Updates', whatsNew: 'Wat is er nieuw', updatesIntro: 'Bekijk de versie die op deze server is geïnstalleerd en de verbeteringen die erbij horen.', currentVersion: 'Huidige versie', installed: 'Geïnstalleerd', releaseSummary: 'Deze ontwikkelversie bevat de nieuwste voltooide verbeteringen voor Plain Food.' })
+Object.assign(da, {
+  typeBakeOff: 'Bag-selv', typeBeverage: 'Drikkevare', typeBeverages: 'Drikkevarer', typeBread: 'Brød',
+  typeBreakfast: 'Morgenmad', typeCake: 'Kage', typeDessert: 'Dessert', typeDinner: 'Aftensmad',
+  typeLunch: 'Frokost', typeSnack: 'Snack', typeSoup: 'Suppe', typeSpices: 'Krydderier',
+  recipeTypeFilter: 'Opskriftstype', allRecipeTypes: 'Alle opskriftstyper',
+  removeRecipeTypeConfirm: 'Fjern opskriftstypen “{name}”?',
+})
+Object.assign(nl, {
+  typeBakeOff: 'Afbak', typeBeverage: 'Drank', typeBeverages: 'Dranken', typeBread: 'Brood',
+  typeBreakfast: 'Ontbijt', typeCake: 'Taart', typeDessert: 'Nagerecht', typeDinner: 'Avondeten',
+  typeLunch: 'Lunch', typeSnack: 'Snack', typeSoup: 'Soep', typeSpices: 'Specerijen',
+  recipeTypeFilter: 'Recepttype', allRecipeTypes: 'Alle recepttypen',
+  removeRecipeTypeConfirm: 'Recepttype “{name}” verwijderen?',
+})
+
 const messages = { en, da, nl }
 Object.assign(da, {
   ingredientAmount: 'Mængde', ingredientNoUnit: 'Ingen enhed', ingredientMoreDetails: 'Flere detaljer',
@@ -326,6 +345,18 @@ Object.assign(nl, {
   rouletteNoMatches: 'Geen recepten gevonden. Pas je keuzes aan en probeer opnieuw.', rouletteOpen: 'Recept openen',
 })
 export const translator = (locale: Account['locale'] | undefined) => (key: MessageKey): string => messages[locale || 'en'][key]
+
+const recipeTypeKeys = new Map<string, MessageKey>([
+  ['bake-off', 'typeBakeOff'], ['beverage', 'typeBeverage'], ['beverages', 'typeBeverages'], ['bread', 'typeBread'],
+  ['breakfast', 'typeBreakfast'], ['cake', 'typeCake'], ['dessert', 'typeDessert'], ['dinner', 'typeDinner'],
+  ['lunch', 'typeLunch'], ['snack', 'typeSnack'], ['soup', 'typeSoup'], ['spices', 'typeSpices'],
+])
+
+export function recipeTypeLabel(name: string, t: ReturnType<typeof translator>): string {
+  const key = recipeTypeKeys.get(name.trim().toLowerCase())
+  return key ? t(key) : name
+}
+
 export const localeTag = (locale: Account['locale'] | undefined): string => ({ en: 'en-GB', da: 'da-DK', nl: 'nl-NL' })[locale || 'en']
 export const rememberedLocale = (): Account['locale'] => { const saved = window.localStorage.getItem('madplanner-locale'); if (saved === 'da' || saved === 'nl') return saved; return navigator.language.toLowerCase().startsWith('da') ? 'da' : navigator.language.toLowerCase().startsWith('nl') ? 'nl' : 'en' }
 export const rememberLocale = (locale: Account['locale']): void => { window.localStorage.setItem('madplanner-locale', locale); document.documentElement.lang = locale }

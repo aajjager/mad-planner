@@ -4,6 +4,10 @@ All notable user-visible changes are recorded here. Versions use year since 2026
 
 ## 0.12.2 — December 2026, week 2
 
+### Bug fixes
+
+- Show built-in recipe type names in your selected language on filter icons, recipe cards, and recipe forms.
+
 ### Features
 
 - Use the Spices recipe type and its spice jar icon to tag and filter spice blends.
