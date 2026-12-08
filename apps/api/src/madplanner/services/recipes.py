@@ -1,12 +1,15 @@
 import json
+from hashlib import sha256
+from urllib.parse import urldefrag
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from madplanner.recipe_text import instruction_text
 
-from madplanner.models import Family, Recipe, RecipeIngredient, RecipeInstruction, RecipeType
+from madplanner.models import Family, Recipe, RecipeActivity, RecipeIngredient, RecipeInstruction, RecipeType
 from madplanner.ingredients import parse_ingredient
 from madplanner.repositories.recipes import RecipeRepository
+from madplanner.services.achievements import find_activity, qualifying_criteria
 from madplanner.services.allergens import detect_allergens
 from madplanner.services.nutrition import nutrition_for_recipe
 from madplanner.schemas.recipe import (
@@ -54,10 +57,40 @@ class RecipeService:
         recipe = self.repository.get(recipe_id)
         return self._to_response(recipe) if recipe else None
 
-    def create_recipe(self, data: RecipeWrite) -> RecipeResponse:
+    def create_recipe(
+        self, data: RecipeWrite, *, import_kind: str | None = None, request_id: str | None = None,
+        record_activity: bool = True,
+    ) -> RecipeResponse:
+        key = f"request:{request_id}" if request_id else None
+        if import_kind == "website" and data.source_url:
+            source, _ = urldefrag(str(data.source_url))
+            key = "url:" + sha256(source.encode()).hexdigest()[:48]
+        if key and (existing := self._find_saved_request(key)) is not None:
+            return self._to_response(existing)
         recipe = Recipe()
         self._apply(recipe, data)
-        return self._to_response(self.repository.add(recipe))
+        activity = self._added_activity(recipe, imported=import_kind is not None, key=key) if record_activity else None
+        try:
+            saved = self.repository.add(recipe, activity)
+        except IntegrityError:
+            self.repository.session.rollback()
+            saved = self._find_saved_request(key) if key else None
+            if saved is None:
+                raise
+        return self._to_response(saved)
+
+    def _find_saved_request(self, key: str) -> Recipe | None:
+        record = find_activity(self.repository.session, self.repository.family_id, self.user_id, "added", key)
+        if record is None:
+            return None
+        recipe = self.repository.get_owned(record.recipe_id)
+        if recipe is None:
+            raise ValueError("This request already saved a recipe that has since been deleted")
+        return recipe
+
+    def _added_activity(self, recipe: Recipe, *, imported: bool, key: str | None = None) -> RecipeActivity:
+        return RecipeActivity(family_id=self.repository.family_id, user_id=self.user_id, kind="added",
+                              activity_key=key, imported=imported, criteria=qualifying_criteria(recipe))
 
     def replace_recipe(self, recipe_id: int, data: RecipeWrite) -> RecipeResponse | None:
         recipe = self.repository.get_owned(recipe_id)
@@ -158,6 +191,7 @@ class RecipeService:
                       cooking_time_minutes=source.cooking_time_minutes, total_time_minutes=source.total_time_minutes,
                       cuisine=source.cuisine, category=source.category, nutrition=source.nutrition, meal_types=list(source.meal_types or []),
                       is_public=False, imported_from_recipe_id=recipe_id)
+        copy.recipe_types.extend(self.repository.get_recipe_types([item.name for item in source.recipe_types]))
         copy.tags.extend(self.repository.get_or_create_tag(tag.name) for tag in source.tags)
         for position, item in enumerate(source.ingredients, 1):
             ingredient = self.repository.get_or_create_ingredient(item.ingredient.name) if item.ingredient else None
@@ -165,7 +199,7 @@ class RecipeService:
             copy.ingredients.append(RecipeIngredient(position=position, raw_text=item.raw_text, quantity=item.quantity, quantity_max=item.quantity_max, preparation=item.preparation, notes=item.notes, ingredient=ingredient, unit=unit))
         copy.instructions.extend(RecipeInstruction(position=index, text=item.text) for index, item in enumerate(source.instructions, 1))
         try:
-            saved = self.repository.add(copy)
+            saved = self.repository.add(copy, self._added_activity(source, imported=True))
         except IntegrityError:
             self.repository.session.rollback()
             # Another request may have saved the same source for this family.
@@ -224,7 +258,7 @@ class RecipeService:
         if recipe.id is not None:
             self.repository.clear_contents(recipe)
 
-        values = data.model_dump(exclude={"ingredients", "instructions", "tags", "recipe_types"})
+        values = data.model_dump(exclude={"ingredients", "instructions", "tags", "recipe_types", "import_kind", "request_id"})
         for url_field in ("image_url", "source_url"):
             if values[url_field] is not None:
                 values[url_field] = str(values[url_field])

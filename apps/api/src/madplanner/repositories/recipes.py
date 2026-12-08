@@ -3,7 +3,7 @@ from __future__ import annotations
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, selectinload
 
-from madplanner.models import Ingredient, Recipe, RecipeIngredient, RecipeRating, RecipeType, Tag, Unit
+from madplanner.models import Ingredient, Recipe, RecipeActivity, RecipeIngredient, RecipeRating, RecipeType, Tag, Unit
 from madplanner.models.ingredient import UnitDimension
 
 
@@ -47,9 +47,14 @@ class RecipeRepository:
             Recipe.family_id == self.family_id, Recipe.name == name,
         ).options(*self._load_options()).order_by(Recipe.id)))
 
-    def add(self, recipe: Recipe) -> Recipe:
+    def add(self, recipe: Recipe, activity: RecipeActivity | None = None) -> Recipe:
         recipe.family_id = self.family_id
         self.session.add(recipe)
+        if activity is not None:
+            self.session.flush()
+            activity.recipe_id = recipe.id
+            activity.activity_key = activity.activity_key or f"recipe:{recipe.id}"
+            self.session.add(activity)
         self.session.commit()
         stored = self.get(recipe.id)
         assert stored is not None

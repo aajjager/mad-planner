@@ -13,6 +13,7 @@ import { GroceryListPage } from './pages/GroceryListPage'
 import { AuthProvider, useAuth } from './auth/AuthContext'
 import { AccountAccessPage } from './pages/AccountAccessPage'
 import { FamilyPage } from './pages/FamilyPage'
+import { AchievementsPage } from './pages/AchievementsPage'
 import { InvitationPage } from './pages/InvitationPage'
 import { AdminPage } from './pages/AdminPage'
 import { ScanRecipePage } from './pages/ScanRecipePage'
@@ -80,6 +81,7 @@ function ApplicationShell() {
             <Route path="/planner" element={<PlannerPage />} />
             <Route path="/grocery-list" element={<GroceryListPage />} />
             <Route path="/family" element={<FamilyPage onOpenGuide={openGuide} />} />
+            <Route path="/achievements" element={<AchievementsPage />} />
             <Route path="/updates" element={<UpdatesPage />} />
             <Route path="/admin" element={<AdminPage />} />
             <Route path="*" element={<Navigate to="/recipes" replace />} />

@@ -1,5 +1,6 @@
-import { type FormEvent, useEffect, useState } from 'react'
+import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { recipeRequestId } from '../utils/recipeRequestId'
 import { listRecipeTypes, type RecipeType } from '../api/auth'
 import { useAuth } from '../auth/AuthContext'
 import { recipeTypeLabel, translator } from '../i18n'
@@ -9,6 +10,7 @@ import './ImportRecipePage.css'
 export function ImportRecipePage() {
   const { account } = useAuth(); const t = translator(account?.locale)
   const navigate = useNavigate()
+  const requestId = useRef<string | null>(null)
   const [url, setUrl] = useState('')
   const [preview, setPreview] = useState<ImportedRecipePreview | null>(null)
   const [recipeTypes, setRecipeTypes] = useState<RecipeType[]>([])
@@ -17,7 +19,7 @@ export function ImportRecipePage() {
   const [error, setError] = useState('')
 
   useEffect(() => { listRecipeTypes().then(setRecipeTypes).catch((reason) => setError(reason.message)) }, [])
-  async function load(event: FormEvent) { event.preventDefault(); setBusy(true); setError(''); try { const next = await previewRecipeImport(url); setPreview(next); setSelectedTypes(next.suggested_recipe_types) } catch (reason) { setError(reason instanceof Error ? reason.message : t('importFailed')) } finally { setBusy(false) } }
+  async function load(event: FormEvent) { event.preventDefault(); setBusy(true); setError(''); try { const next = await previewRecipeImport(url); requestId.current = null; setPreview(next); setSelectedTypes(next.suggested_recipe_types) } catch (reason) { setError(reason instanceof Error ? reason.message : t('importFailed')) } finally { setBusy(false) } }
   const updateLines = (field: 'ingredients' | 'instructions', value: string) => setPreview((current) => current ? { ...current, [field]: value.split('\n').map((line) => line.trim()).filter(Boolean) } : current)
   const toggleType = (name: string) => setSelectedTypes((current) => current.includes(name) ? current.filter((item) => item !== name) : [...current, name])
 
@@ -25,7 +27,7 @@ export function ImportRecipePage() {
     if (!preview || selectedTypes.length === 0) return
     setBusy(true); setError('')
     const mealTypes = [...new Set(recipeTypes.filter((item) => selectedTypes.includes(item.name)).map((item) => item.meal_type).filter((item): item is NonNullable<typeof item> => item !== null))]
-    try { const recipe = await createRecipe({ name: preview.name, description: preview.description || undefined, image_url: preview.image_url || undefined, source_url: preview.source_url, author: preview.author || undefined, servings: parseServingCount(preview.servings), preparation_time_minutes: preview.preparation_time_minutes ?? undefined, cooking_time_minutes: preview.cooking_time_minutes ?? undefined, total_time_minutes: preview.total_time_minutes ?? undefined, cuisine: preview.cuisine || undefined, category: preview.category || undefined, nutrition: preview.nutrition || undefined, tags: preview.category ? preview.category.split(',').map((tag) => tag.trim()).filter(Boolean) : [], recipe_types: selectedTypes, meal_types: mealTypes, ingredients: preview.ingredients.map((raw_text) => ({ raw_text })), instructions: preview.instructions.map((text) => ({ text })) }); navigate(`/recipes/${recipe.id}`) }
+    try { const recipe = await createRecipe({ import_kind: 'website', request_id: requestId.current ??= recipeRequestId(), name: preview.name, description: preview.description || undefined, image_url: preview.image_url || undefined, source_url: preview.source_url, author: preview.author || undefined, servings: parseServingCount(preview.servings), preparation_time_minutes: preview.preparation_time_minutes ?? undefined, cooking_time_minutes: preview.cooking_time_minutes ?? undefined, total_time_minutes: preview.total_time_minutes ?? undefined, cuisine: preview.cuisine || undefined, category: preview.category || undefined, nutrition: preview.nutrition || undefined, tags: preview.category ? preview.category.split(',').map((tag) => tag.trim()).filter(Boolean) : [], recipe_types: selectedTypes, meal_types: mealTypes, ingredients: preview.ingredients.map((raw_text) => ({ raw_text })), instructions: preview.instructions.map((text) => ({ text })) }); navigate(`/recipes/${recipe.id}`) }
     catch (reason) { setError(reason instanceof Error ? reason.message : t('saveFailed')); setBusy(false) }
   }
 
