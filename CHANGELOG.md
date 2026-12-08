@@ -12,6 +12,10 @@ All notable user-visible changes are recorded here. Versions use year since 2026
 
 - Use the Spices recipe type and its spice jar icon to tag and filter spice blends.
 
+### Improvements
+
+- See the selected recipe’s photo in Recipe roulette and open it from a matching icon button beside Add recipe in the top bar.
+
 ## 0.12.1 — December 2026, week 1
 
 ### Bug fixes

@@ -58,6 +58,33 @@ describe('App', () => {
     expect(screen.queryAllByRole('link', { name: 'Add recipe' })).toHaveLength(canAdd ? 1 : 0)
   })
 
+  it.each(['/recipes', '/recipes/public'])('puts Roulette beside Add recipe on %s', async (path) => {
+    window.history.pushState({}, '', path)
+    const recipes = [{ id: 8, name: 'Roast chicken', tags: [], recipe_types: ['Dinner'], owned_by_current_family: true }]
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+      const url = String(input)
+      return Promise.resolve(authResponse(input) ?? jsonResponse(/\/api\/v1\/recipes(?:\/public)?$/.test(url) ? recipes : []))
+    })
+    render(<App />)
+    const header = within(await screen.findByRole('banner'))
+    const roulette = await header.findByRole('button', { name: 'Recipe roulette' })
+    const add = header.getByRole('link', { name: 'Add recipe' })
+    expect(roulette).toHaveClass('header-icon-button')
+    expect(add).toHaveClass('header-icon-button')
+    expect(roulette.closest('.header-recipe-actions')).toBe(add.closest('.header-recipe-actions'))
+    expect(within(screen.getByRole('main')).queryByRole('button', { name: 'Recipe roulette' })).not.toBeInTheDocument()
+
+    fireEvent.click(roulette)
+    const dialog = screen.getByRole('dialog', { name: 'Recipe roulette' })
+    expect(roulette).toHaveAttribute('aria-controls', dialog.id)
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Spin' }))
+    expect(within(dialog).getByRole('heading', { name: 'Roast chicken' })).toBeVisible()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Close roulette' }))
+    fireEvent.click(add)
+    await screen.findByRole('heading', { name: 'How would you like to add a recipe?' })
+    expect(header.queryByRole('button', { name: 'Recipe roulette' })).not.toBeInTheDocument()
+  })
+
   it('switches recipe collections with a consistent navigation bar', async () => {
     window.history.pushState({}, '', '/recipes')
     vi.spyOn(globalThis, 'fetch').mockImplementation((input) => Promise.resolve(authResponse(input) ?? jsonResponse([])))

@@ -28,7 +28,7 @@ const show = () => render(<MemoryRouter><RecipeListPage /></MemoryRouter>)
 describe('recipe roulette', () => {
   beforeEach(() => {
     types.extraRecipes = [
-      { id: 3, name: 'Risotto', tags: [], recipe_types: ['Dinner'], preparation_time_minutes: 10, cooking_time_minutes: 21, family_rating: 4.5 },
+      { id: 3, name: 'Risotto', tags: [], recipe_types: ['Dinner'], image_url: '/media/risotto.jpg', preparation_time_minutes: 10, cooking_time_minutes: 21, family_rating: 4.5 },
       { id: 4, name: 'Sunday roast', tags: [], recipe_types: ['Dinner'], total_time_minutes: 61, family_rating: 5 },
       { id: 5, name: 'Lemonade', tags: [], recipe_types: ['Beverages'] },
       { id: 6, name: 'Stew', tags: [], recipe_types: ['Dinner'], total_time_minutes: 60 },
@@ -51,14 +51,19 @@ describe('recipe roulette', () => {
     spin()
     expect(roulette.getByRole('status')).toHaveTextContent('Risotto')
     expect(roulette.getByRole('status')).toHaveTextContent('31 min')
+    expect(within(roulette.getByRole('status')).getByAltText('')).toHaveAttribute('src', '/media/risotto.jpg')
     expect(roulette.getByRole('link', { name: 'Open recipe' })).toHaveAttribute('href', '/recipes/3')
 
     fireEvent.change(time, { target: { value: 'rouletteLong' } })
     spin()
-    expect(roulette.getByRole('status')).toHaveTextContent('Sunday roast')
+    const result = roulette.getByRole('status')
+    expect(result).toHaveTextContent('Sunday roast')
+    expect(within(result).queryByAltText('')).not.toBeInTheDocument()
+    expect(result.querySelector('.recipe-card__image > svg')).toHaveAttribute('aria-hidden', 'true')
     fireEvent.change(time, { target: { value: 'rouletteShort' } })
     spin()
-    expect(roulette.getByRole('status')).toHaveTextContent('No recipes match')
+    expect(result).toHaveTextContent('No recipes match')
+    expect(result.querySelector('.recipe-card__image')).not.toBeInTheDocument()
     fireEvent.change(rating, { target: { value: '3' } })
     spin()
     expect(roulette.getByRole('status')).toHaveTextContent('Burger')

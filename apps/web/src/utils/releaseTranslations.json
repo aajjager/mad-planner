@@ -1,4 +1,8 @@
 {
+  "See the selected recipe’s photo in Recipe roulette and open it from a matching icon button beside Add recipe in the top bar.": {
+    "da": "Se billedet af den valgte opskrift i Opskriftsroulette, som du åbner med en matchende ikonknap ved siden af Tilføj opskrift i topbjælken.",
+    "nl": "Bekijk de foto van het gekozen recept in Receptenroulette, die je opent via een bijpassende pictogramknop naast Recept toevoegen in de bovenbalk."
+  },
   "Show built-in recipe type names in your selected language on filter icons, recipe cards, and recipe forms.": {
     "da": "Vis navnene på de indbyggede opskriftstyper på dit valgte sprog på filterikoner, opskriftskort og opskriftsformularer.",
     "nl": "Toon ingebouwde recepttypen in je gekozen taal bij filtericonen, op receptkaarten en in receptformulieren."

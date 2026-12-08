@@ -26,6 +26,7 @@ import { FeedbackAnswerBadge } from './components/FeedbackAnswerBadge'
 import { BrandMark } from './components/BrandMark'
 import { FeedbackCompletionNotifier } from './components/FeedbackCompletionNotifier'
 import { RecipeBrowseMemory } from './components/RecipeBrowseMemory'
+import { RecipeActionsTargetContext } from './utils/recipeActionsTarget'
 import { MobileNavigationViewport } from './components/MobileNavigationViewport'
 import { RecipeTimerProvider } from './components/RecipeTimer'
 import { WelcomeGuide } from './components/WelcomeGuide'
@@ -37,12 +38,14 @@ function ApplicationShell() {
   const [guide, setGuide] = useState<{ startAt: WelcomeGuideStart; run: number } | null>(null)
   const canEditRecipes = account?.role === 'owner' || account?.role === 'editor'
   const t = translator(account?.locale)
+  const [recipeActionsTarget, setRecipeActionsTarget] = useState<HTMLSpanElement | null>(null)
 
   function openGuide(startAt: WelcomeGuideStart) {
     setGuide((current) => ({ startAt, run: (current?.run ?? 0) + 1 }))
     if (startAt === 'family') navigate(familyGuidePath)
   }
   return (
+    <RecipeActionsTargetContext.Provider value={recipeActionsTarget}>
       <div className="app-shell">
         <header className="site-header">
           <Link className="brand" to="/recipes"><BrandMark /><span>Plain Food</span></Link>
@@ -50,9 +53,12 @@ function ApplicationShell() {
           <div className="account-menu">
             <Link className="account-link" to="/family">{account?.display_name} · {account?.family_name}<FeedbackAnswerBadge /></Link>
             {account?.role === 'owner' && <Link className="account-link" to="/admin">{t('admin')}</Link>}
-            {canEditRecipes && <Link className="header-add-recipe" to="/recipes/add" aria-label={t('addRecipe')} title={t('addRecipe')}>
-              <AppIcon name="plus" />
-            </Link>}
+            <div className="header-recipe-actions">
+              <span ref={setRecipeActionsTarget} />
+              {canEditRecipes && <Link className="header-icon-button header-add-recipe" to="/recipes/add" aria-label={t('addRecipe')} title={t('addRecipe')}>
+                <AppIcon name="plus" />
+              </Link>}
+            </div>
             <button className="text-button" onClick={() => void logout()}>{t('signOut')}</button>
           </div>
         </header>
@@ -94,6 +100,7 @@ function ApplicationShell() {
           </nav>
         </MobileNavigationViewport>
       </div>
+    </RecipeActionsTargetContext.Provider>
   )
 }
 
