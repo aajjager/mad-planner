@@ -5,6 +5,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, HttpUrl, model_validator
 
 from madplanner.models.ingredient import UnitDimension
+from madplanner.schemas.allergens import Allergen
 
 RecipeMealType = Literal["breakfast", "lunch", "dinner"]
 
@@ -112,6 +113,7 @@ class RecipeResponse(BaseModel):
     imported_from_public: bool = False
     saved_copy_id: int | None = None
     ingredients: list[RecipeIngredientResponse]
+    detected_allergens: list[Allergen] = Field(default_factory=list)
     instructions: list[RecipeInstructionResponse]
     created_at: datetime
     updated_at: datetime

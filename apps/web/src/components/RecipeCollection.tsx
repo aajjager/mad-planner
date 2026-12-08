@@ -3,6 +3,8 @@ import type { Recipe } from '../api/recipes'
 import { useAuth } from '../auth/AuthContext'
 import { translator } from '../i18n'
 import { useRecipeBrowseMemory, type RecipeBrowseFilters, type RecipeCollectionScope } from '../utils/recipeBrowseMemory'
+import { hasExcludedAllergen } from '../utils/recipeAllergens'
+import { AllergenFilters } from './AllergenIcons'
 import { AppIcon } from './AppIcon'
 import { RangeFilter } from './RangeFilter'
 import { RecipeRoulette } from './RecipeRoulette'
@@ -13,7 +15,7 @@ const cardSizeKey = 'madplanner.recipeCardSize'
 const defaultFilters: RecipeBrowseFilters = {
   filtersOpen: false, search: '', tag: '', cuisine: '', recipeType: '', sort: 'name',
   ratingLow: 0, ratingHigh: 5, includeUnrated: true,
-  calorieLow: 0, calorieHigh: null, includeUnknownCalories: true, hideOwn: false,
+  calorieLow: 0, calorieHigh: null, includeUnknownCalories: true, hideOwn: false, excludedAllergens: [],
 }
 
 function recipeCalories(recipe: Recipe): number | null {
@@ -53,7 +55,7 @@ export function RecipeCollection({ recipes, scope, configuredTypes = [], empty, 
     } catch { return 1 }
   })
   const sizeLabels = [t('recipeSizeCompact'), t('recipeSizeComfortable'), t('recipeSizeLarge')]
-  const { filtersOpen, search, tag, cuisine, recipeType, sort, ratingLow, ratingHigh, includeUnrated, calorieLow, calorieHigh, includeUnknownCalories, hideOwn } = filters
+  const { filtersOpen, search, tag, cuisine, recipeType, sort, ratingLow, ratingHigh, includeUnrated, calorieLow, calorieHigh, includeUnknownCalories, hideOwn, excludedAllergens } = filters
 
   function updateFilters(change: Partial<RecipeBrowseFilters>) {
     setFilters((current) => ({ ...current, ...change }))
@@ -88,9 +90,10 @@ export function RecipeCollection({ recipes, scope, configuredTypes = [], empty, 
   const effectiveCalorieHigh = Math.min(calorieHigh ?? calorieCeiling, calorieCeiling)
   const effectiveCalorieLow = Math.min(calorieLow, effectiveCalorieHigh)
   const ratingFilterActive = sort === 'rating' || ratingLow > 0 || ratingHigh < 5 || !includeUnrated
-  const filterActive = Boolean(tag || cuisine || recipeType || ratingFilterActive || calorieLow > 0 || calorieHigh !== null || !includeUnknownCalories || hideOwn)
+  const filterActive = Boolean(tag || cuisine || recipeType || ratingFilterActive || calorieLow > 0 || calorieHigh !== null || !includeUnknownCalories || hideOwn || excludedAllergens.length)
   const query = search.trim().toLocaleLowerCase()
-  const availableRecipes = isPublic && hideOwn ? recipes.filter((recipe) => !recipe.owned_by_current_family) : recipes
+  const availableRecipes = recipes.filter((recipe) =>
+    !(isPublic && hideOwn && recipe.owned_by_current_family) && !hasExcludedAllergen(recipe, excludedAllergens))
   const rememberPosition = () => memory.rememberPosition(window.scrollY)
   const visible = availableRecipes.filter((recipe) => {
     if (tag && !recipe.tags.includes(tag)) return false
@@ -133,6 +136,7 @@ export function RecipeCollection({ recipes, scope, configuredTypes = [], empty, 
         </button>
       </div>
       <div id={panelId} hidden={!filtersOpen}>
+        <AllergenFilters excluded={excludedAllergens} onChange={(value) => updateFilters({ excludedAllergens: value })} t={t} />
         <div className="library-tools">
           {isPublic && <div className="collection-filter-extras">
             <label className="range-missing">

@@ -240,6 +240,35 @@ describe('App', () => {
 
   })
 
+  it('applies planner allergen exclusions to the picker and requests review of filtered suggestions', async () => {
+    window.history.pushState({}, '', '/planner?week=2027-03-15')
+    const recipes = [
+      { id: 23, name: 'Rice bowl', tags: [], ingredients: [], detected_allergens: ['sesame'] },
+      { id: 24, name: 'Cream pasta', tags: [], ingredients: [], detected_allergens: ['gluten', 'milk'] },
+    ]
+    const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input)
+      if (url.includes('/family/settings')) return jsonResponse({ ...familySettings, planning_suggestion_mode: 'auto', enabled_meal_types: ['dinner'] })
+      if (url.includes('/meal-plans/week/suggestions')) return jsonResponse({ options: [{
+        id: 'option-1', suggestions: [{ meal_date: '2027-03-15', meal_type: 'dinner', recipe: recipes[0], reasons: [], is_leftover: false }],
+      }] })
+      if (url.includes('/meal-plans/week')) return jsonResponse({ entries: [], exclusions: [] })
+      if (url.endsWith('/recipes')) return jsonResponse(recipes)
+      return authResponse(input) ?? jsonResponse([])
+    })
+    render(<App />)
+    const filters = within(await screen.findByRole('group', { name: 'Hide detected allergens' }))
+    fireEvent.click(filters.getByRole('button', { name: 'Gluten' }))
+    fireEvent.focus(screen.getByRole('combobox', { name: /^Monday dinner$/i }))
+    expect(screen.getByRole('option', { name: 'Rice bowl' })).toBeVisible()
+    expect(screen.queryByRole('option', { name: 'Cream pasta' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Suggest my week' }))
+    expect(await screen.findByRole('button', { name: 'Apply suggestions' })).toBeEnabled()
+    expect(screen.getByText(/Check the full ingredient list/)).toBeVisible()
+    expect(fetch).toHaveBeenCalledWith('/api/v1/meal-plans/week/suggestions?week_start=2027-03-15', expect.objectContaining({ body: expect.stringContaining('"excluded_allergens":["gluten"]') }))
+    expect(fetch.mock.calls.some(([, init]) => init?.method === 'PUT')).toBe(false)
+  })
+
   it('offers a personal cooking timer melody to family members', async () => {
     window.history.pushState({}, '', '/family')
     vi.spyOn(globalThis, 'fetch').mockImplementation((input) => Promise.resolve(

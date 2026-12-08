@@ -1,6 +1,14 @@
 import type { Account } from './api/auth'
 
 const en = {
+  allergenPossible: 'Possible allergens', allergenNoMatches: 'No allergen matches in the ingredient text.',
+  allergenReview: 'Check the full ingredient list, package labels and possible cross-contact before serving.',
+  allergenFilter: 'Hide detected allergens',
+  allergenFilterHelp: 'Tap an allergen to hide recipes that flag it. Check ingredients and package labels for any recipe you choose.',
+  allergenNoSuggestions: 'No new meals match your current filters.',
+  allergen_gluten: 'Gluten', allergen_milk: 'Milk / lactose', allergen_nuts: 'Tree nuts', allergen_peanuts: 'Peanuts',
+  allergen_eggs: 'Eggs', allergen_soy: 'Soy', allergen_sesame: 'Sesame', allergen_fish: 'Fish', allergen_crustaceans: 'Crustaceans',
+  allergen_molluscs: 'Molluscs', allergen_celery: 'Celery', allergen_mustard: 'Mustard', allergen_lupin: 'Lupin', allergen_sulphites: 'Sulphites',
   recipeRoulette: 'Recipe roulette', rouletteClose: 'Close roulette', rouletteTime: 'Recipe time',
   rouletteAnyTime: 'Any time', rouletteShort: 'Short · up to 30 min', rouletteMedium: 'Medium · 31–60 min', rouletteLong: 'Long · over 60 min',
   rouletteMinRating: 'Minimum rating', rouletteAnyRating: 'Any rating', rouletteSpin: 'Spin', rouletteSpinAgain: 'Spin again',
@@ -324,6 +332,26 @@ Object.assign(nl, {
   rouletteAnyTime: 'Elke duur', rouletteShort: 'Kort · tot 30 min', rouletteMedium: 'Gemiddeld · 31–60 min', rouletteLong: 'Lang · meer dan 60 min',
   rouletteMinRating: 'Minimale beoordeling', rouletteAnyRating: 'Elke beoordeling', rouletteSpin: 'Kies een recept', rouletteSpinAgain: 'Opnieuw kiezen',
   rouletteNoMatches: 'Geen recepten gevonden. Pas je keuzes aan en probeer opnieuw.', rouletteOpen: 'Recept openen',
+})
+Object.assign(da, {
+  allergenPossible: 'Mulige allergener', allergenNoMatches: 'Ingen allergener fundet i ingrediensteksten.',
+  allergenReview: 'Kontrollér hele ingredienslisten, emballagen og risikoen for krydskontakt før servering.',
+  allergenFilter: 'Skjul fundne allergener',
+  allergenFilterHelp: 'Tryk på et allergen for at skjule opskrifter, hvor det er fundet. Kontrollér ingredienser og emballage på den opskrift, du vælger.',
+  allergenNoSuggestions: 'Ingen nye måltider passer til dine nuværende filtre.',
+  allergen_gluten: 'Gluten', allergen_milk: 'Mælk / laktose', allergen_nuts: 'Nødder', allergen_peanuts: 'Jordnødder',
+  allergen_eggs: 'Æg', allergen_soy: 'Soja', allergen_sesame: 'Sesam', allergen_fish: 'Fisk', allergen_crustaceans: 'Krebsdyr',
+  allergen_molluscs: 'Bløddyr', allergen_celery: 'Selleri', allergen_mustard: 'Sennep', allergen_lupin: 'Lupin', allergen_sulphites: 'Sulfitter',
+})
+Object.assign(nl, {
+  allergenPossible: 'Mogelijke allergenen', allergenNoMatches: 'Geen allergenen gevonden in de ingrediëntentekst.',
+  allergenReview: 'Controleer voor het serveren de volledige ingrediëntenlijst, verpakkingen en mogelijke kruisbesmetting.',
+  allergenFilter: 'Verberg gevonden allergenen',
+  allergenFilterHelp: 'Tik op een allergeen om recepten te verbergen waarin het is gevonden. Controleer de ingrediënten en verpakkingen van je gekozen recept.',
+  allergenNoSuggestions: 'Geen nieuwe maaltijden voldoen aan je huidige filters.',
+  allergen_gluten: 'Gluten', allergen_milk: 'Melk / lactose', allergen_nuts: 'Noten', allergen_peanuts: 'Pinda’s',
+  allergen_eggs: 'Eieren', allergen_soy: 'Soja', allergen_sesame: 'Sesam', allergen_fish: 'Vis', allergen_crustaceans: 'Schaaldieren',
+  allergen_molluscs: 'Weekdieren', allergen_celery: 'Selderij', allergen_mustard: 'Mosterd', allergen_lupin: 'Lupine', allergen_sulphites: 'Sulfieten',
 })
 export const translator = (locale: Account['locale'] | undefined) => (key: MessageKey): string => messages[locale || 'en'][key]
 export const localeTag = (locale: Account['locale'] | undefined): string => ({ en: 'en-GB', da: 'da-DK', nl: 'nl-NL' })[locale || 'en']

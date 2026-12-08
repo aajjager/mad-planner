@@ -7,6 +7,7 @@ from madplanner.recipe_text import instruction_text
 from madplanner.models import Family, Recipe, RecipeIngredient, RecipeInstruction, RecipeType
 from madplanner.ingredients import parse_ingredient
 from madplanner.repositories.recipes import RecipeRepository
+from madplanner.services.allergens import detect_allergens
 from madplanner.services.nutrition import nutrition_for_recipe
 from madplanner.schemas.recipe import (
     RecipeIngredientResponse,
@@ -284,6 +285,7 @@ class RecipeService:
             is_public=recipe.is_public,
             imported_from_public=recipe.imported_from_recipe_id is not None,
             saved_copy_id=saved_copy_id,
+            detected_allergens=detect_allergens(recipe.ingredients),
             ingredients=[RecipeIngredientResponse(
                 id=item.id, position=item.position, raw_text=item.raw_text,
                 ingredient_name=item.ingredient.name if item.ingredient else None,

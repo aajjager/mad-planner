@@ -1,4 +1,5 @@
 import { createContext, useContext, useState } from 'react'
+import type { Allergen } from './recipeAllergens'
 
 export interface RecipeBrowseFilters {
   filtersOpen?: boolean
@@ -6,6 +7,7 @@ export interface RecipeBrowseFilters {
   ratingLow: number; ratingHigh: number; includeUnrated: boolean
   calorieLow: number; calorieHigh: number | null; includeUnknownCalories: boolean
   hideOwn: boolean
+  excludedAllergens: Allergen[]
 }
 
 export type RecipeCollectionScope = 'family' | 'public'

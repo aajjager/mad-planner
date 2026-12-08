@@ -5,6 +5,7 @@ import { listRecipes, type Recipe } from '../api/recipes'
 import { useAuth } from '../auth/AuthContext'
 import { translator } from '../i18n'
 import { RecipeCardImage } from '../components/RecipeCardImage'
+import { AllergenBadges } from '../components/AllergenIcons'
 import { RecipeCollection } from '../components/RecipeCollection'
 import { RecipeLibraryHeader } from '../components/RecipeLibraryHeader'
 
@@ -45,6 +46,7 @@ export function RecipeListPage() {
         <RecipeCardImage recipe={recipe} />
         <div className="recipe-card__body">
           <h2>{recipe.name}</h2>
+          <AllergenBadges detected={recipe.detected_allergens} t={t} compact />
           {types.length > 0 && <div className="tag-list">{types.map((type) => <span className="tag" key={type}>{type}</span>)}</div>}
         </div>
       </Link>}

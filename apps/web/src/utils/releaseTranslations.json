@@ -1,4 +1,8 @@
 {
+  "See possible allergens detected from recipe ingredients, and tap allergen icons to exclude flagged recipes from browsing, Roulette, or meal planning.": {
+    "da": "Se mulige allergener fundet i opskrifternes ingredienser, og tryk på allergenikonerne for at skjule de markerede opskrifter i oversigten, rouletten eller madplanen.",
+    "nl": "Bekijk mogelijke allergenen uit receptingrediënten en tik op de pictogrammen om gemarkeerde recepten te verbergen bij het bladeren, in de roulette of bij het plannen."
+  },
   "Spin Recipe roulette in Your recipes or Public recipes to pick a random recipe by type, duration, and optional minimum rating.": {
     "da": "Brug Opskriftsroulette under Dine opskrifter eller Offentlige opskrifter til at trække en tilfældig opskrift efter type, varighed og eventuel mindste bedømmelse.",
     "nl": "Kies met Receptenroulette in Je recepten of Openbare recepten een willekeurig recept op basis van type, duur en een optionele minimale beoordeling."

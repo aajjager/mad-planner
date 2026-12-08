@@ -24,6 +24,33 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.restoreAllMocks() })
 const show = () => render(<MemoryRouter><RecipeListPage /></MemoryRouter>)
 
+it('crosses out exclusions and hides flagged recipes from the collection and Roulette', async () => {
+  types.extraRecipes = [{ id: 8, name: 'Almond biscuit', tags: [], detected_allergens: ['gluten', 'nuts'] }]
+  show()
+  const badge = within(await screen.findByRole('link', { name: /Almond biscuit/ })).getByRole('list', { name: 'Possible allergens' })
+  expect(badge).toHaveTextContent('Gluten')
+  expect(badge).toHaveTextContent('Tree nuts')
+  fireEvent.click(screen.getByRole('button', { name: 'Filters' }))
+  const filters = within(screen.getByRole('group', { name: 'Hide detected allergens' }))
+  expect(filters.getAllByRole('button')).toHaveLength(14)
+  const nuts = filters.getByRole('button', { name: 'Tree nuts' })
+  fireEvent.click(nuts)
+  expect(nuts).toHaveAttribute('aria-pressed', 'true')
+  expect(nuts.querySelector('.allergen-filters__cross')).toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: /Almond biscuit/ })).not.toBeInTheDocument()
+
+  vi.spyOn(Math, 'random').mockReturnValue(0.99)
+  fireEvent.click(screen.getByRole('button', { name: 'Recipe roulette' }))
+  const roulette = within(screen.getByRole('dialog'))
+  fireEvent.click(roulette.getByRole('button', { name: 'Spin' }))
+  expect(roulette.getByRole('status')).toHaveTextContent('Burger')
+  fireEvent.click(roulette.getByRole('button', { name: 'Close roulette' }))
+  fireEvent.click(nuts)
+  expect(nuts).toHaveAttribute('aria-pressed', 'false')
+  expect(nuts.querySelector('.allergen-filters__cross')).not.toBeInTheDocument()
+  expect(screen.getByRole('link', { name: /Almond biscuit/ })).toBeVisible()
+})
+
 describe('recipe roulette', () => {
   beforeEach(() => {
     types.extraRecipes = [
