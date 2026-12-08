@@ -7,14 +7,32 @@ on:
       - "apps/api/**"
       - "apps/web/**"
       - ".github/workflows/publish-images.yml"
+      - "CHANGELOG.md"
+      - "scripts/sync-changelog.mjs"
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
-  packages: write
 
 jobs:
+  validate-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Check changelog and API release version
+        run: node scripts/sync-changelog.mjs --check
+
   publish:
+    if: github.event_name != 'pull_request'
+    needs: validate-release
+    permissions:
+      contents: read
+      packages: write
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -36,7 +54,7 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository_owner }}/mad-planner-${{ matrix.service }}
           tags: |
-            type=raw,value=latest
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
             type=sha,prefix=sha-
 
       - uses: docker/build-push-action@v6

@@ -7,6 +7,8 @@ import { useAuth } from '../auth/AuthContext'
 import { localeTag, translator } from '../i18n'
 import { RecipePicker } from '../components/RecipePicker'
 import { PlanningPreferencePicker } from '../components/PlanningPreferencePicker'
+import { AllergenBadges, AllergenFilters } from '../components/AllergenIcons'
+import { hasExcludedAllergen, type Allergen } from '../utils/recipeAllergens'
 import './PlannerPage.css'
 
 const allMealTypes: MealType[] = ['breakfast', 'lunch', 'dinner']
@@ -51,6 +53,7 @@ export function PlannerPage() {
   const [selectedMealTypes, setSelectedMealTypes] = useState<MealType[]>(allMealTypes)
   const [familySettings, setFamilySettings] = useState<FamilySettings | null>(null)
   const [preferredTags, setPreferredTags] = useState<string[]>([])
+  const [excludedAllergens, setExcludedAllergens] = useState<Allergen[]>([])
   const [maxTime, setMaxTime] = useState('45')
   const mealTypes = selectedMealTypes
   const days = useMemo(() => Array.from({ length: 7 }, (_, index) => addDays(weekStart, index)), [weekStart])
@@ -62,6 +65,8 @@ export function PlannerPage() {
   ]).filter(usefulPlanningFilter)])].sort((a, b) => a.localeCompare(b)), [recipes])
   const optionTitle = (id: string) => id === 'option-1' ? t('bestMatch') : id === 'option-2' ? t('moreVariety') : t('seasonalMix')
   const optionFocus = (id: string) => id === 'option-1' ? t('bestMatchHelp') : id === 'option-2' ? t('moreVarietyHelp') : t('seasonalMixHelp')
+  const eligibleRecipes = useMemo(() => recipes.filter((recipe) => !hasExcludedAllergen(recipe, excludedAllergens)), [recipes, excludedAllergens])
+  const selectedSuggestions = suggestionOptions?.find((option) => option.id === selectedOptionId)?.suggestions ?? []
 
   useEffect(() => {
     Promise.all([getMealPlanWeek(dateKey(weekStart)), listRecipes(), getFamilySettings()])
@@ -71,6 +76,10 @@ export function PlannerPage() {
 
   function changeWeek(nextWeek: Date) { setState('loading'); setWeekStart(nextWeek); setParams({ week: dateKey(nextWeek) }) }
   function toggleTag(tag: string) { setPreferredTags((current) => current.includes(tag) ? current.filter((item) => item !== tag) : [...current, tag]) }
+  function changeAllergens(value: Allergen[]) {
+    setExcludedAllergens(value)
+    setSuggestionOptions(null)
+  }
 
   async function changeMeal(mealDate: string, mealType: MealType, recipeId: string) {
     if (!canEditPlanner) return
@@ -103,8 +112,12 @@ export function PlannerPage() {
     if (!canEditPlanner) return
     setSaving('suggestions')
     try {
-      const result = await suggestMealPlanWeek(dateKey(weekStart), { meal_types: selectedMealTypes, preferred_tags: preferredTags, max_cooking_time_minutes: maxTime ? Number(maxTime) : undefined, include_leftover_lunches: Boolean(familySettings?.leftovers_enabled) })
-      if (familySettings?.planning_suggestion_mode === 'auto' && result.options[0]) await applySuggestionItems(result.options[0].suggestions)
+      const result = await suggestMealPlanWeek(dateKey(weekStart), {
+        meal_types: selectedMealTypes, preferred_tags: preferredTags, max_cooking_time_minutes: maxTime ? Number(maxTime) : undefined,
+        include_leftover_lunches: Boolean(familySettings?.leftovers_enabled),
+        excluded_allergens: excludedAllergens.length ? excludedAllergens : undefined,
+      })
+      if (!excludedAllergens.length && familySettings?.planning_suggestion_mode === 'auto' && result.options[0]) await applySuggestionItems(result.options[0].suggestions)
       else { setSuggestionOptions(result.options); setSelectedOptionId(result.options[0]?.id || '') }
     }
     catch { setState('error') } finally { setSaving('') }
@@ -118,10 +131,10 @@ export function PlannerPage() {
 
   async function applySuggestions() {
     if (!canEditPlanner) return
-    const suggestions = suggestionOptions?.find((option) => option.id === selectedOptionId)?.suggestions
-    if (!suggestions) return; setSaving('suggestions')
+    if (!selectedSuggestions.length) return
+    setSaving('suggestions')
     try {
-      await applySuggestionItems(suggestions)
+      await applySuggestionItems(selectedSuggestions)
     } catch { setState('error') } finally { setSaving('') }
   }
 
@@ -129,13 +142,15 @@ export function PlannerPage() {
     <div className="page-heading"><div><p className="eyebrow">{t('weeklyPlanner')}</p><h1>{t('planYourWeek')}</h1><p>{t('plannerIntro')}</p></div></div>
     {!canEditPlanner && <p className="notice">{t('plannerReadOnly')}</p>}
     <div className="week-toolbar"><button className="button" onClick={() => changeWeek(addDays(weekStart, -7))}>← {t('previous')}</button><div><strong>{prettyDate(days[0], locale)} – {prettyDate(days[6], locale)}</strong><button className="text-button" onClick={() => changeWeek(mondayOf(new Date()))}>{t('thisWeek')}</button><Link className="text-button" to={`/grocery-list?week=${dateKey(weekStart)}`}>{t('groceryList')}</Link></div><button className="button" onClick={() => changeWeek(addDays(weekStart, 7))}>{t('next')} →</button></div>
-    {state === 'ready' && recipes.length > 0 && <section className="smart-planner"><div className="smart-planner__heading"><div><p className="eyebrow">{t('smartPlanning')}</p><h2>{t('variedWeek')}</h2></div><button className="button button--primary" disabled={saving === 'suggestions'} onClick={generateSuggestions}>{saving === 'suggestions' ? t('working') : t('suggestWeek')}</button></div><div className="preference-group"><span>{t('familyPlannerSettings')}</span><div className="choice-chips">{selectedMealTypes.map((mealType) => <span className="choice-chip choice-chip--selected" key={mealType}>{t(mealType)}</span>)}</div><small>{familySettings?.household_size} {t('people')} · {t('leftovers')} {familySettings?.leftovers_enabled ? t('enabled') : t('disabled')} · {t('changeInFamily')}</small></div><PlanningPreferencePicker available={availableTags} selected={preferredTags} onToggle={toggleTag} labels={{ title: t('preferredTags'), search: t('searchPlanningPreferences'), suggestions: t('randomSuggestions'), selected: t('selectedPreferences'), showDifferent: t('showDifferentSuggestions'), noMatches: t('noPreferenceMatches') }} /><div className="smart-preferences"><label className="field"><span>{t('maximumTime')}</span><select value={maxTime} onChange={(event) => setMaxTime(event.target.value)}><option value="30">30 {t('minutes')}</option><option value="45">45 {t('minutes')}</option><option value="60">60 {t('minutes')}</option><option value="">{t('noLimit')}</option></select></label></div>{suggestionOptions && <div className="suggestion-review"><div className="suggestion-review__heading"><div><strong>{t('chooseWeekPlan')}</strong><span>{t('existingMealsSafe')}</span></div><div><button className="button" onClick={() => setSuggestionOptions(null)}>{t('cancel')}</button><button className="button button--primary" disabled={!selectedOptionId} onClick={applySuggestions}>{t('applySuggestions')}</button></div></div><div className="suggestion-options">{suggestionOptions.map((option, index) => <button type="button" className={`suggestion-option${selectedOptionId === option.id ? ' suggestion-option--selected' : ''}`} aria-pressed={selectedOptionId === option.id} onClick={() => setSelectedOptionId(option.id)} key={option.id}><span>{t('option')} {index + 1}</span><strong>{optionTitle(option.id)}</strong><small>{optionFocus(option.id)}</small><b>{option.suggestions.filter((item) => !item.is_leftover).length} {t('plannedMeals')}</b></button>)}</div><div className="suggestion-list">{(suggestionOptions.find((option) => option.id === selectedOptionId)?.suggestions || []).map((item) => <div className={`suggestion-item${item.is_leftover ? ' suggestion-item--leftover' : ''}`} key={`${item.meal_date}-${item.meal_type}`}><span>{item.meal_date.slice(5)}</span><strong>{item.recipe.name}</strong><small>{item.is_leftover ? t('leftoverLunch') : item.reasons.join(' · ')}</small></div>)}</div></div>}</section>}
+    {state === 'ready' && recipes.length > 0 && <section className="smart-planner"><div className="smart-planner__heading"><div><p className="eyebrow">{t('smartPlanning')}</p><h2>{t('variedWeek')}</h2></div><button className="button button--primary" disabled={saving === 'suggestions'} onClick={generateSuggestions}>{saving === 'suggestions' ? t('working') : t('suggestWeek')}</button></div><div className="preference-group"><span>{t('familyPlannerSettings')}</span><div className="choice-chips">{selectedMealTypes.map((mealType) => <span className="choice-chip choice-chip--selected" key={mealType}>{t(mealType)}</span>)}</div><small>{familySettings?.household_size} {t('people')} · {t('leftovers')} {familySettings?.leftovers_enabled ? t('enabled') : t('disabled')} · {t('changeInFamily')}</small></div><PlanningPreferencePicker available={availableTags} selected={preferredTags} onToggle={toggleTag} labels={{ title: t('preferredTags'), search: t('searchPlanningPreferences'), suggestions: t('randomSuggestions'), selected: t('selectedPreferences'), showDifferent: t('showDifferentSuggestions'), noMatches: t('noPreferenceMatches') }} /><div className="smart-preferences"><label className="field"><span>{t('maximumTime')}</span><select value={maxTime} onChange={(event) => setMaxTime(event.target.value)}><option value="30">30 {t('minutes')}</option><option value="45">45 {t('minutes')}</option><option value="60">60 {t('minutes')}</option><option value="">{t('noLimit')}</option></select></label></div>
+      {canEditPlanner && <AllergenFilters excluded={excludedAllergens} onChange={changeAllergens} t={t} disabled={saving === 'suggestions'} />}
+      {suggestionOptions && <div className="suggestion-review"><div className="suggestion-review__heading"><div><strong>{t('chooseWeekPlan')}</strong><span>{t('existingMealsSafe')}</span></div><div><button className="button" onClick={() => setSuggestionOptions(null)}>{t('cancel')}</button><button className="button button--primary" disabled={!selectedSuggestions.length || saving === 'suggestions'} onClick={applySuggestions}>{t('applySuggestions')}</button></div></div><div className="suggestion-options">{suggestionOptions.map((option, index) => <button type="button" className={`suggestion-option${selectedOptionId === option.id ? ' suggestion-option--selected' : ''}`} aria-pressed={selectedOptionId === option.id} onClick={() => setSelectedOptionId(option.id)} key={option.id}><span>{t('option')} {index + 1}</span><strong>{optionTitle(option.id)}</strong><small>{optionFocus(option.id)}</small><b>{option.suggestions.filter((item) => !item.is_leftover).length} {t('plannedMeals')}</b></button>)}</div>{excludedAllergens.length > 0 && <p>{t(selectedSuggestions.length ? 'allergenReview' : 'allergenNoSuggestions')}</p>}<div className="suggestion-list">{selectedSuggestions.map((item) => <div className={`suggestion-item${item.is_leftover ? ' suggestion-item--leftover' : ''}`} key={`${item.meal_date}-${item.meal_type}`}><span>{item.meal_date.slice(5)}</span><div className="suggestion-item__recipe"><strong>{item.recipe.name}</strong><AllergenBadges detected={item.recipe.detected_allergens} t={t} compact /></div><small>{item.is_leftover ? t('leftoverLunch') : item.reasons.join(' · ')}</small></div>)}</div></div>}</section>}
     {state === 'loading' && <p className="notice" role="status">{t('loadingPlan')}</p>}
     {state === 'error' && <p className="notice notice--error" role="alert">{t('planError')}</p>}
     {state === 'ready' && recipes.length === 0 && <div className="empty-state"><h2>{t('addRecipesBeforePlanning')}</h2><p>{t('savedRecipesChoices')}</p><Link className="button button--primary" to="/recipes/import">{t('importOneRecipe')}</Link></div>}
     {state === 'ready' && recipes.length > 0 && <div className="planner-grid">
       <div className="planner-corner">{t('meal')}</div>{days.map((day, index) => <div className="planner-day" key={dateKey(day)}><strong>{dayNames[index]}</strong><span>{prettyDate(day, locale)}</span></div>)}
-      {mealTypes.map((mealType) => <div className="planner-row" key={mealType}><div className="meal-label">{t(mealType)}</div>{days.map((day) => { const mealDate = dateKey(day); const entry = entries.find((item) => item.meal_date === mealDate && item.meal_type === mealType); const excluded = exclusions.some((item) => item.meal_date === mealDate && item.meal_type === mealType); const selectedRecipe = recipes.find((recipe) => recipe.id === entry?.recipe.id) || null; const slot = `${mealDate}-${mealType}`; const hasLeftovers = Boolean(entry?.servings && familySettings && Number(entry.servings) > familySettings.household_size); return <div className={`meal-slot${entry ? ' meal-slot--filled' : ''}${entry?.is_leftover ? ' meal-slot--leftover' : ''}${excluded ? ' meal-slot--excluded' : ''}`} key={slot}>{entry?.is_leftover && <small className="leftover-badge">{t('leftovers')}</small>}<span>{excluded ? t('awayOrEatingOut') : entry?.recipe.available === false ? t('privatePlannedRecipe') : entry?.recipe.name || t('chooseRecipe')}</span>{entry && entry.recipe.available !== false && !excluded && <Link className="meal-recipe-link" to={`/recipes/${entry.recipe.id}`}>{t('viewPlannedRecipe')} →</Link>}{!excluded && <RecipePicker recipes={recipes} selected={selectedRecipe} label={`${dayNames[days.indexOf(day)]} ${t(mealType)}`} placeholder={t('searchForRecipe')} clearLabel={t('clearMeal')} disabled={saving === slot || !canEditPlanner} onSelect={(recipeId) => void changeMeal(mealDate, mealType, recipeId)} />}{canEditPlanner && <button type="button" className="exclude-slot-button" disabled={saving === slot} onClick={() => void toggleExcluded(mealDate, mealType, excluded)}>{excluded ? t('restoreMealSlot') : t('excludeMealSlot')}</button>}{familySettings?.leftovers_enabled && selectedMealTypes.includes('lunch') && mealType === 'dinner' && entry && entry.recipe.available !== false && !entry.is_leftover && !excluded && hasLeftovers && <button className="leftover-button" disabled={saving === slot} onClick={() => planNextLunch(mealDate, mealType)}>{t('leftoversToLunch')}</button>}</div> })}</div>)}
+      {mealTypes.map((mealType) => <div className="planner-row" key={mealType}><div className="meal-label">{t(mealType)}</div>{days.map((day) => { const mealDate = dateKey(day); const entry = entries.find((item) => item.meal_date === mealDate && item.meal_type === mealType); const excluded = exclusions.some((item) => item.meal_date === mealDate && item.meal_type === mealType); const selectedRecipe = recipes.find((recipe) => recipe.id === entry?.recipe.id) || null; const slot = `${mealDate}-${mealType}`; const hasLeftovers = Boolean(entry?.servings && familySettings && Number(entry.servings) > familySettings.household_size); return <div className={`meal-slot${entry ? ' meal-slot--filled' : ''}${entry?.is_leftover ? ' meal-slot--leftover' : ''}${excluded ? ' meal-slot--excluded' : ''}`} key={slot}>{entry?.is_leftover && <small className="leftover-badge">{t('leftovers')}</small>}<span>{excluded ? t('awayOrEatingOut') : entry?.recipe.available === false ? t('privatePlannedRecipe') : entry?.recipe.name || t('chooseRecipe')}</span>{entry && entry.recipe.available !== false && !excluded && <><Link className="meal-recipe-link" to={`/recipes/${entry.recipe.id}`}>{t('viewPlannedRecipe')} →</Link><AllergenBadges detected={entry.recipe.detected_allergens} t={t} compact /></>}{!excluded && <RecipePicker recipes={eligibleRecipes} selected={selectedRecipe} label={`${dayNames[days.indexOf(day)]} ${t(mealType)}`} placeholder={t('searchForRecipe')} clearLabel={t('clearMeal')} disabled={saving === slot || !canEditPlanner} onSelect={(recipeId) => void changeMeal(mealDate, mealType, recipeId)} />}{canEditPlanner && <button type="button" className="exclude-slot-button" disabled={saving === slot} onClick={() => void toggleExcluded(mealDate, mealType, excluded)}>{excluded ? t('restoreMealSlot') : t('excludeMealSlot')}</button>}{familySettings?.leftovers_enabled && selectedMealTypes.includes('lunch') && mealType === 'dinner' && entry && entry.recipe.available !== false && !entry.is_leftover && !excluded && hasLeftovers && <button className="leftover-button" disabled={saving === slot} onClick={() => planNextLunch(mealDate, mealType)}>{t('leftoversToLunch')}</button>}</div> })}</div>)}
     </div>}
   </section>
 }

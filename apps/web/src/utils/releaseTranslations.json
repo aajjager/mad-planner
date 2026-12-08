@@ -1,4 +1,8 @@
 {
+  "See possible allergens detected from recipe ingredients, and tap allergen icons to exclude flagged recipes from browsing, Roulette, or meal planning.": {
+    "da": "Se mulige allergener fundet i opskrifternes ingredienser, og tryk på allergenikonerne for at skjule de markerede opskrifter i oversigten, rouletten eller madplanen.",
+    "nl": "Bekijk mogelijke allergenen uit receptingrediënten en tik op de pictogrammen om gemarkeerde recepten te verbergen bij het bladeren, in de roulette of bij het plannen."
+  },
   "See the selected recipe’s photo in Recipe roulette and open it from a matching icon button beside Add recipe in the top bar.": {
     "da": "Se billedet af den valgte opskrift i Opskriftsroulette, som du åbner med en matchende ikonknap ved siden af Tilføj opskrift i topbjælken.",
     "nl": "Bekijk de foto van het gekozen recept in Receptenroulette, die je opent via een bijpassende pictogramknop naast Recept toevoegen in de bovenbalk."

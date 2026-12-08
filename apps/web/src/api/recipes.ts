@@ -1,3 +1,5 @@
+import type { Allergen } from '../utils/recipeAllergens'
+
 export type UnitDimension = 'mass' | 'volume' | 'count'
 export type RecipeMealType = 'breakfast' | 'lunch' | 'dinner'
 export interface UnitInput { name: string; symbol: string; dimension: UnitDimension }
@@ -25,6 +27,7 @@ export interface Recipe {
   is_public: boolean;
   imported_from_public?: boolean;
   saved_copy_id?: number | null;
+  detected_allergens?: Allergen[]
   ingredients: RecipeIngredient[]; instructions: RecipeInstruction[]; created_at: string; updated_at: string
 }
 export interface ImportedRecipePreview { name: string; description: string | null; image_url: string | null; source_url: string; author: string | null; servings: string | null; preparation_time_minutes: number | null; cooking_time_minutes: number | null; total_time_minutes: number | null; cuisine: string | null; category: string | null; nutrition: Record<string, unknown> | null; ingredients: string[]; instructions: string[]; parser: string; warnings: string[]; suggested_recipe_types: string[]; recipe_type_confidence: 'low' | 'medium' | 'high' }

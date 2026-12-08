@@ -27,6 +27,20 @@ const paths = {
   plate: <><circle cx="12" cy="12" r="5.5" /><circle cx="12" cy="12" r="3.3" /><path d="M2 5v4a1.5 1.5 0 0 0 3 0V5m-1.5 0v14M21 19V5c-1.5 1-2 3-2 6v2h2" /></>,
   spices: <><rect x="7" y="3" width="10" height="4" rx="1" /><path d="M8 7v2l-2 2v7a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-7l-2-2V7M9 5h.1m2.9 0h.1m2.9 0h.1M6 13h12M6 17h12" /></>,
   recipeTag: <><path d="M3 5v6l9 9 9-9-8-8H5a2 2 0 0 0-2 2Z" /><circle cx="8" cy="8" r="1.3" /></>,
+  allergen_gluten: <path d="M12 22V4m0 8C8 12 6 9 6 6c4 0 6 3 6 6Zm0 0c4 0 6-3 6-6-4 0-6 3-6 6Zm0 7c-5 0-7-3-7-6 4 0 7 3 7 6Zm0 0c5 0 7-3 7-6-4 0-7 3-7 6ZM12 7c-2-2-2-4 0-6 2 2 2 4 0 6Z" />,
+  allergen_milk: <path d="M8 3h7v4l3 4v9a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-9l2-4V3Zm0 4h7M6 11h12m-12 5h12" />,
+  allergen_nuts: <path d="M12 3c5 3 8 7 8 11a8 8 0 0 1-16 0c0-4 3-8 8-11Zm0 3c-3 4-4 6-4 9m4-8c3 3 4 6 4 9" />,
+  allergen_peanuts: <path d="M8 4a5 5 0 0 1 7 0c2 2 0 5 2 7 2 2 5 3 4 7a5 5 0 0 1-8 2c-2-2-2-5-4-7S4 8 8 4Zm2 2 2 2m4 8 2 2" />,
+  allergen_eggs: <path d="M12 3c4 0 7 7 7 11a7 7 0 0 1-14 0c0-4 3-11 7-11Z" />,
+  allergen_soy: <><path d="M4 20a4 4 0 0 1-1-5C4 8 9 4 19 3c2 0 3 2 2 4-3 8-8 12-15 14L4 20Z" /><path d="M7 16h.1m4-4h.1m4-4h.1" strokeWidth="2.5" /></>,
+  allergen_sesame: <><ellipse cx="9" cy="7" rx="2.5" ry="3.5" transform="rotate(32 9 7)" /><ellipse cx="16" cy="12" rx="2.5" ry="3.5" transform="rotate(28 16 12)" /><ellipse cx="8" cy="17" rx="2.5" ry="3.5" transform="rotate(46 8 17)" /></>,
+  allergen_fish: <><path d="M3 12c4-5 9-7 14-2l4-3v10l-4-3c-5 5-10 3-14-2Z" /><path d="M8 11h.1" strokeWidth="2.3" /></>,
+  allergen_crustaceans: <path d="M5 10c0-4 4-7 8-7 5 0 8 3 8 7s-3 7-7 7H9l-3 4-3-3 4-4h5a3 3 0 1 0 0-6H9m2-4 1 4m4-4-2 4m6-1-4 2m4 3-4-1m1 5-3-3" />,
+  allergen_molluscs: <path d="M12 20c-4-2-8-5-9-9-1-3 1-5 4-5 1-3 4-4 5-4s4 1 5 4c3 0 5 2 4 5-1 4-5 7-9 9Zm0-1V5m0 14-5-9m5 9 5-9" />,
+  allergen_celery: <path d="M8 21c-1-4-1-7-2-10L4 6l3 1 2-4 3 6 3-6 2 4 3-1-2 5c-1 3-1 6-2 10H8Zm4-10v10" />,
+  allergen_mustard: <path d="M9 7h6v4l3 4v5a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-5l3-4V7Zm1 0 1-4h2l1 4m-8 8h12" />,
+  allergen_lupin: <path d="M12 21V4m0 4C8 8 7 6 7 4c3 0 5 1 5 4Zm0 0c4 0 5-2 5-4-3 0-5 1-5 4Zm0 6c-4 0-6-2-6-5 3 0 6 2 6 5Zm0 0c4 0 6-2 6-5-3 0-6 2-6 5Zm-5 7c0-2 2-4 5-4s5 2 5 4" />,
+  allergen_sulphites: <><path d="M7 3h10l2 6a5 5 0 0 1-5 6h-4a5 5 0 0 1-5-6l2-6Zm5 12v6m-4 0h8M6 9h12" /><path d="M10 12h.1" strokeWidth="2.2" /></>,
 } satisfies Record<string, ReactNode>
 
 export function AppIcon({ name }: { name: keyof typeof paths }) {

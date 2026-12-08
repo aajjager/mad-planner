@@ -8,7 +8,7 @@ const state = vi.hoisted(() => ({ role: 'owner', hidden: false, fail: false, sav
 vi.mock('../auth/AuthContext', () => ({ useAuth: () => ({ account: { role: state.role, locale: 'en' } }) }))
 vi.mock('../api/recipes', () => ({
   listPublicRecipes: async () => [
-    { id: 6, name: 'Our bread', owner_family_name: 'Our family', owned_by_current_family: true, tags: ['Family favourite'], cuisine: 'Nordic', recipe_types: ['Bread'], image_url: null, family_rating: 3, nutrition: { calories: 710 } },
+    { id: 6, name: 'Our bread', owner_family_name: 'Our family', owned_by_current_family: true, tags: ['Family favourite'], cuisine: 'Nordic', recipe_types: ['Bread'], image_url: null, family_rating: 3, nutrition: { calories: 710 }, detected_allergens: ['gluten'] },
     ...(!state.hidden ? [{ id: 5, name: 'Soup', owner_family_name: 'Neighbour', owned_by_current_family: false, tags: ['Vegetarian'], cuisine: 'French', recipe_types: ['Lunch'], image_url: null, family_rating: 4.5, nutrition: { calories: 300 }, saved_copy_id: state.saved ? 42 : null }] : []),
   ],
   getSharingPreferences: async () => ({ families: [{ id: 2, name: 'Neighbour', hidden: state.hidden }] }),
@@ -17,6 +17,18 @@ vi.mock('../api/recipes', () => ({
 }))
 beforeEach(() => { vi.spyOn(window, 'scrollTo').mockImplementation(() => {}) })
 afterEach(() => { cleanup(); localStorage.clear(); vi.restoreAllMocks(); vi.mocked(importPublicRecipe).mockReset(); state.role = 'owner'; state.hidden = false; state.fail = false; state.saved = false })
+
+it('shows allergen badges and filters flagged recipes from the public collection', async () => {
+  render(<MemoryRouter><PublicRecipesPage /></MemoryRouter>)
+  const bread = await screen.findByRole('link', { name: /Our bread/ })
+  expect(within(bread).getByRole('list', { name: 'Possible allergens' })).toHaveTextContent('Gluten')
+  fireEvent.click(screen.getByRole('button', { name: 'Filters' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Gluten' }))
+  expect(bread).not.toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Soup' })).toBeVisible()
+  fireEvent.click(screen.getAllByRole('button', { name: 'Clear filters' })[0])
+  expect(screen.getByRole('link', { name: /Our bread/ })).toBeVisible()
+})
 
 it('draws from eligible public recipes and opens the recipe with Public browsing context', async () => {
   function Details() {

@@ -4,6 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { guideCopy } from '../components/welcomeGuideContent'
 import { RecipeTimerMelodySetting, RecipeTimerProvider } from '../components/RecipeTimer'
 import { RecipeDetailPage } from './RecipeDetailPage'
+import type { Allergen } from '../utils/recipeAllergens'
 import * as push from '../push'
 
 const auth = vi.hoisted(() => ({ role: 'owner', notifications: false }))
@@ -11,9 +12,9 @@ vi.mock('../auth/AuthContext', () => ({ useAuth: () => ({ account: { id: 1, fami
 
 afterEach(() => { cleanup(); localStorage.clear(); vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); auth.role = 'owner'; auth.notifications = false })
 
-function openRecipe({ own = true, failSaving = false, cooking = false, privateRecipe = false, instruction = 'Simmer until tender.', nextInstruction = '', imported = false } = {}) {
+function openRecipe({ own = true, failSaving = false, cooking = false, privateRecipe = false, instruction = 'Simmer until tender.', nextInstruction = '', imported = false, detected = [] as Allergen[] } = {}) {
   const recipe = { id: 1, name: 'Lemon cordial', owned_by_current_family: own, tags: ['Lemon'], meal_types: ['lunch'],
-    recipe_types: ['Dinner'], ingredients: [], instructions: [{ id: 2, position: 1, text: instruction }],
+    recipe_types: ['Dinner'], ingredients: [], detected_allergens: detected, instructions: [{ id: 2, position: 1, text: instruction }],
     preparation_time_minutes: null, cooking_time_minutes: null, is_public: !privateRecipe && !imported, imported_from_public: imported }
   if (nextInstruction) recipe.instructions.push({ id: 3, position: 2, text: nextInstruction })
   const requests = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
@@ -37,6 +38,16 @@ function openRecipe({ own = true, failSaving = false, cooking = false, privateRe
   render(<MemoryRouter initialEntries={['/recipes/1']}><RecipeTimerProvider><Routes><Route path="/recipes/:recipeId" element={<RecipeDetailPage />} /></Routes></RecipeTimerProvider></MemoryRouter>)
   return requests
 }
+
+it('shows possible allergens and label guidance in recipe detail and cooking mode', async () => {
+  openRecipe({ cooking: true, detected: ['milk', 'eggs'] })
+  const matches = await screen.findByRole('list', { name: 'Possible allergens' })
+  expect(matches).toHaveTextContent('Milk / lactose')
+  expect(matches).toHaveTextContent('Eggs')
+  expect(screen.getByText(/Check the full ingredient list/)).toBeVisible()
+  fireEvent.click(screen.getByRole('button', { name: 'Start cooking' }))
+  expect(screen.getByRole('list', { name: 'Possible allergens' })).toHaveTextContent('Eggs')
+})
 
 it('explains the private imported copy and keeps editing available', async () => {
   openRecipe({ imported: true })

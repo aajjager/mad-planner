@@ -57,6 +57,37 @@ def test_assign_replace_and_remove_planned_meal(client: TestClient) -> None:
     assert client.delete("/api/v1/meal-plans/2026-08-19/dinner").status_code == 404
 
 
+def test_allergen_exclusions_apply_to_all_planner_variants_without_removing_existing_meals(client: TestClient) -> None:
+    def create(name: str, ingredient: str, minutes: int) -> int:
+        response = client.post("/api/v1/recipes", json={
+            "name": name, "ingredients": [{"raw_text": ingredient}], "instructions": [{"text": "Cook"}],
+            "meal_types": ["dinner"], "total_time_minutes": minutes, "servings": 6,
+        })
+        assert response.status_code == 201
+        return response.json()["id"]
+
+    starter = client.get("/api/v1/recipes").json()[0]["id"]
+    assert client.delete(f"/api/v1/recipes/{starter}").status_code == 204
+    creamy_id = create("Cream pasta", "milk", 10)
+    rice_id = create("Sesame rice", "sesame seeds", 40)
+    assigned = client.put("/api/v1/meal-plans/2026-08-19/dinner", json={"recipe_id": creamy_id})
+    assert assigned.json()["recipe"]["detected_allergens"] == ["milk"]
+    params = {"week_start": "2026-08-17"}
+    endpoint = "/api/v1/meal-plans/week/suggestions"
+    preferences = {"meal_types": ["dinner"], "excluded_allergens": ["milk"], "max_cooking_time_minutes": 20}
+    filtered = client.post(endpoint, params=params, json=preferences)
+    assert filtered.status_code == 200
+    for option in filtered.json()["options"]:
+        assert option["suggestions"]
+        for item in option["suggestions"]:
+            assert item["recipe"]["id"] == rice_id
+            assert item["recipe"]["detected_allergens"] == ["sesame"]
+            assert item["meal_date"] != "2026-08-19"
+    empty = client.post(endpoint, params=params, json={**preferences, "excluded_allergens": ["milk", "sesame"]})
+    assert all(not option["suggestions"] for option in empty.json()["options"])
+    assert client.get("/api/v1/meal-plans/week", params=params).json()["entries"][0]["recipe"]["id"] == creamy_id
+
+
 def test_week_is_normalized_to_monday_and_includes_entries(client: TestClient) -> None:
     recipe_id = client.get("/api/v1/recipes").json()[0]["id"]
     client.put("/api/v1/meal-plans/2026-08-19/lunch", json={"recipe_id": recipe_id})

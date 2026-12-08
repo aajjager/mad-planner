@@ -1,14 +1,15 @@
 import type { Recipe } from './recipes'
+import type { Allergen } from '../utils/recipeAllergens'
 
 export type MealType = 'breakfast' | 'lunch' | 'dinner'
-export interface MealPlanEntry { id: number; meal_date: string; meal_type: MealType; servings: string | null; notes: string | null; is_leftover: boolean; source_entry_id: number | null; recipe: Pick<Recipe, 'id' | 'name' | 'image_url'> & { available?: boolean } }
+export interface MealPlanEntry { id: number; meal_date: string; meal_type: MealType; servings: string | null; notes: string | null; is_leftover: boolean; source_entry_id: number | null; recipe: Pick<Recipe, 'id' | 'name' | 'image_url' | 'detected_allergens'> & { available?: boolean } }
 export interface MealPlanExclusion { meal_date: string; meal_type: MealType }
 export interface WeeklyMealPlan { week_start: string; week_end: string; entries: MealPlanEntry[]; exclusions: MealPlanExclusion[] }
-export interface MealSuggestion { meal_date: string; meal_type: MealType; recipe: Pick<Recipe, 'id' | 'name' | 'image_url'>; score: number; reasons: string[]; is_leftover: boolean; source_date: string | null; source_meal_type: MealType | null }
+export interface MealSuggestion { meal_date: string; meal_type: MealType; recipe: Pick<Recipe, 'id' | 'name' | 'image_url' | 'detected_allergens'>; score: number; reasons: string[]; is_leftover: boolean; source_date: string | null; source_meal_type: MealType | null }
 export interface MealSuggestionOption { id: string; title: string; focus: string; suggestions: MealSuggestion[] }
 export interface WeeklyMealSuggestions { week_start: string; week_end: string; options: MealSuggestionOption[] }
 export interface PlanReminder { enabled: boolean; weeks: Array<{ week_start: string; missing_slots: number }> }
-export interface SuggestionPreferences { meal_types: MealType[]; preferred_tags: string[]; max_cooking_time_minutes?: number; include_leftover_lunches: boolean }
+export interface SuggestionPreferences { meal_types: MealType[]; preferred_tags: string[]; max_cooking_time_minutes?: number; include_leftover_lunches: boolean; excluded_allergens?: Allergen[] }
 
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
   const response = await fetch(url, options)
