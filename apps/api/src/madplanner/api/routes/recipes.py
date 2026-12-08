@@ -13,7 +13,7 @@ from madplanner.core.config import get_settings
 from madplanner.api.routes.auth import require_auth, require_recipe_editor
 from madplanner.services.auth import AuthContext
 from madplanner.repositories.recipes import RecipeRepository
-from madplanner.schemas.recipe import RecipeBulkUpdate, RecipeMealTypesUpdate, RecipeMetadataSuggestions, RecipeRatingUpdate, RecipeResponse, RecipeTagsUpdate, RecipeTypesUpdate, RecipeVisibilityUpdate, RecipeWrite
+from madplanner.schemas.recipe import RecipeBulkUpdate, RecipeMealTypesUpdate, RecipeMetadataSuggestions, RecipeRatingUpdate, RecipeResponse, RecipeTagsUpdate, RecipeTypesUpdate, RecipeVisibilityUpdate, RecipeCreate, RecipeWrite
 from madplanner.services.recipes import RecipeService
 
 router = APIRouter(prefix="/recipes", tags=["recipes"])
@@ -30,9 +30,9 @@ def list_recipes(service: Annotated[RecipeService, Depends(get_recipe_service)])
 
 
 @router.post("", response_model=RecipeResponse, status_code=status.HTTP_201_CREATED)
-def create_recipe(data: RecipeWrite, service: Annotated[RecipeService, Depends(get_recipe_service)], _permission: Annotated[AuthContext, Depends(require_recipe_editor)]):
+def create_recipe(data: RecipeCreate, service: Annotated[RecipeService, Depends(get_recipe_service)], _permission: Annotated[AuthContext, Depends(require_recipe_editor)]):
     try:
-        return service.create_recipe(data)
+        return service.create_recipe(data, import_kind=data.import_kind, request_id=data.request_id)
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
 

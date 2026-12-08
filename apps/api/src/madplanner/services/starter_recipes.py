@@ -17,4 +17,4 @@ STARTER_RECIPES = (
 def add_starter_recipes(session: Session, family_id: int, user_id: int) -> None:
     service = RecipeService(RecipeRepository(session, family_id), user_id)
     for recipe in STARTER_RECIPES:
-        service.create_recipe(recipe)
+        service.create_recipe(recipe, record_activity=False)

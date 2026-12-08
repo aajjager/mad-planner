@@ -11,7 +11,10 @@ from madplanner.api.routes.planner import router as planner_router
 from madplanner.api.routes.recipes import router as recipes_router
 from madplanner.api.routes.recipe_scans import router as recipe_scans_router
 
+from madplanner.api.routes.achievements import router as achievements_router
+
 api_router = APIRouter()
+api_router.include_router(achievements_router)
 api_router.include_router(auth_router)
 api_router.include_router(push_router)
 api_router.include_router(instance_settings_router)

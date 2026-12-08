@@ -69,6 +69,11 @@ class RecipeWrite(BaseModel):
         return self
 
 
+class RecipeCreate(RecipeWrite):
+    import_kind: Literal["website", "cookbook", "scan"] | None = None
+    request_id: str | None = Field(default=None, pattern=r"^[a-f0-9]{32}$")
+
+
 class RecipeIngredientResponse(BaseModel):
     id: int
     position: int

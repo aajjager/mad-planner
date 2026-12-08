@@ -1,5 +1,6 @@
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { recipeRequestId } from '../utils/recipeRequestId'
 import { listRecipeTypes, type RecipeType } from '../api/auth'
 import { RecipePhotoPicker } from '../components/RecipePhotoPicker'
 import { RecipeIngredientEditor } from '../components/RecipeIngredientEditor'
@@ -34,6 +35,7 @@ export function CreateRecipePage({ initialRecipe }: { initialRecipe?: Recipe }) 
   const [photoPending, setPhotoPending] = useState(false)
   const [photoOpen, setPhotoOpen] = useState(false)
   const photoPanelId = useId()
+  const requestId = useRef<string | null>(null)
   const savedRecipe = useRef(initialRecipe)
   const formRef = useRef<HTMLFormElement>(null)
   const [saving, setSaving] = useState(false); const [error, setError] = useState('')
@@ -115,7 +117,7 @@ export function CreateRecipePage({ initialRecipe }: { initialRecipe?: Recipe }) 
     const tags = String(form.get('tags') || '').split(',').map((tag) => tag.trim()).filter(Boolean)
     const payload: RecipeWrite = { name: String(form.get('name')).trim(), description: text('description'), source_url: text('source_url'), author: text('author'), servings: text('servings'), cuisine: text('cuisine'), category: text('category'), tags, meal_types: selectedMealTypes, recipe_types: selectedRecipeTypes, preparation_time_minutes: minutes('preparation'), cooking_time_minutes: minutes('cooking'), total_time_minutes: minutes('total'), ingredients, instructions: instructions.filter((step) => step.trim()).map((step) => ({ text: step.trim() })) }
     setSaving(true); setError('')
-    try { const recipe = savedRecipe.current ? await replaceRecipe(savedRecipe.current.id, payload) : await createRecipe(payload); savedRecipe.current = recipe; if (photo) await uploadRecipeImage(recipe.id, photo); navigate(`/recipes/${recipe.id}`) }
+    try { const recipe = savedRecipe.current ? await replaceRecipe(savedRecipe.current.id, payload) : await createRecipe({ ...payload, request_id: requestId.current ??= recipeRequestId() }); savedRecipe.current = recipe; if (photo) await uploadRecipeImage(recipe.id, photo); navigate(`/recipes/${recipe.id}`) }
     catch (reason) { setError(reason instanceof Error ? reason.message : t('saveRecipeError')); setSaving(false) }
   }
 

@@ -18,7 +18,10 @@ from madplanner.models.grocery import GroceryListEntry
 from madplanner.models.planner import MealPlanEntry, MealPlanExclusion, MealType
 from madplanner.models.recipe import Recipe, RecipeIngredient, RecipeInstruction, RecipeRating, RecipeShare, RecipeType, Tag
 
+from madplanner.models.recipe_activity import RecipeActivity
+
 __all__ = [
+    "RecipeActivity",
     "Family",
     "FamilyInvitation",
     "FamilyMembership",

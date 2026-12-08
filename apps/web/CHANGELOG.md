@@ -18,6 +18,12 @@ All notable user-visible changes are recorded here. Versions use year since 2026
 
 - See the selected recipe’s photo in Recipe roulette and open it from a matching icon button beside Add recipe in the top bar.
 
+- Earn and upgrade personal achievement badges by adding, importing and marking recipes as cooked, with separate goals for cuisines, recipe types and ingredients.
+
+- Open the family leaderboard to compare activity across families and their members, including family history supported by saved recipes.
+
+- Recognize achievement goals by their activity, cuisine, recipe type or ingredient icon.
+
 ## 0.12.1 — December 2026, week 1
 
 ### Bug fixes
