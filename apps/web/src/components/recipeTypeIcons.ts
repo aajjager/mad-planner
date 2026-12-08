@@ -7,6 +7,7 @@ const typeIcons = new Map<string, Parameters<typeof AppIcon>[0]['name']>([
   ['breakfast', 'breakfast'], ['morgenmad', 'breakfast'], ['ontbijt', 'breakfast'],
   ['bread', 'bread'], ['brød', 'bread'], ['brood', 'bread'],
   ['bake-off', 'bakeOff'], ['cake', 'cake'], ['kage', 'cake'], ['taart', 'cake'],
+  ['spice', 'spices'], ['spices', 'spices'], ['krydderi', 'spices'], ['krydderier', 'spices'], ['specerij', 'spices'], ['specerijen', 'spices'],
   ['dessert', 'dessert'], ['snack', 'snack'], ['soup', 'soup'], ['suppe', 'soup'], ['soep', 'soup'],
 ])
 

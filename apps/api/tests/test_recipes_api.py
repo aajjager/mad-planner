@@ -451,3 +451,17 @@ def test_beverage_type_can_be_selected_when_saving_an_import(client: TestClient)
     saved = client.get(f"/api/v1/recipes/{result.json()['id']}").json()
     assert saved['recipe_types'] == ['Beverages']
     assert saved['meal_types'] == []
+
+
+def test_spices_is_available_to_new_families_and_can_be_assigned_to_a_recipe(client: TestClient) -> None:
+    types = client.get('/api/v1/auth/family/recipe-types').json()
+    spices = [item for item in types if item['name'] == 'Spices']
+    assert len(spices) == 1
+    assert spices[0]['meal_type'] is None
+
+    result = client.post('/api/v1/recipes', json={'name': 'Taco seasoning', 'recipe_types': ['Spices']})
+    assert result.status_code == 201
+    recipe_url = f"/api/v1/recipes/{result.json()['id']}"
+    saved = client.get(recipe_url).json()
+    assert saved['recipe_types'] == ['Spices']
+    assert saved['meal_types'] == []

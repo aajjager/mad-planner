@@ -92,7 +92,28 @@ it.each([['en', 'Recipe roulette'], ['da', 'Opskriftsroulette'], ['nl', 'Recepte
   expect(guideCopy[locale].steps.find((step) => step[2] === '/recipes')?.[1]).toContain(title)
 })
 
+it.each(['en', 'da', 'nl'] as const)('mentions Spices in the %s guide', (locale) => {
+  expect(guideCopy[locale].steps.find((step) => step[2] === '/recipes')?.[1]).toContain('Spices')
+})
+
 describe('recipe type shortcuts', () => {
+  it('filters by Spices using its icon and returns to all recipes', async () => {
+    types.list.mockResolvedValue([{ id: 8, name: 'Spices' }])
+    types.extraRecipes = [{ id: 9, name: 'Taco seasoning', tags: [], recipe_types: ['Spices'] }]
+    show()
+    const row = within(await screen.findByRole('group', { name: 'Recipe type' }))
+    const spices = row.getByRole('button', { name: 'Spices' })
+    expect(spices.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+    fireEvent.click(spices)
+    expect(spices).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('heading', { name: 'Taco seasoning' })).toBeVisible()
+    expect(screen.queryByRole('heading', { name: 'Burger' })).not.toBeInTheDocument()
+
+    fireEvent.click(row.getByRole('button', { name: 'All' }))
+    expect(spices).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('heading', { name: 'Burger' })).toBeVisible()
+  })
+
   it('combines configured and in-use types and applies just one type filter', async () => {
     show()
     const row = within(await screen.findByRole('group', { name: 'Recipe type' }))
