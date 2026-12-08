@@ -2,6 +2,20 @@
 
 All notable user-visible changes are recorded here. Versions use year since 2026.month.week in Europe/Copenhagen time: 2026 = 0, October = 10; days 1–7 = week 1, 8–14 = week 2, 15–21 = week 3, and 22–month-end = week 4. Older release numbers below are retained as historical identifiers.
 
+## 0.12.2 — December 2026, week 2
+
+### Bug fixes
+
+- Show built-in recipe type names in your selected language on filter icons, recipe cards, and recipe forms.
+
+### Features
+
+- Use the Spices recipe type and its spice jar icon to tag and filter spice blends.
+
+### Improvements
+
+- See the selected recipe’s photo in Recipe roulette and open it from a matching icon button beside Add recipe in the top bar.
+
 ## 0.12.1 — December 2026, week 1
 
 ### Bug fixes

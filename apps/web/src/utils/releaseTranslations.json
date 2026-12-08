@@ -1,4 +1,16 @@
 {
+  "See the selected recipe’s photo in Recipe roulette and open it from a matching icon button beside Add recipe in the top bar.": {
+    "da": "Se billedet af den valgte opskrift i Opskriftsroulette, som du åbner med en matchende ikonknap ved siden af Tilføj opskrift i topbjælken.",
+    "nl": "Bekijk de foto van het gekozen recept in Receptenroulette, die je opent via een bijpassende pictogramknop naast Recept toevoegen in de bovenbalk."
+  },
+  "Show built-in recipe type names in your selected language on filter icons, recipe cards, and recipe forms.": {
+    "da": "Vis navnene på de indbyggede opskriftstyper på dit valgte sprog på filterikoner, opskriftskort og opskriftsformularer.",
+    "nl": "Toon ingebouwde recepttypen in je gekozen taal bij filtericonen, op receptkaarten en in receptformulieren."
+  },
+  "Use the Spices recipe type and its spice jar icon to tag and filter spice blends.": {
+    "da": "Brug opskriftstypen Spices og ikonet med krydderiglasset til at mærke og filtrere krydderiblandinger.",
+    "nl": "Gebruik het recepttype Spices en het kruidenpotje om kruidenmengsels te labelen en te filteren."
+  },
   "Spin Recipe roulette in Your recipes or Public recipes to pick a random recipe by type, duration, and optional minimum rating.": {
     "da": "Brug Opskriftsroulette under Dine opskrifter eller Offentlige opskrifter til at trække en tilfældig opskrift efter type, varighed og eventuel mindste bedømmelse.",
     "nl": "Kies met Receptenroulette in Je recepten of Openbare recepten een willekeurig recept op basis van type, duur en een optionele minimale beoordeling."

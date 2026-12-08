@@ -5,7 +5,7 @@ import { useAuth } from '../auth/AuthContext'
 import { RecipeCardImage } from '../components/RecipeCardImage'
 import { RecipeCollection } from '../components/RecipeCollection'
 import { RecipeLibraryHeader } from '../components/RecipeLibraryHeader'
-import { translator } from '../i18n'
+import { recipeTypeLabel, translator } from '../i18n'
 
 export function PublicRecipesPage() {
   const { account } = useAuth()
@@ -85,7 +85,7 @@ export function PublicRecipesPage() {
             <h2>{recipe.name}</h2>
             <small>{t('sharedBy')} {recipe.owner_family_name}</small>
             {recipe.description && <p className="public-recipe-description">{recipe.description}</p>}
-            {types.length > 0 && <div className="tag-list">{types.map((type) => <span className="tag" key={type}>{type}</span>)}</div>}
+            {types.length > 0 && <div className="tag-list">{types.map((type) => <span className="tag" key={type}>{recipeTypeLabel(type, t)}</span>)}</div>}
           </div>
         </Link>
         {!recipe.owned_by_current_family && (canImport || recipe.saved_copy_id) && <div className="recipe-card__body recipe-card__actions">

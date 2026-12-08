@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useId, useMemo, useState, type ReactNode } from 'react'
 import type { Recipe } from '../api/recipes'
 import { useAuth } from '../auth/AuthContext'
-import { translator } from '../i18n'
+import { recipeTypeLabel, translator } from '../i18n'
 import { useRecipeBrowseMemory, type RecipeBrowseFilters, type RecipeCollectionScope } from '../utils/recipeBrowseMemory'
 import { AppIcon } from './AppIcon'
 import { RangeFilter } from './RangeFilter'
@@ -105,7 +105,8 @@ export function RecipeCollection({ recipes, scope, configuredTypes = [], empty, 
     const caloriesMatch = calories === null ? includeUnknownCalories : calories >= calorieLow && calories <= effectiveCalorieHigh
     if (!ratingMatches || !caloriesMatch) return false
 
-    const labels = [recipe.name, recipe.description, recipe.category, recipe.cuisine, ...recipe.tags, ...(recipe.recipe_types ?? [])]
+    const types = recipe.recipe_types ?? []
+    const labels = [recipe.name, recipe.description, recipe.category, recipe.cuisine, ...recipe.tags, ...types, ...types.map((type) => recipeTypeLabel(type, t))]
     if (isPublic) labels.push(recipe.owner_family_name)
     return !query || labels.some((value) => value?.toLocaleLowerCase().includes(query))
   }).sort((a, b) => {
@@ -118,7 +119,7 @@ export function RecipeCollection({ recipes, scope, configuredTypes = [], empty, 
     {(isPublic || recipes.length > 0) && <>
       {recipeTypes.length > 0 && <RecipeTypeShortcuts
         types={recipeTypes} selected={recipeType} onSelect={(value) => updateFilters({ recipeType: value })}
-        label={t('recipeTypeFilter')} allLabel={t('recipeTypesAllShortcut')}
+        t={t}
       />}
       <div className="collection-search">
         <label className="field">
@@ -153,7 +154,7 @@ export function RecipeCollection({ recipes, scope, configuredTypes = [], empty, 
           </label>
           <label className="field"><span>{t('recipeTypeFilter')}</span>
             <select value={recipeType} onChange={(event) => updateFilters({ recipeType: event.target.value })}>
-              <option value="">{t('allRecipeTypes')}</option>{recipeTypes.map((item) => <option key={item}>{item}</option>)}
+              <option value="">{t('allRecipeTypes')}</option>{recipeTypes.map((item) => <option key={item} value={item}>{recipeTypeLabel(item, t)}</option>)}
             </select>
           </label>
           <label className="field"><span>{t('sortRecipes')}</span>

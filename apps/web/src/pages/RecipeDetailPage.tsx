@@ -4,7 +4,7 @@ import { deleteRecipe, getRecipe, suggestRecipeMetadata, updateRecipeMealTypes, 
 import './RecipeDetailPage.css'
 import { useAuth } from '../auth/AuthContext'
 import { getFamilySettings } from '../api/auth'
-import { translator } from '../i18n'
+import { recipeTypeLabel, translator } from '../i18n'
 import { NutritionSummary } from '../components/NutritionSummary'
 import { RatingStars } from '../components/RatingStars'
 import { AppIcon } from '../components/AppIcon'
@@ -59,7 +59,7 @@ export function RecipeDetailPage() {
     {recipe.image_url && <div className="detail-image"><img src={recipe.image_url} alt={recipe.name} /></div>}
     <div className="detail-heading"><div><p className="eyebrow">{recipe.category || t('recipe')}</p><h1>{recipe.name}</h1>{recipe.description && <RecipeDescription key={recipe.id} text={recipe.description} />}</div><div className="heading-actions">{cookingEnabled && recipe.instructions.length > 0 && <button className="button button--primary" onClick={() => { setCompletedSteps([]); setCookingMode(true) }}>{t('startCooking')}</button>}{canEdit && <Link className="button" to={`/recipes/${recipe.id}/edit`}>{t('editRecipe')}</Link>}</div></div>
     {account?.show_nutrition !== false && <NutritionSummary recipe={recipe} labels={{ title: t('nutrition'), available: t('nutritionAvailable'), estimated: t('nutritionEstimated'), estimatedBatch: t('nutritionEstimatedBatch'), estimatedWhole: t('nutritionEstimatedWhole'), coverage: t('nutritionCoverage'), calories: t('calories'), fat: t('fat'), carbohydrates: t('carbohydrates'), protein: t('protein') }} />}
-    {(recipe.recipe_types || []).length > 0 && <div className="tag-list" aria-label={t('recipeTypesLabel')}>{recipe.recipe_types.map((type) => <span className="tag" key={type}>{type}</span>)}</div>}
+    {(recipe.recipe_types || []).length > 0 && <div className="tag-list" aria-label={t('recipeTypesLabel')}>{recipe.recipe_types.map((type) => <span className="tag" key={type}>{recipeTypeLabel(type, t)}</span>)}</div>}
     <dl className="recipe-facts">{recipe.servings && <div><dt>{t('servings')}</dt><dd>{recipe.servings}</dd></div>}{recipe.preparation_time_minutes !== null && <div><dt>{t('preparation')}</dt><dd>{recipe.preparation_time_minutes} min</dd></div>}{recipe.cooking_time_minutes !== null && <div><dt>{t('cooking')}</dt><dd>{recipe.cooking_time_minutes} min</dd></div>}{recipe.total_time_minutes != null && <div><dt>{t('totalMinutes')}</dt><dd>{recipe.total_time_minutes} min</dd></div>}{recipe.cuisine && <div><dt>{t('cuisine')}</dt><dd>{recipe.cuisine}</dd></div>}</dl>
     <div className="recipe-columns"><section><h2>{t('ingredients')}</h2><RecipeIngredientShopping key={recipe.id} recipe={recipe} /></section><section><h2>{t('instructions')}</h2>{recipe.instructions.length ? <ol className="instruction-list">{recipe.instructions.map((step) => <li key={step.id}><span>{step.position}</span><p><RecipeInstructionText text={step.text} recipe={recipe.name} recipeId={recipe.id} step={step.position} /></p></li>)}</ol> : <p className="muted">{t('noInstructions')}</p>}</section></div>
     <details className="recipe-options" onToggle={(event) => { if (event.currentTarget.open) setOptionsOpened(true) }}><summary><AppIcon name="settings" />{t('recipeOptions')}</summary>

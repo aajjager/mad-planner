@@ -11,6 +11,10 @@ afterEach(cleanup)
 it.each([
   { types: ['Dinner'], tags: ['Quick', 'Vegetarian'], icon: 'dinner' },
   { types: ['Beverages'], tags: [], icon: 'beverages' },
+  { types: ['Spices'], tags: [], icon: 'spices' },
+  { types: ['Krydderier'], tags: [], icon: 'spices' },
+  { types: ['Specerijen'], tags: [], icon: 'spices' },
+  { types: ['Spices', 'Dinner'], tags: [], icon: 'plate' },
   { types: [], tags: [' Kage '], icon: 'cake' },
   { types: ['Soep'], tags: [], icon: 'soup' },
   { types: ['Dinner', 'Lunch'], tags: [], icon: 'plate' },

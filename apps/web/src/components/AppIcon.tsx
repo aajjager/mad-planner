@@ -25,6 +25,7 @@ const paths = {
   snack: <><circle cx="12" cy="12" r="8" /><path d="M9 8h.1m6 1h.1m-3.1 3h.1m-4.1 2h.1m7.9 1h.1m-3.1 2h.1" strokeWidth="2.4" /></>,
   soup: <><path d="M3 13h18a8 8 0 0 1-8 7h-2a8 8 0 0 1-8-7Zm6-3c-2-1 1-2 0-4m4 4c-2-1 1-2 0-4m4 4c-2-1 1-2 0-4" /></>,
   plate: <><circle cx="12" cy="12" r="5.5" /><circle cx="12" cy="12" r="3.3" /><path d="M2 5v4a1.5 1.5 0 0 0 3 0V5m-1.5 0v14M21 19V5c-1.5 1-2 3-2 6v2h2" /></>,
+  spices: <><rect x="7" y="3" width="10" height="4" rx="1" /><path d="M8 7v2l-2 2v7a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-7l-2-2V7M9 5h.1m2.9 0h.1m2.9 0h.1M6 13h12M6 17h12" /></>,
   recipeTag: <><path d="M3 5v6l9 9 9-9-8-8H5a2 2 0 0 0-2 2Z" /><circle cx="8" cy="8" r="1.3" /></>,
 } satisfies Record<string, ReactNode>
 

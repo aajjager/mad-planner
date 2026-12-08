@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from 'react'
 import { listRecipeTypes, type RecipeType } from '../api/auth'
 import { updateRecipeTypes } from '../api/recipes'
-import type { translator } from '../i18n'
+import { recipeTypeLabel, type translator } from '../i18n'
 
 interface RecipeTypeOptionsProps {
   recipeId: number
@@ -52,7 +52,7 @@ export function RecipeTypeOptions({ recipeId, selected, onSaved, t }: RecipeType
         {types.map(({ id, name }) => {
           const checked = selected.includes(name)
           return <button key={id} type="button" className={`choice-chip${checked ? ' choice-chip--selected' : ''}`}
-            disabled={saving || (!checked && selected.length >= 10)} aria-pressed={checked} onClick={() => void toggleType(name)}>{name}</button>
+            disabled={saving || (!checked && selected.length >= 10)} aria-pressed={checked} onClick={() => void toggleType(name)}>{recipeTypeLabel(name, t)}</button>
         })}
       </div>
       {selected.length >= 10 && <p>{t('recipeTypesLimit')}</p>}

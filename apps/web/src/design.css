@@ -33,7 +33,10 @@ button,a,input,select,textarea,summary { -webkit-tap-highlight-color: transparen
 .account-menu { gap: 16px; }
 .account-link { max-width: 160px; font-weight: 500; overflow-wrap: anywhere; }
 .account-menu .text-button { font-weight: 500; }
-.header-add-recipe,.recipe-editor-camera {
+.header-recipe-actions { display: none; align-items: center; gap: 8px; }
+.header-recipe-actions:has(.header-icon-button) { display: flex; }
+.header-recipe-actions > :empty { display: none; }
+.header-icon-button,.recipe-editor-camera {
   display: grid;
   place-items: center;
   flex: none;
@@ -45,9 +48,9 @@ button,a,input,select,textarea,summary { -webkit-tap-highlight-color: transparen
   color: var(--green);
   background: var(--surface);
 }
-.header-add-recipe:hover,.recipe-editor-camera:hover { border-color: var(--green); }
-.header-add-recipe .app-icon,.recipe-editor-camera .app-icon { width: 20px; height: 20px; }
-.recipe-editor-camera { padding: 0; cursor: pointer; }
+.header-icon-button:hover,.recipe-editor-camera:hover { border-color: var(--green); }
+.header-icon-button .app-icon,.recipe-editor-camera .app-icon { width: 20px; height: 20px; }
+button.header-icon-button,.recipe-editor-camera { padding: 0; cursor: pointer; }
 .recipe-editor-camera[aria-expanded="true"] { background: color-mix(in srgb, var(--green) 12%, var(--surface)); }
 .recipe-editor-camera:disabled { cursor: default; }
 .page { padding: 48px 0 64px; }

@@ -5,7 +5,7 @@ import { RecipePhotoPicker } from '../components/RecipePhotoPicker'
 import { RecipeIngredientEditor } from '../components/RecipeIngredientEditor'
 import { AppIcon } from '../components/AppIcon'
 import { useAuth } from '../auth/AuthContext'
-import { translator } from '../i18n'
+import { recipeTypeLabel, translator } from '../i18n'
 import { createRecipe, replaceRecipe, uploadRecipeImage, type Recipe, type RecipeIngredientInput, type RecipeMealType, type RecipeWrite } from '../api/recipes'
 
 const emptyIngredient = (): RecipeIngredientInput => ({ raw_text: '' })
@@ -157,7 +157,7 @@ export function CreateRecipePage({ initialRecipe }: { initialRecipe?: Recipe }) 
         <label className="field field--wide"><span>{t('tags')}</span><input name="tags" defaultValue={initialRecipe?.tags.join(", ")} placeholder={t('tagsPlaceholder')} /><small>{t('separateTags')}</small></label>
         <label className="field field--wide"><span>{t('sourceUrl')}</span><input name="source_url" defaultValue={initialRecipe?.source_url ?? undefined} type="url" /></label>
         {!initialRecipe && <div className="field field--wide"><span>{t('recipePhoto')}</span><RecipePhotoPicker onChoose={setPhoto} chosenPhoto={photo} onPendingChange={setPhotoPending} /></div>}
-        <div className="field field--wide"><span>{t('recipeType')} *</span><div className="choice-chips">{recipeTypes.map((item) => <button type="button" aria-label={`${item.name} ${t('recipeType')}`} className={`choice-chip${selectedRecipeTypes.includes(item.name) ? ' choice-chip--selected' : ''}`} aria-pressed={selectedRecipeTypes.includes(item.name)} onClick={() => toggleRecipeType(item)} key={item.id}>{item.name}</button>)}</div><small>{t('recipeTypeHelp')}</small></div>
+        <div className="field field--wide"><span>{t('recipeType')} *</span><div className="choice-chips">{recipeTypes.map((item) => <button type="button" aria-label={`${recipeTypeLabel(item.name, t)} ${t('recipeType')}`} className={`choice-chip${selectedRecipeTypes.includes(item.name) ? ' choice-chip--selected' : ''}`} aria-pressed={selectedRecipeTypes.includes(item.name)} onClick={() => toggleRecipeType(item)} key={item.id}>{recipeTypeLabel(item.name, t)}</button>)}</div><small>{t('recipeTypeHelp')}</small></div>
         <div className="field field--wide"><span>{t('suitableFor')}</span><div className="choice-chips">{mealTypes.map((mealType) => <button type="button" className={`choice-chip${selectedMealTypes.includes(mealType) ? ' choice-chip--selected' : ''}`} aria-pressed={selectedMealTypes.includes(mealType)} onClick={() => toggleMealType(mealType)} key={mealType}>{t(mealType)}</button>)}</div><small>{t('mealTypeHelp')}</small></div>
       </div></fieldset>
       <fieldset hidden={step !== 1}>

@@ -1,10 +1,3 @@
-.recipe-roulette {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 12px;
-}
-
-.recipe-roulette__trigger .app-icon,
 .recipe-roulette__form > button .app-icon {
   width: 18px;
   height: 18px;
@@ -77,6 +70,18 @@
   margin-top: 16px;
   padding: 16px 0 0;
   border-top: 1px solid var(--border);
+}
+
+.recipe-roulette__pick {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+
+.recipe-roulette__pick .recipe-card__image {
+  height: 96px;
+  border-radius: 12px;
 }
 
 .recipe-roulette__result p {
