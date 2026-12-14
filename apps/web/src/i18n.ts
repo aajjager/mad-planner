@@ -1,6 +1,17 @@
 import type { Account } from './api/auth'
 
 const en = {
+  "ingredientSectionOptional": "Ingredient section (optional)",
+  "ingredientSectionExample": "e.g. Base, filling, sauce",
+  "ingredientSectionOther": "Other ingredients",
+  "ingredientSectionTitle": "Ingredient sections",
+  "ingredientSectionImportHelp": "Use ## followed by a section name on its own line, e.g. ## Filling.",
+  "ingredientSectionRecoverOne": "Recover sections from website",
+  "ingredientSectionRecoverAll": "Recover website ingredient sections",
+  "ingredientSectionRecoverHelp": "Check saved website recipes for their original headings. Sections are added only when all ingredients match.",
+  "ingredientSectionRecoverProgress": "Checking {current} of {total} recipes…",
+  "ingredientSectionRecoverResult": "{updated} updated · {unchanged} already complete or unmatched · {failed} unavailable",
+  "ingredientSectionRecoverError": "Could not check ingredient sections.",
   allergenPossible: 'Possible allergens', allergenNoMatches: 'No allergen matches in the ingredient text.',
   allergenReview: 'Check the full ingredient list, package labels and possible cross-contact before serving.',
   allergenFilter: 'Hide detected allergens',
@@ -258,6 +269,33 @@ Object.assign(nl, {
   allergen_gluten: 'Gluten', allergen_milk: 'Melk / lactose', allergen_nuts: 'Noten', allergen_peanuts: 'Pinda’s',
   allergen_eggs: 'Eieren', allergen_soy: 'Soja', allergen_sesame: 'Sesam', allergen_fish: 'Vis', allergen_crustaceans: 'Schaaldieren',
   allergen_molluscs: 'Weekdieren', allergen_celery: 'Selderij', allergen_mustard: 'Mosterd', allergen_lupin: 'Lupine', allergen_sulphites: 'Sulfieten',
+})
+
+Object.assign(da, {
+  "ingredientSectionOptional": "Ingrediensafsnit (valgfrit)",
+  "ingredientSectionExample": "f.eks. Bund, fyld, sauce",
+  "ingredientSectionOther": "Øvrige ingredienser",
+  "ingredientSectionTitle": "Ingrediensafsnit",
+  "ingredientSectionImportHelp": "Skriv ## efterfulgt af afsnittets navn på en separat linje, f.eks. ## Fyld.",
+  "ingredientSectionRecoverOne": "Gendan afsnit fra hjemmeside",
+  "ingredientSectionRecoverAll": "Gendan ingrediensafsnit fra hjemmesider",
+  "ingredientSectionRecoverHelp": "Tjek gemte opskrifters oprindelige overskrifter. Afsnit tilføjes kun, når alle ingredienser stemmer overens.",
+  "ingredientSectionRecoverProgress": "Tjekker {current} af {total} opskrifter…",
+  "ingredientSectionRecoverResult": "{updated} opdateret · {unchanged} komplette eller uden match · {failed} utilgængelige",
+  "ingredientSectionRecoverError": "Kunne ikke tjekke ingrediensafsnit."
+})
+Object.assign(nl, {
+  "ingredientSectionOptional": "Ingrediëntensectie (optioneel)",
+  "ingredientSectionExample": "bijv. Bodem, vulling, saus",
+  "ingredientSectionOther": "Overige ingrediënten",
+  "ingredientSectionTitle": "Ingrediëntensecties",
+  "ingredientSectionImportHelp": "Gebruik ## gevolgd door een sectienaam op een eigen regel, bijv. ## Vulling.",
+  "ingredientSectionRecoverOne": "Secties herstellen van website",
+  "ingredientSectionRecoverAll": "Ingrediëntensecties van websites herstellen",
+  "ingredientSectionRecoverHelp": "Controleer de originele kopjes van opgeslagen recepten. Secties worden alleen toegevoegd als alle ingrediënten overeenkomen.",
+  "ingredientSectionRecoverProgress": "{current} van {total} recepten controleren…",
+  "ingredientSectionRecoverResult": "{updated} bijgewerkt · {unchanged} compleet of geen match · {failed} niet beschikbaar",
+  "ingredientSectionRecoverError": "Ingrediëntensecties konden niet worden gecontroleerd."
 })
 
 const messages = { en, da, nl }

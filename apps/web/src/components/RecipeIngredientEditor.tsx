@@ -1,6 +1,7 @@
-import { useRef, type RefObject } from 'react'
+import { useId, useRef, type RefObject } from 'react'
 import type { RecipeIngredientInput, UnitInput } from '../api/recipes'
 import type { translator } from '../i18n'
+import { IngredientGroups } from './IngredientGroups'
 import './RecipeIngredientEditor.css'
 
 const units = [
@@ -29,6 +30,8 @@ type Props = {
 
 export function RecipeIngredientEditor({ items, draft, editing, inputRef, t, onChange, onAdd, onEdit, onRemove, onCancel }: Props) {
   const details = useRef<HTMLDetailsElement>(null)
+  const sectionListId = useId()
+  const sections = [...new Set(items.flatMap(item => item.section ? [item.section] : []))]
   const custom = draft.unit && !units.some(({ name, symbol, dimension }) =>
     name === draft.unit?.name && symbol === draft.unit.symbol && dimension === draft.unit.dimension)
   const unitChoice = custom ? 'custom' : draft.unit?.name ?? ''
@@ -52,15 +55,18 @@ export function RecipeIngredientEditor({ items, draft, editing, inputRef, t, onC
   }
 
   return <div className="ingredient-editor">
-    {items.length > 0 && <ul className="ingredient-editor__list">
-      {items.map((item, index) => <li key={index}>
+    {items.length > 0 && <IngredientGroups items={items} className="ingredient-editor__list" otherLabel={t('ingredientSectionOther')} renderItem={(item, index) => <li key={index}>
         <span>{item.raw_text}</span>
         <button className="button ingredient-editor__edit" type="button"
           aria-label={`${t('editIngredient')} ${item.raw_text}`} onClick={() => onEdit(index)}>
           {t('editIngredient')}
         </button>
-      </li>)}
-    </ul>}
+      </li>} />}
+    <label className="field ingredient-section-field"><span>{t('ingredientSectionOptional')}</span>
+      <input value={draft.section ?? ''} list={sectionListId} maxLength={120} placeholder={t('ingredientSectionExample')}
+        onChange={event => onChange({ ...draft, section: event.target.value })} />
+      <datalist id={sectionListId}>{sections.map(section => <option value={section} key={section} />)}</datalist>
+    </label>
     <div className="ingredient-editor__fields">
       <label className="field ingredient-editor__name"><span>{t('ingredient')}</span>
         <input ref={inputRef} value={draft.ingredient_name ?? ''} maxLength={200} placeholder={t('ingredientNameExample')}

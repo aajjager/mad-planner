@@ -18,6 +18,7 @@ class ImportedRecipePreview(BaseModel):
     cuisine: str | None = None
     category: str | None = None
     ingredients: list[str]
+    ingredient_sections: list[str | None] = Field(default_factory=list)
     instructions: list[str]
     nutrition: dict | None = None
     parser: str
@@ -37,6 +38,7 @@ class CookBookRecipePreview(BaseModel):
     category: str | None = None
     tags: list[str] = Field(default_factory=list)
     ingredients: list[str]
+    ingredient_sections: list[str | None] = Field(default_factory=list)
     instructions: list[str]
     suggested_recipe_types: list[str] = Field(default_factory=list)
     duplicate: bool = False

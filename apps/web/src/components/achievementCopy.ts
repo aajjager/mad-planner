@@ -13,6 +13,17 @@ const en = {
   empty: 'Activity will appear here as families add, import and cook recipes.',
   markCooked: 'Mark as cooked', alreadyCooked: 'Marked as cooked', saving: 'Saving…',
   cookingError: 'Cooking could not be recorded. Try again.',
+  newBadge: 'Achievement unlocked!', levelUp: 'Level up!', multiUnlock: 'Achievements unlocked!',
+  celebrationBody: 'Your kitchen journey just got a little more legendary.',
+  keepGoing: 'Keep cooking', viewAchievements: 'View achievements', rankLabel: 'Rank {rank}',
+  tracks: 'Achievement', activityFilter: 'Activity', overall: 'Overall activity', overview: 'Overview',
+  recipeTypes: 'Recipe types', cuisines: 'Cuisines', ingredients: 'Ingredients',
+  ranksEarned: 'Ranks earned', nextGoal: 'Next milestone', viewBoard: 'View leaderboard',
+  boardHelpTrack: 'Compare the number of qualifying recipes for this achievement.',
+  boardHelpOverall: 'Total recipes added, imported and cooked.', noRank: 'Not ranked yet',
+  yourPlace: 'You', yourFamily: 'Your family', noActivity: 'No qualifying activity yet.',
+  rankShort: 'Rank', countLabel: 'Recipes', everyone: 'All members', close: 'Close',
+  newLabel: 'New badge', upgradeLabel: 'Rank up',
   criteria: {
     dinner: 'Dinner', breakfast: 'Breakfast', lunch: 'Lunch', dessert: 'Dessert', beverages: 'Beverages',
     bread: 'Bread', soup: 'Soup', asian: 'Asian', american: 'American', spanish: 'Spanish',
@@ -36,6 +47,17 @@ const da: typeof en = {
   empty: 'Aktiviteten vises her, når familier tilføjer, importerer og tilbereder opskrifter.',
   markCooked: 'Markér som tilberedt', alreadyCooked: 'Markeret som tilberedt', saving: 'Gemmer…',
   cookingError: 'Tilberedningen kunne ikke gemmes. Prøv igen.',
+  newBadge: 'Ny bedrift!', levelUp: 'Ny rang!', multiUnlock: 'Nye bedrifter!',
+  celebrationBody: 'Din køkkenrejse er blevet lidt mere legendarisk.',
+  keepGoing: 'Fortsæt med at lave mad', viewAchievements: 'Se bedrifter', rankLabel: 'Rang {rank}',
+  tracks: 'Bedrift', activityFilter: 'Aktivitet', overall: 'Samlet aktivitet', overview: 'Oversigt',
+  recipeTypes: 'Opskriftstyper', cuisines: 'Køkkener', ingredients: 'Ingredienser',
+  ranksEarned: 'Opnåede rangtrin', nextGoal: 'Næste milepæl', viewBoard: 'Se rangliste',
+  boardHelpTrack: 'Sammenlign antallet af opskrifter, der tæller med til denne bedrift.',
+  boardHelpOverall: 'Samlet antal tilføjede, importerede og tilberedte opskrifter.', noRank: 'Ikke rangeret endnu',
+  yourPlace: 'Dig', yourFamily: 'Din familie', noActivity: 'Ingen kvalificerende aktivitet endnu.',
+  rankShort: 'Rang', countLabel: 'Opskrifter', everyone: 'Alle medlemmer', close: 'Luk',
+  newLabel: 'Nyt mærke', upgradeLabel: 'Ny rang',
   criteria: {
     dinner: 'Aftensmad', breakfast: 'Morgenmad', lunch: 'Frokost', dessert: 'Dessert', beverages: 'Drikkevarer',
     bread: 'Brød', soup: 'Suppe', asian: 'Asiatisk', american: 'Amerikansk', spanish: 'Spansk',
@@ -59,6 +81,17 @@ const nl: typeof en = {
   empty: 'Activiteit verschijnt hier zodra gezinnen recepten toevoegen, importeren en koken.',
   markCooked: 'Markeren als gekookt', alreadyCooked: 'Gemarkeerd als gekookt', saving: 'Opslaan…',
   cookingError: 'Koken kon niet worden geregistreerd. Probeer het opnieuw.',
+  newBadge: 'Prestatie ontgrendeld!', levelUp: 'Nieuw niveau!', multiUnlock: 'Prestaties ontgrendeld!',
+  celebrationBody: 'Je keukenavontuur is weer een stukje legendarischer geworden.',
+  keepGoing: 'Blijf koken', viewAchievements: 'Bekijk prestaties', rankLabel: 'Rang {rank}',
+  tracks: 'Prestatie', activityFilter: 'Activiteit', overall: 'Alle activiteiten', overview: 'Overzicht',
+  recipeTypes: 'Recepttypen', cuisines: 'Keukens', ingredients: 'Ingrediënten',
+  ranksEarned: 'Behaalde rangniveaus', nextGoal: 'Volgende mijlpaal', viewBoard: 'Bekijk ranglijst',
+  boardHelpTrack: 'Vergelijk het aantal recepten dat meetelt voor deze prestatie.',
+  boardHelpOverall: 'Totaal aantal toegevoegde, geïmporteerde en gekookte recepten.', noRank: 'Nog niet gerangschikt',
+  yourPlace: 'Jij', yourFamily: 'Jouw gezin', noActivity: 'Nog geen kwalificerende activiteit.',
+  rankShort: 'Rang', countLabel: 'Recepten', everyone: 'Alle leden', close: 'Sluiten',
+  newLabel: 'Nieuwe badge', upgradeLabel: 'Hogere rang',
   criteria: {
     dinner: 'Avondeten', breakfast: 'Ontbijt', lunch: 'Lunch', dessert: 'Nagerecht', beverages: 'Dranken',
     bread: 'Brood', soup: 'Soep', asian: 'Aziatisch', american: 'Amerikaans', spanish: 'Spaans',
@@ -70,3 +103,16 @@ const nl: typeof en = {
 }
 
 export const achievementCopy = (locale: Account['locale'] | undefined) => ({ en, da, nl })[locale ?? 'en']
+
+export type AchievementCopy = ReturnType<typeof achievementCopy>
+
+export function achievementLabel(t: AchievementCopy, kind: keyof AchievementCopy['titleAll'], criterion: string) {
+  return criterion === 'all' ? t.titleAll[kind] : t.criteria[criterion as keyof AchievementCopy['criteria']] ?? criterion
+}
+
+export const achievementGroups = {
+  overview: ['all'],
+  recipeTypes: ['dinner', 'breakfast', 'lunch', 'dessert', 'beverages', 'bread', 'soup'],
+  cuisines: ['asian', 'american', 'spanish', 'italian', 'mexican', 'nordic', 'indian', 'mediterranean', 'french'],
+  ingredients: ['rice', 'potatoes', 'pasta', 'chicken', 'fish', 'beans'],
+} as const

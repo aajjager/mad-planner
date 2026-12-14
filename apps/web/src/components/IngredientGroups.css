@@ -1,0 +1,13 @@
+.ingredient-group + .ingredient-group { margin-top: 20px; }
+.ingredient-group__title {
+  margin: 0 0 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  color: var(--green);
+  font-size: 1rem;
+  font-weight: 650;
+}
+.ingredient-group > ul { margin-top: 0; }
+.ingredient-section-field { margin-bottom: 12px; }
+.ingredient-section-recovery { margin-block: 12px; }
+.ingredient-section-recovery p { margin-block: 8px; }

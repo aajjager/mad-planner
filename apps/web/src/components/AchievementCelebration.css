@@ -1,0 +1,31 @@
+.achievement-celebration { width:min(440px, calc(100% - 32px)); max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); padding:0; border:0; border-radius:28px; overflow:auto; color:var(--ink); background:var(--surface); box-shadow:0 22px 70px #13141d55; animation:celebration-open .35s cubic-bezier(.2,.85,.35,1); }
+.achievement-celebration::backdrop { background:#1a2836a6; backdrop-filter:blur(5px); }
+.celebration-hero { position:relative; isolation:isolate; overflow:hidden; text-align:center; color:#fff; padding:32px 24px 24px; background:radial-gradient(circle at 50% 32%, #7257bf 0%, #3c457f 43%, #223647 100%); }
+.celebration-hero::before { content:""; position:absolute; z-index:-1; inset:0; background:radial-gradient(circle at 50% 30%, #fbd67866, transparent 45%); }
+.celebration-hero h2 { margin:5px 0 8px; color:inherit; font-size:clamp(1.5rem, 6vw, 2rem); line-height:1.12; letter-spacing:-.04em; }
+.celebration-hero p { margin:0; color:#edf1ff; font-size:.91rem; }
+.celebration-hero .celebration-kicker { color:#ffdf89; font-size:.75rem; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
+.celebration-close { position:absolute; top:10px; right:10px; display:grid; place-items:center; width:44px; height:44px; border:1px solid #fff4; border-radius:50%; background:#16233c80; color:white; cursor:pointer; }
+.celebration-close svg { width:20px; height:20px; }
+.celebration-medallion { display:grid; margin:2px auto 16px; width:106px; height:106px; place-items:center; border:3px solid #ffe4a0; border-radius:50%; background:linear-gradient(145deg,#fff4c6,#e2a438); box-shadow:0 0 0 7px #ffe4a02b, 0 0 45px #ffd27488; animation:medallion-open .7s cubic-bezier(.2,.9,.5,1.2); }
+.celebration-medallion .achievement-emblem { width:77px; height:77px; border-radius:50%; border:2px solid var(--badge-edge); }
+.celebration-medallion .achievement-emblem > svg { width:45px; height:45px; }
+.celebration-medallion .achievement-emblem__action { width:27px; height:27px; right:0; bottom:0; }
+.celebration-medallion .achievement-emblem__action svg { width:16px; height:16px; }
+.celebration-confetti { position:absolute; inset:0; pointer-events:none; z-index:-1; mask-image:linear-gradient(#000 60%,transparent 91%); }
+.celebration-confetti i { position:absolute; width:7px; height:12px; left:50%; top:87px; border-radius:2px; background:var(--confetti-color); opacity:0; transform:rotate(var(--angle)) translateY(calc(-1 * var(--distance))) rotate(35deg); animation:confetti-pop .85s ease-out var(--delay) both; }
+.celebration-confetti i:nth-child(3n) { height:7px; border-radius:50%; }
+.celebration-body { display:grid; gap:14px; padding:20px; }
+.celebration-body ul { display:grid; gap:9px; padding:0; margin:0; list-style:none; }
+.celebration-body li { display:grid; grid-template-columns:44px minmax(0,1fr) 32px; align-items:center; gap:12px; padding:10px; background:var(--background); border:1px solid var(--border); border-radius:14px; }
+.celebration-body li div { display:grid; gap:2px; min-width:0; }
+.celebration-body li strong { overflow-wrap:anywhere; font-size:.95rem; }
+.celebration-body li small { color:var(--muted); font-size:.71rem; }
+.celebration-body li div span { color:var(--muted); font-size:.82rem; }
+.celebration-rank { display:grid; place-items:center; width:32px; height:32px; border-radius:50%; background:var(--badge-light); color:var(--badge-dark); font-weight:800; }
+.celebration-continue { width:100%; min-height:48px; }
+.celebration-link { text-align:center; color:var(--green); font-size:.9rem; font-weight:700; padding:8px; }
+@keyframes celebration-open { from { opacity:0; transform:translateY(16px) scale(.94); } to { opacity:1; transform:none; } }
+@keyframes medallion-open { from { transform:scale(.65) rotate(-12deg); opacity:.65; } to { transform:none; opacity:1; } }
+@keyframes confetti-pop { 0% { opacity:0; transform:rotate(var(--angle)) translateY(0); } 35% { opacity:1; } 100% { opacity:.95; transform:rotate(var(--angle)) translateY(calc(-1 * var(--distance))) rotate(35deg); } }
+@media (prefers-reduced-motion:reduce) { .achievement-celebration, .celebration-medallion, .celebration-confetti i { animation:none; } .celebration-confetti i { opacity:.8; } }

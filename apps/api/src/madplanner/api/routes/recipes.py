@@ -30,9 +30,12 @@ def list_recipes(service: Annotated[RecipeService, Depends(get_recipe_service)])
 
 
 @router.post("", response_model=RecipeResponse, status_code=status.HTTP_201_CREATED)
-def create_recipe(data: RecipeCreate, service: Annotated[RecipeService, Depends(get_recipe_service)], _permission: Annotated[AuthContext, Depends(require_recipe_editor)]):
+def create_recipe(data: RecipeCreate, response: Response, service: Annotated[RecipeService, Depends(get_recipe_service)], _permission: Annotated[AuthContext, Depends(require_recipe_editor)]):
     try:
-        return service.create_recipe(data, import_kind=data.import_kind, request_id=data.request_id)
+        recipe = service.create_recipe(data, import_kind=data.import_kind, request_id=data.request_id)
+        if service.celebration:
+            response.headers["X-Achievement-Celebration"] = service.celebration
+        return recipe
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
 
@@ -74,6 +77,8 @@ def import_public_recipe(recipe_id: int, response: Response, service: Annotated[
     recipe, created = result
     if not created:
         response.status_code = status.HTTP_200_OK
+    if service.celebration:
+        response.headers["X-Achievement-Celebration"] = service.celebration
     return recipe
 
 

@@ -17,9 +17,9 @@ export function CreateRecipePage({ initialRecipe }: { initialRecipe?: Recipe }) 
   const steps = [t('details'), t('ingredients'), t('instructions'), t('review')]
   const navigate = useNavigate()
   const [ingredients, setIngredients] = useState<RecipeIngredientInput[]>(() =>
-    initialRecipe?.ingredients.map(({ raw_text, ingredient_name, quantity, unit, quantity_max, preparation, notes }) => ({
+    initialRecipe?.ingredients.map(({ raw_text, section, ingredient_name, quantity, unit, quantity_max, preparation, notes }) => ({
       raw_text, ingredient_name: ingredient_name ?? undefined, quantity: quantity ?? undefined, unit: unit ?? undefined,
-      quantity_max, preparation, notes,
+      quantity_max, preparation, notes, section,
     })) ?? [],
   )
   const [ingredientDraft, setIngredientDraft] = useState(emptyIngredient)
@@ -44,7 +44,7 @@ export function CreateRecipePage({ initialRecipe }: { initialRecipe?: Recipe }) 
   const toggleRecipeType = (item: RecipeType) => setSelectedRecipeTypes((current) => current.includes(item.name) ? current.filter((name) => name !== item.name) : [...current, item.name])
 
   function resetIngredientDraft() {
-    setIngredientDraft(emptyIngredient())
+    setIngredientDraft({ ...emptyIngredient(), section: ingredientDraft.section })
     setEditingIngredient(null)
     setError('')
   }
@@ -79,7 +79,7 @@ export function CreateRecipePage({ initialRecipe }: { initialRecipe?: Recipe }) 
     const text = [amount, unit?.symbol, name].filter(Boolean).join(' ')
     const item = {
       raw_text: raw || (preparation ? `${text}, ${preparation}` : text), ingredient_name: name || undefined,
-      quantity, quantity_max: maximum, preparation, notes, unit,
+      quantity, quantity_max: maximum, preparation, notes, unit, section: ingredientDraft.section?.trim() || undefined,
     }
     const next = editingIngredient === null ? [...ingredients, item] : ingredients.map((saved, index) => index === editingIngredient ? item : saved)
     setIngredients(next)

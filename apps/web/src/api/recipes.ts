@@ -1,15 +1,16 @@
+import { publishAchievementCelebration } from '../utils/achievementCelebration'
 import type { Allergen } from '../utils/recipeAllergens'
 
 export type UnitDimension = 'mass' | 'volume' | 'count'
 export type RecipeMealType = 'breakfast' | 'lunch' | 'dinner'
 export interface UnitInput { name: string; symbol: string; dimension: UnitDimension }
-export interface RecipeIngredientInput { raw_text: string; ingredient_name?: string; quantity?: string; quantity_max?: string | null; preparation?: string | null; notes?: string | null; unit?: UnitInput }
+export interface RecipeIngredientInput { raw_text: string; section?: string | null; ingredient_name?: string; quantity?: string; quantity_max?: string | null; preparation?: string | null; notes?: string | null; unit?: UnitInput }
 export interface RecipeWrite {
   name: string; description?: string; image_url?: string; source_url?: string; author?: string; servings?: string;
   preparation_time_minutes?: number; cooking_time_minutes?: number; total_time_minutes?: number;
   cuisine?: string; category?: string; nutrition?: Record<string, unknown>; tags?: string[]; meal_types?: RecipeMealType[]; recipe_types?: string[]; ingredients: RecipeIngredientInput[]; instructions: { text: string }[]
 }
-export interface RecipeIngredient { id: number; position: number; raw_text: string; ingredient_name: string | null; quantity: string | null; quantity_max?: string | null; preparation?: string | null; notes?: string | null; unit: UnitInput | null }
+export interface RecipeIngredient { id: number; position: number; raw_text: string; section?: string | null; ingredient_name: string | null; quantity: string | null; quantity_max?: string | null; preparation?: string | null; notes?: string | null; unit: UnitInput | null }
 export interface RecipeInstruction { id: number; position: number; text: string }
 export interface Recipe {
   id: number; name: string; description: string | null; source_url: string | null; author: string | null; servings: string | null;
@@ -30,9 +31,9 @@ export interface Recipe {
   detected_allergens?: Allergen[]
   ingredients: RecipeIngredient[]; instructions: RecipeInstruction[]; created_at: string; updated_at: string
 }
-export interface ImportedRecipePreview { name: string; description: string | null; image_url: string | null; source_url: string; author: string | null; servings: string | null; preparation_time_minutes: number | null; cooking_time_minutes: number | null; total_time_minutes: number | null; cuisine: string | null; category: string | null; nutrition: Record<string, unknown> | null; ingredients: string[]; instructions: string[]; parser: string; warnings: string[]; suggested_recipe_types: string[]; recipe_type_confidence: 'low' | 'medium' | 'high' }
+export interface ImportedRecipePreview { name: string; description: string | null; image_url: string | null; source_url: string; author: string | null; servings: string | null; preparation_time_minutes: number | null; cooking_time_minutes: number | null; total_time_minutes: number | null; cuisine: string | null; category: string | null; nutrition: Record<string, unknown> | null; ingredients: string[]; ingredient_sections?: (string | null)[]; instructions: string[]; parser: string; warnings: string[]; suggested_recipe_types: string[]; recipe_type_confidence: 'low' | 'medium' | 'high' }
 export interface RecipeScanPreview { usable?: boolean; confidence?: number; name: string; description?: string | null; ingredients: string[]; instructions: string[]; raw_text: string; warnings: string[] }
-export interface CookBookRecipePreview { name: string; description: string | null; image_url: string | null; servings: string | null; preparation_time_minutes: number | null; cooking_time_minutes: number | null; total_time_minutes: number | null; category: string | null; tags: string[]; ingredients: string[]; instructions: string[]; suggested_recipe_types: string[]; duplicate: boolean; warnings: string[] }
+export interface CookBookRecipePreview { name: string; description: string | null; image_url: string | null; servings: string | null; preparation_time_minutes: number | null; cooking_time_minutes: number | null; total_time_minutes: number | null; category: string | null; tags: string[]; ingredients: string[]; ingredient_sections?: (string | null)[]; instructions: string[]; suggested_recipe_types: string[]; duplicate: boolean; warnings: string[] }
 export interface CookBookArchivePreview { recipes: CookBookRecipePreview[]; warnings: string[] }
 
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
@@ -47,7 +48,9 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
     }
     throw new Error('The request could not be completed.')
   }
-  return response.status === 204 ? (undefined as T) : response.json()
+  const result = response.status === 204 ? (undefined as T) : await response.json()
+  if (options?.method === 'POST') publishAchievementCelebration(response)
+  return result
 }
 export const listRecipes = () => request<Recipe[]>('/api/v1/recipes')
 export const getRecipe = (id: number) => request<Recipe>(`/api/v1/recipes/${id}`)
@@ -63,6 +66,7 @@ export const updateRecipeVisibility = (id: number, isPublic: boolean) => request
 export interface RecipeMetadataSuggestions { tags: string[]; meal_types: RecipeMealType[]; cuisine: string | null }
 export const suggestRecipeMetadata = (id: number) => request<RecipeMetadataSuggestions>(`/api/v1/recipes/${id}/metadata-suggestions`, { method: 'POST' })
 export const uploadRecipeImage = (id: number, file: File) => request<Recipe>(`/api/v1/recipes/${id}/image`, { method: 'POST', headers: { 'Content-Type': file.type }, body: file })
+export const recoverIngredientSections = (id: number) => request<{ updated: boolean }>(`/api/v1/recipe-imports/sections/${id}/recover`, { method: 'POST' })
 export const previewRecipeImport = (url: string) => request<ImportedRecipePreview>('/api/v1/recipe-imports/preview', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) })
 export const previewCookBookArchive = (file: File) => request<CookBookArchivePreview>('/api/v1/recipe-imports/cookbook/preview', { method: 'POST', headers: { 'Content-Type': 'application/zip' }, body: file })
 export const scanRecipeImage = (file: File, language = 'auto') => request<RecipeScanPreview>(`/api/v1/recipe-scans/preview?language=${encodeURIComponent(language)}`, { method: 'POST', headers: { 'Content-Type': file.type }, body: file })

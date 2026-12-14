@@ -155,6 +155,7 @@ class RecipeIngredient(Base):
     )
     position: Mapped[int] = mapped_column(Integer)
     raw_text: Mapped[str] = mapped_column(Text)
+    section: Mapped[str | None] = mapped_column(String(120))
     quantity: Mapped[Decimal | None] = mapped_column(Numeric(12, 4))
     quantity_max: Mapped[Decimal | None] = mapped_column(Numeric(12, 4))
     preparation: Mapped[str | None] = mapped_column(String(200))

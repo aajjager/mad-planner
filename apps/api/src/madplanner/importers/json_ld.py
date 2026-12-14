@@ -4,6 +4,7 @@ from typing import Any
 
 from selectolax.parser import HTMLParser
 
+from madplanner.importers.ingredient_groups import html_ingredient_sections, structured_ingredients
 from madplanner.schemas.imported_recipe import ImportedRecipePreview
 from madplanner.recipe_text import instruction_text
 
@@ -88,9 +89,9 @@ def parse_json_ld_recipe(html: str, source_url: str) -> ImportedRecipePreview:
             name = _text(recipe.get("name"))
             if not name:
                 continue
-            ingredients = recipe.get("recipeIngredient") or recipe.get("ingredients") or []
-            if isinstance(ingredients, str):
-                ingredients = [ingredients]
+            ingredients, sections = structured_ingredients(recipe.get("recipeIngredient") or recipe.get("ingredients") or [])
+            if not any(sections) and (grouped := html_ingredient_sections(document, ingredients)):
+                ingredients, sections = grouped
             return ImportedRecipePreview(
                 name=name,
                 description=_text(recipe.get("description")),
@@ -103,7 +104,8 @@ def parse_json_ld_recipe(html: str, source_url: str) -> ImportedRecipePreview:
                 total_time_minutes=_minutes(recipe.get("totalTime")),
                 cuisine=_text(recipe.get("recipeCuisine")),
                 category=_text(recipe.get("recipeCategory")),
-                ingredients=[str(item).strip() for item in ingredients if str(item).strip()],
+                ingredients=ingredients,
+                ingredient_sections=sections,
                 instructions=_instructions(recipe.get("recipeInstructions")),
                 nutrition=recipe.get("nutrition") if isinstance(recipe.get("nutrition"), dict) else None,
                 parser="json-ld",

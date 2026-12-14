@@ -24,6 +24,14 @@ All notable user-visible changes are recorded here. Versions use year since 2026
 
 - Recognize achievement goals by their activity, cuisine, recipe type or ingredient icon.
 
+- Group ingredients into named sections when creating or editing recipes, and see them separately in the recipe and cooking mode.
+
+- Preserve ingredient sections when importing website and CookBook recipes or recognized cookbook scan headings, and recover original headings for existing website recipes when their ingredients match.
+
+- Celebrate newly earned achievements and rank upgrades with colorful medals and animated confetti, and explore a redesigned badge collection with rank progress and milestones.
+
+- Browse individual and family leaderboards for every achievement, with category filters, a top-three podium and your own highlighted position.
+
 ## 0.12.1 — December 2026, week 1
 
 ### Bug fixes

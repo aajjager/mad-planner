@@ -1,6 +1,7 @@
 import type { ActivityKind } from '../api/achievements'
 import type { achievementCopy } from './achievementCopy'
 import { AppIcon } from './AppIcon'
+import './AchievementIcon.css'
 
 type IconName = Parameters<typeof AppIcon>[0]['name']
 type Criterion = keyof ReturnType<typeof achievementCopy>['criteria']

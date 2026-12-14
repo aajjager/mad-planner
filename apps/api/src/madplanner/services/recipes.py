@@ -8,8 +8,9 @@ from madplanner.recipe_text import instruction_text
 
 from madplanner.models import Family, Recipe, RecipeActivity, RecipeIngredient, RecipeInstruction, RecipeType
 from madplanner.ingredients import parse_ingredient
+from madplanner.ingredient_sections import heading_rows
 from madplanner.repositories.recipes import RecipeRepository
-from madplanner.services.achievements import find_activity, qualifying_criteria
+from madplanner.services.achievements import achievement_celebration, find_activity, lock_achievement_user, qualifying_criteria
 from madplanner.services.allergens import detect_allergens
 from madplanner.services.nutrition import nutrition_for_recipe
 from madplanner.schemas.recipe import (
@@ -49,6 +50,7 @@ class RecipeService:
     def __init__(self, repository: RecipeRepository, user_id: int) -> None:
         self.repository = repository
         self.user_id = user_id
+        self.celebration: str | None = None
 
     def list_recipes(self) -> list[RecipeResponse]:
         return [self._to_response(recipe) for recipe in self.repository.list()]
@@ -61,6 +63,9 @@ class RecipeService:
         self, data: RecipeWrite, *, import_kind: str | None = None, request_id: str | None = None,
         record_activity: bool = True,
     ) -> RecipeResponse:
+        self.celebration = None
+        if record_activity:
+            lock_achievement_user(self.repository.session, self.user_id)
         key = f"request:{request_id}" if request_id else None
         if import_kind == "website" and data.source_url:
             source, _ = urldefrag(str(data.source_url))
@@ -77,6 +82,8 @@ class RecipeService:
             saved = self._find_saved_request(key) if key else None
             if saved is None:
                 raise
+        else:
+            self.celebration = achievement_celebration(self.repository.session, activity)
         return self._to_response(saved)
 
     def _find_saved_request(self, key: str) -> Recipe | None:
@@ -174,6 +181,8 @@ class RecipeService:
         return self._to_response(self.repository.save(recipe))
 
     def import_public_recipe(self, recipe_id: int) -> tuple[RecipeResponse, bool] | None:
+        self.celebration = None
+        lock_achievement_user(self.repository.session, self.user_id)
         source = self.repository.get_public(recipe_id)
         if source is None:
             return None
@@ -196,10 +205,11 @@ class RecipeService:
         for position, item in enumerate(source.ingredients, 1):
             ingredient = self.repository.get_or_create_ingredient(item.ingredient.name) if item.ingredient else None
             unit = self.repository.get_or_create_unit(item.unit.name, item.unit.symbol, item.unit.dimension) if item.unit else None
-            copy.ingredients.append(RecipeIngredient(position=position, raw_text=item.raw_text, quantity=item.quantity, quantity_max=item.quantity_max, preparation=item.preparation, notes=item.notes, ingredient=ingredient, unit=unit))
+            copy.ingredients.append(RecipeIngredient(position=position, raw_text=item.raw_text, section=item.section, quantity=item.quantity, quantity_max=item.quantity_max, preparation=item.preparation, notes=item.notes, ingredient=ingredient, unit=unit))
         copy.instructions.extend(RecipeInstruction(position=index, text=item.text) for index, item in enumerate(source.instructions, 1))
+        activity = self._added_activity(source, imported=True)
         try:
-            saved = self.repository.add(copy, self._added_activity(source, imported=True))
+            saved = self.repository.add(copy, activity)
         except IntegrityError:
             self.repository.session.rollback()
             # Another request may have saved the same source for this family.
@@ -207,6 +217,7 @@ class RecipeService:
             if existing is None:
                 raise
             return self._to_response(existing), False
+        self.celebration = achievement_celebration(self.repository.session, activity)
         return self._to_response(saved), True
 
     def suggest_metadata(self, recipe_id: int) -> RecipeMetadataSuggestions | None:
@@ -265,7 +276,20 @@ class RecipeService:
         for field, value in values.items():
             setattr(recipe, field, value)
 
-        for position, item in enumerate(data.ingredients, start=1):
+        ingredients = data.ingredients
+        if getattr(data, "import_kind", None) and not any(item.section for item in ingredients):
+            headings = heading_rows([item.raw_text for item in ingredients])
+            if headings:
+                grouped = []
+                section = None
+                for index, item in enumerate(ingredients):
+                    if index in headings:
+                        section = headings[index]
+                    else:
+                        grouped.append(item.model_copy(update={"section": section}))
+                ingredients = grouped
+
+        for position, item in enumerate(ingredients, start=1):
             parsed = parse_ingredient(item.raw_text) if item.ingredient_name is None else None
             ingredient_name = item.ingredient_name or (parsed.ingredient_name if parsed else None)
             quantity = item.quantity if item.quantity is not None else (parsed.quantity if parsed else None)
@@ -281,7 +305,7 @@ class RecipeService:
                 else None
             )
             notes = "\n".join(dict.fromkeys(note for note in (item.notes, parsed.notes if parsed else None) if note)) or None
-            recipe.ingredients.append(RecipeIngredient(position=position, raw_text=item.raw_text, quantity=quantity, quantity_max=quantity_max, preparation=item.preparation, notes=notes, ingredient=ingredient, unit=unit))
+            recipe.ingredients.append(RecipeIngredient(position=position, raw_text=item.raw_text, section=" ".join((item.section or "").split()) or None, quantity=quantity, quantity_max=quantity_max, preparation=item.preparation, notes=notes, ingredient=ingredient, unit=unit))
 
         recipe.instructions.extend(
             [
@@ -321,7 +345,7 @@ class RecipeService:
             saved_copy_id=saved_copy_id,
             detected_allergens=detect_allergens(recipe.ingredients),
             ingredients=[RecipeIngredientResponse(
-                id=item.id, position=item.position, raw_text=item.raw_text,
+                id=item.id, position=item.position, raw_text=item.raw_text, section=item.section,
                 ingredient_name=item.ingredient.name if item.ingredient else None,
                 quantity=item.quantity, quantity_max=item.quantity_max,
                 unit=UnitInput(name=item.unit.name, symbol=item.unit.symbol, dimension=item.unit.dimension) if item.unit else None,
