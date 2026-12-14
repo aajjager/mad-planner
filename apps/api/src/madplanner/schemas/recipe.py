@@ -18,6 +18,7 @@ class UnitInput(BaseModel):
 
 class RecipeIngredientInput(BaseModel):
     raw_text: str = Field(min_length=1)
+    section: str | None = Field(default=None, max_length=120)
     ingredient_name: str | None = Field(default=None, min_length=1, max_length=200)
     quantity: Decimal | None = Field(default=None, ge=0, max_digits=12, decimal_places=4)
     quantity_max: Decimal | None = Field(default=None, ge=0, max_digits=12, decimal_places=4)
@@ -78,6 +79,7 @@ class RecipeIngredientResponse(BaseModel):
     id: int
     position: int
     raw_text: str
+    section: str | None = None
     ingredient_name: str | None
     quantity: Decimal | None
     quantity_max: Decimal | None

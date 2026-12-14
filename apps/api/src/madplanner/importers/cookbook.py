@@ -4,6 +4,7 @@ import zipfile
 
 import yaml
 
+from madplanner.importers.ingredient_groups import structured_ingredients
 from madplanner.schemas.imported_recipe import CookBookRecipePreview
 
 MAX_ARCHIVE_BYTES = 25 * 1024 * 1024
@@ -43,13 +44,13 @@ def parse_cookbook_archive(content: bytes, existing_names: set[str]) -> list[Coo
                     continue
                 name = str(data["name"]).strip(); description = str(data.get("description") or "").strip()
                 tags = [str(value).strip() for value in (data.get("tags") or []) if str(value).strip()]
-                ingredients = [str(value).strip() for value in (data.get("ingredients") or []) if str(value).strip()]
+                ingredients, sections = structured_ingredients(data.get("ingredients") or [])
                 instructions = [str(value).strip() for value in (data.get("directions") or []) if str(value).strip()]
                 prep = _minutes(data.get("prep_time")); cook = _minutes(data.get("cook_time")); other = _minutes(data.get("other_time"))
                 warnings = []
                 if not ingredients: warnings.append("No ingredients were found")
                 image = str(data.get("image") or "").strip() or next((str(value).strip() for value in (data.get("images") or []) if str(value).strip()), "")
-                results.append(CookBookRecipePreview(name=name, description=description or None, image_url=image or None, servings=str(data.get("servings") or "").strip() or None, preparation_time_minutes=prep, cooking_time_minutes=cook, total_time_minutes=sum(value or 0 for value in (prep, cook, other)) or None, category=", ".join(tags) or None, tags=tags, ingredients=ingredients, instructions=instructions, suggested_recipe_types=_suggest_types(name, description, tags), duplicate=name.casefold() in existing_names, warnings=warnings))
+                results.append(CookBookRecipePreview(name=name, description=description or None, image_url=image or None, servings=str(data.get("servings") or "").strip() or None, preparation_time_minutes=prep, cooking_time_minutes=cook, total_time_minutes=sum(value or 0 for value in (prep, cook, other)) or None, category=", ".join(tags) or None, tags=tags, ingredients=ingredients, ingredient_sections=sections, instructions=instructions, suggested_recipe_types=_suggest_types(name, description, tags), duplicate=name.casefold() in existing_names, warnings=warnings))
     except (zipfile.BadZipFile, yaml.YAMLError) as error:
         raise ValueError("The CookBook archive contains an invalid recipe file") from error
     return results

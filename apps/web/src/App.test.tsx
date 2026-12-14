@@ -515,16 +515,21 @@ describe('App', () => {
     const unit = screen.getByRole('combobox', { name: 'Unit' })
     expect(screen.getByRole('option', { name: 'Litres (l)' })).toBeInTheDocument()
     expect(screen.getByText('More details').closest('details')).not.toHaveAttribute('open')
+    const section = screen.getByLabelText('Ingredient section (optional)')
+    fireEvent.change(section, { target: { value: 'Dough' } })
     fireEvent.change(ingredient, { target: { value: 'Milk' } })
     fireEvent.change(amount, { target: { value: '250' } })
     fireEvent.change(unit, { target: { value: 'milliliter' } })
     fireEvent.click(screen.getByRole('button', { name: /Add ingredient/ }))
     expect(screen.getByText('250 ml Milk')).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Dough' })).toBeVisible()
+    expect(section).toHaveValue('Dough')
 
     fireEvent.change(ingredient, { target: { value: 'Yeast' } })
     fireEvent.change(amount, { target: { value: '2,5' } })
     fireEvent.change(unit, { target: { value: 'gram' } })
     fireEvent.click(screen.getByRole('button', { name: /Add ingredient/ }))
+    fireEvent.change(section, { target: { value: 'Topping' } })
     fireEvent.change(ingredient, { target: { value: 'Salt to taste' } })
     next()
     fireEvent.change(screen.getByPlaceholderText('Describe this step'), { target: { value: 'Mix and bake.' } })
@@ -532,9 +537,9 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save recipe' }))
     await screen.findByRole('heading', { name: 'Milk rolls' })
     expect(saved?.ingredients).toEqual([
-      expect.objectContaining({ raw_text: '250 ml Milk', ingredient_name: 'Milk', quantity: '250', unit: { name: 'milliliter', symbol: 'ml', dimension: 'volume' } }),
-      expect.objectContaining({ raw_text: '2.5 g Yeast', ingredient_name: 'Yeast', quantity: '2.5', unit: { name: 'gram', symbol: 'g', dimension: 'mass' } }),
-      expect.objectContaining({ raw_text: 'Salt to taste', ingredient_name: 'Salt to taste' }),
+      expect.objectContaining({ raw_text: '250 ml Milk', ingredient_name: 'Milk', section: 'Dough', quantity: '250', unit: { name: 'milliliter', symbol: 'ml', dimension: 'volume' } }),
+      expect.objectContaining({ raw_text: '2.5 g Yeast', ingredient_name: 'Yeast', section: 'Dough', quantity: '2.5', unit: { name: 'gram', symbol: 'g', dimension: 'mass' } }),
+      expect.objectContaining({ raw_text: 'Salt to taste', ingredient_name: 'Salt to taste', section: 'Topping' }),
     ])
     expect(saved?.ingredients[2]).not.toHaveProperty('unit')
   })
@@ -543,7 +548,7 @@ describe('App', () => {
     window.history.pushState({}, '', '/recipes/88/edit')
     const customUnit = { name: 'bunch', symbol: 'bundt', dimension: 'count' }
     let recipe = { id: 88, name: 'Original soup', description: 'Original description', author: 'Chef', servings: '4', source_url: 'https://example.com/soup', image_url: '/api/v1/media/photo.jpg', tags: ['Soup'], meal_types: ['dinner'], recipe_types: ['Dinner'], owned_by_current_family: true, ingredients: [
-      { id: 1, raw_text: '2 onions', ingredient_name: 'onion', quantity: '2', quantity_max: '3', preparation: 'diced', notes: 'optional', unit: null },
+      { id: 1, raw_text: '2 onions', section: 'Soup base', ingredient_name: 'onion', quantity: '2', quantity_max: '3', preparation: 'diced', notes: 'optional', unit: null },
       { id: 2, raw_text: '1 bunch of parsley', ingredient_name: 'parsley', quantity: '1', unit: customUnit },
     ], instructions: [{ id: 1, text: 'Cook gently.' }] }
     let saved: Record<string, unknown> | undefined
@@ -563,6 +568,9 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
     fireEvent.click(screen.getByRole('button', { name: 'Edit ingredient 2 onions' }))
     expect(screen.getByRole('textbox', { name: 'Ingredient' })).toHaveValue('onion')
+    const section = screen.getByLabelText('Ingredient section (optional)')
+    expect(section).toHaveValue('Soup base')
+    fireEvent.change(section, { target: { value: 'Stock' } })
     fireEvent.click(screen.getByText('More details'))
     fireEvent.change(screen.getByLabelText('Original text'), { target: { value: '2 diced onions' } })
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
@@ -571,7 +579,7 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save recipe' }))
     await screen.findByRole('heading', { name: 'Edited soup' })
     expect(saved?.ingredients).toEqual([
-      expect.objectContaining({ raw_text: '2 diced onions', quantity_max: '3', preparation: 'diced', notes: 'optional' }),
+      expect.objectContaining({ raw_text: '2 diced onions', section: 'Stock', quantity_max: '3', preparation: 'diced', notes: 'optional' }),
       expect.objectContaining({ raw_text: '1 bunch of parsley', ingredient_name: 'parsley', quantity: '1', unit: customUnit }),
     ])
     expect(saved?.instructions).toEqual([{ text: 'Simmer gently.' }])

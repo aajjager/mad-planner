@@ -2,6 +2,8 @@ import re
 
 from selectolax.parser import HTMLParser, Node
 
+from madplanner.importers.ingredient_groups import html_ingredient_sections
+from madplanner.ingredient_sections import split_ingredient_headings
 from madplanner.importers.json_ld import RecipeParseError
 from madplanner.schemas.imported_recipe import ImportedRecipePreview
 
@@ -46,15 +48,12 @@ def _recipe_name(document: HTMLParser) -> str | None:
 
 
 def _texts(document: HTMLParser, selectors: tuple[str, ...]) -> list[str]:
-    values: list[str] = []
-    seen: set[str] = set()
+    # Use one representation, preserving repeated ingredients across sections.
     for selector in selectors:
-        for node in document.css(selector):
-            value = _node_text(node)
-            if value and value.casefold() not in seen:
-                seen.add(value.casefold())
-                values.append(value)
-    return values
+        values = [value for node in document.css(selector) if (value := _node_text(node))]
+        if values:
+            return values
+    return []
 
 
 def _node_text(node: Node) -> str | None:
@@ -94,6 +93,8 @@ def parse_html_recipe(html: str, source_url: str) -> ImportedRecipePreview:
         '[itemprop="recipeIngredient"]', '[itemprop="ingredients"]',
         '.recipe-ingredient', '.recipe-ingredients li', '.ingredients li',
     ))
+    grouped = html_ingredient_sections(document, [])
+    ingredients, sections = grouped or split_ingredient_headings(ingredients)
     instructions = _instruction_texts(document, (
         '[itemprop="recipeInstructions"] li', '.recipe-instruction',
         '.recipe-instructions li', '.instructions li',
@@ -124,6 +125,7 @@ def parse_html_recipe(html: str, source_url: str) -> ImportedRecipePreview:
         cuisine=_content(document, '[itemprop="recipeCuisine"]'),
         category=_content(document, '[itemprop="recipeCategory"]'),
         ingredients=ingredients,
+        ingredient_sections=sections,
         instructions=instructions,
         nutrition=None,
         parser="html",

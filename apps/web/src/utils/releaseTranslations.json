@@ -1,4 +1,12 @@
 {
+  "Group ingredients into named sections when creating or editing recipes, and see them separately in the recipe and cooking mode.": {
+    "da": "Opdel ingredienser i navngivne afsnit, når du opretter eller redigerer opskrifter, og se dem separat i opskriften og madlavningstilstand.",
+    "nl": "Verdeel ingrediënten in benoemde secties bij het maken of bewerken van recepten en bekijk ze afzonderlijk in het recept en de kookmodus."
+  },
+  "Preserve ingredient sections when importing website and CookBook recipes or recognized cookbook scan headings, and recover original headings for existing website recipes when their ingredients match.": {
+    "da": "Bevar ingrediensafsnit ved import fra hjemmesider, CookBook og genkendte overskrifter fra bogscanning, og gendan oprindelige overskrifter for gemte opskrifter, når ingredienserne stemmer overens.",
+    "nl": "Behoud ingrediëntensecties bij importeren van websites, CookBook en herkende kopjes uit boekscans en herstel originele kopjes van opgeslagen recepten als de ingrediënten overeenkomen."
+  },
   "Recognize achievement goals by their activity, cuisine, recipe type or ingredient icon.": {
     "da": "Genkend bedrifternes mål på ikonet for aktiviteten, køkkenet, opskriftstypen eller ingrediensen.",
     "nl": "Herken prestatiedoelen aan het pictogram voor de activiteit, keuken, het recepttype of ingrediënt."
