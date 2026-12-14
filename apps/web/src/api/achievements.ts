@@ -1,3 +1,5 @@
+import { publishAchievementCelebration } from '../utils/achievementCelebration'
+
 export type ActivityKind = 'added' | 'imported' | 'cooked'
 
 export interface AchievementProgress {
@@ -25,10 +27,28 @@ export interface AchievementData {
   families: FamilyStanding[]
 }
 
+export interface TrackStanding {
+  id: number
+  name: string
+  count: number
+  rank: number | null
+  family_names: string[]
+}
+export interface TrackFamilyStanding extends TrackStanding {
+  members: TrackStanding[]
+}
+export interface TrackLeaderboard {
+  members: TrackStanding[]
+  families: TrackFamilyStanding[]
+}
+export type LeaderboardKind = ActivityKind | 'all'
+
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, init)
   if (!response.ok) throw new Error('Achievement request failed')
-  return response.json()
+  const result = await response.json()
+  if (init?.method === 'PUT') publishAchievementCelebration(response)
+  return result
 }
 
 export const getAchievements = (signal?: AbortSignal) =>
@@ -39,3 +59,6 @@ export const getCookingStatus = (id: number, signal?: AbortSignal) =>
 
 export const markRecipeCooked = (id: number) =>
   request<{ cooked: boolean }>(`/api/v1/recipes/${id}/cooked`, { method: 'PUT' })
+
+export const getAchievementLeaderboard = (kind: LeaderboardKind, criterion: string, signal?: AbortSignal) =>
+  request<TrackLeaderboard>('/api/v1/achievements/leaderboard?' + new URLSearchParams({ kind, criterion }), { signal })

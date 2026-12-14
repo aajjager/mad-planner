@@ -1,3 +1,4 @@
+import { publishAchievementCelebration } from '../utils/achievementCelebration'
 import type { Allergen } from '../utils/recipeAllergens'
 
 export type UnitDimension = 'mass' | 'volume' | 'count'
@@ -47,7 +48,9 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
     }
     throw new Error('The request could not be completed.')
   }
-  return response.status === 204 ? (undefined as T) : response.json()
+  const result = response.status === 204 ? (undefined as T) : await response.json()
+  if (options?.method === 'POST') publishAchievementCelebration(response)
+  return result
 }
 export const listRecipes = () => request<Recipe[]>('/api/v1/recipes')
 export const getRecipe = (id: number) => request<Recipe>(`/api/v1/recipes/${id}`)

@@ -1,0 +1,21 @@
+/* Rank colors are shared by the cabinet, podium and unlocked badge dialog. */
+[data-rank] { --badge-light:#f1f1ed; --badge-dark:#68736b; --badge-edge:#a3a99d; }
+[data-rank="1"] { --badge-light:#f8e0cc; --badge-dark:#884a29; --badge-edge:#c4875d; }
+[data-rank="2"] { --badge-light:#dfe8f0; --badge-dark:#3c5c76; --badge-edge:#8ca8bd; }
+[data-rank="3"] { --badge-light:#ffebad; --badge-dark:#805612; --badge-edge:#dca83e; }
+[data-rank="4"] { --badge-light:#d7f0de; --badge-dark:#286a46; --badge-edge:#72b78a; }
+[data-rank="5"] { --badge-light:#d6ecff; --badge-dark:#245a99; --badge-edge:#569be1; }
+[data-rank="6"] { --badge-light:#e8defe; --badge-dark:#593391; --badge-edge:#ab83dd; }
+[data-rank="7"] { --badge-light:#ffe0e9; --badge-dark:#9b305e; --badge-edge:#dd80a3; }
+[data-rank="8"] { --badge-light:#ccf4ef; --badge-dark:#17675f; --badge-edge:#48b5aa; }
+[data-rank="9"] { --badge-light:#ffe2ce; --badge-dark:#9a4822; --badge-edge:#e88f58; }
+[data-rank="10"] { --badge-light:#fef0bc; --badge-dark:#76500a; --badge-edge:#e9b73e; }
+
+.achievement-emblem { position:relative; display:grid; width:44px; height:44px; place-items:center; border-radius:12px; background:var(--cream); color:var(--muted); }
+.achievement-emblem > svg { width:24px; height:24px; }
+.achievement-emblem:has(.achievement-emblem__action) > svg { transform:translate(-2px,-2px); }
+.achievement-emblem__action { position:absolute; right:-2px; bottom:-2px; display:grid; width:18px; height:18px; place-items:center; border:2px solid var(--surface); border-radius:50%; background:var(--cream); }
+.achievement-emblem__action > svg { width:12px; height:12px; stroke-width:2.2; }
+[data-rank]:not([data-rank="0"]) .achievement-emblem { background:var(--badge-light); color:var(--badge-dark); border:1px solid var(--badge-edge); }
+[data-rank]:not([data-rank="0"]) .achievement-emblem__action { background:var(--badge-dark); color:white; border-color:var(--badge-light); }
+

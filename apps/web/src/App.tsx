@@ -14,6 +14,7 @@ import { AuthProvider, useAuth } from './auth/AuthContext'
 import { AccountAccessPage } from './pages/AccountAccessPage'
 import { FamilyPage } from './pages/FamilyPage'
 import { AchievementsPage } from './pages/AchievementsPage'
+import { AchievementCelebration } from './components/AchievementCelebration'
 import { InvitationPage } from './pages/InvitationPage'
 import { AdminPage } from './pages/AdminPage'
 import { ScanRecipePage } from './pages/ScanRecipePage'
@@ -65,6 +66,7 @@ function ApplicationShell() {
         </header>
         <PlanReminderBanner />
         <FeedbackCompletionNotifier />
+        <AchievementCelebration />
         {account && guide && <WelcomeGuide key={guide.run} account={account} startAt={guide.startAt} onClose={() => setGuide(null)} />}
         <main>
           <Routes>
